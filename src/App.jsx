@@ -79,6 +79,7 @@ class Boundary extends Component {
   }
 }
 
+const AuditFixtures = import.meta.env.DEV ? lazy(() => import('./pages/AuditFixtures.jsx')) : null
 const Gallery = import.meta.env.DEV ? lazy(() => import('./ui/Gallery.jsx')) : null
 
 export default function App() {
@@ -96,6 +97,7 @@ export default function App() {
       <ScrollTop />
       <Boundary key={pathname}>
         <Routes>
+          {AuditFixtures && <Route path="/dev/audit-fixtures" element={<Suspense fallback={null}><AuditFixtures /></Suspense>} />}
           {Gallery && <Route path="/dev/ui" element={<Suspense fallback={null}><Gallery /></Suspense>} />}
           <Route path="/settings" element={<Settings />} />
           <Route path="/privacy" element={<Privacy />} />

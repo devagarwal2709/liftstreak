@@ -19,7 +19,10 @@
     "db:production": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/deploy-neon.ps1",
     "db:bootstrap": "node server/seed.js --if-empty",
     "lint": "node scripts/check-syntax.js",
-    "typecheck:ui": "tsc -p jsconfig.ui.json"
+    "typecheck:ui": "tsc -p jsconfig.ui.json",
+    "audit": "node e2e/audit/run.mjs smoke",
+    "audit:full": "node e2e/audit/run.mjs full",
+    "audit:stress": "node e2e/audit/run.mjs stress"
   },
   "dependencies": {
     "@prisma/client": "^6.0.0",
@@ -37,6 +40,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "@types/react": "^18.3.32",
     "@types/react-dom": "^18.3.7",
     "@vitejs/plugin-react": "^4.3.1",
