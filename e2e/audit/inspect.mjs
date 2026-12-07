@@ -15,12 +15,26 @@ export function inspectLayout() {
     }
     return false
   }
-  // A sticky header or fixed bar sliding over content while you scroll is normal.
-  // It only counts as a defect at the very top or very bottom of the page.
-  const inFixedLayer = node => {
+  const atBottom = scrollY + innerHeight >= document.documentElement.scrollHeight - 2
+  // Which edge a fixed or sticky ancestor is stuck to: 'top' (a header) or 'bottom' (an action bar), else null.
+  const layerEdge = node => {
     for (let n = node; n && n !== document.body; n = n.parentElement) {
       const p = getComputedStyle(n).position
-      if (p === 'fixed' || p === 'sticky') return true
+      if (p === 'fixed' || p === 'sticky') return n.getBoundingClientRect().top < innerHeight / 2 ? 'top' : 'bottom'
+    }
+    return null
+  }
+  // A header sliding over content while you scroll is normal at any scroll position past the top.
+  // A bottom bar only matters when the page is scrolled to the very end.
+  const sliding = edge => edge === 'top' ? scrollY >= 1 : edge === 'bottom' ? !atBottom : false
+  // A control scrolled out of its own scroll area is hidden by design, not covered by a bug.
+  const clippedAway = (node, x, y) => {
+    for (let n = node.parentElement; n && n !== document.body; n = n.parentElement) {
+      const s = getComputedStyle(n)
+      if (/auto|scroll|hidden|clip/.test(s.overflowX + s.overflowY)) {
+        const b = n.getBoundingClientRect()
+        if (x < b.left || x > b.right || y < b.top || y > b.bottom) return true
+      }
     }
     return false
   }
@@ -36,8 +50,6 @@ export function inspectLayout() {
     }
     return false
   }
-  const atBottom = scrollY + innerHeight >= document.documentElement.scrollHeight - 2
-  const passingLayer = scrollY >= 1 && !atBottom
   const selector = el => {
     const path = []
     while (el && el !== document.body) {
@@ -76,7 +88,7 @@ export function inspectLayout() {
           const x=cr.x+cr.width*fx,y=cr.y+cr.height*fy
           if(x<0||x>=view.width||y<0||y>=view.height)continue
           const hit=document.elementFromPoint(x,y)
-          if(hit && !(owner||el).contains(hit) && !hit.closest('label')?.contains(el) && !(inPopover(hit) && !inPopover(el)) && !(passingLayer && inFixedLayer(hit) && !inFixedLayer(el))){
+          if(hit && !(owner||el).contains(hit) && !hit.closest('label')?.contains(el) && !(inPopover(hit) && !inPopover(el)) && !(sliding(layerEdge(hit)) && !layerEdge(el)) && !clippedAway(owner||el,x,y)){
             record('control-obscured',el,'Another element covers this control.','error',hit);break
           }
         }
@@ -91,7 +103,13 @@ export function inspectLayout() {
         record('clipped-text',el,'Text exceeds the clipped content box.')
       for(const n of nodes){
         const range=document.createRange();range.selectNodeContents(n)
-        for(const box of range.getClientRects())if(box.width && box.height && box.bottom>0 && box.top<view.height)text.push({el,box,fixed:inFixedLayer(el),pop:inPopover(el)})
+        const lineHeight=parseFloat(style.lineHeight)
+        for(const box of range.getClientRects())if(box.width && box.height && box.bottom>0 && box.top<view.height){
+          // Tight display headings have glyph boxes taller than their line pitch, so compare the line boxes instead.
+          let b=box
+          if(lineHeight>0 && box.height>lineHeight+1){const cut=(box.height-lineHeight)/2;b={x:box.x,y:box.y+cut,left:box.left,right:box.right,top:box.top+cut,bottom:box.bottom-cut,width:box.width,height:lineHeight}}
+          text.push({el,box:b,edge:layerEdge(el),pop:inPopover(el)})
+        }
       }
     }
     if(style.display==='grid'){
@@ -117,7 +135,7 @@ export function inspectLayout() {
     const a=text[i]
     for(let j=i+1;j<text.length && text[j].box.top<a.box.bottom-3;j++){
       const b=text[j],w=Math.min(a.box.right,b.box.right)-Math.max(a.box.left,b.box.left),h=Math.min(a.box.bottom,b.box.bottom)-Math.max(a.box.top,b.box.top)
-      if(a.el!==b.el && !(a.fixed!==b.fixed && passingLayer) && a.pop===b.pop && w>3 && h>3 && w*h>.15*Math.min(a.box.width*a.box.height,b.box.width*b.box.height))record('text-overlap',a.el,'Text rectangles overlap.','error',b.el)
+      if(a.el!==b.el && !(!a.edge !== !b.edge && sliding(a.edge || b.edge)) && a.pop===b.pop && w>3 && h>3 && w*h>.15*Math.min(a.box.width*a.box.height,b.box.width*b.box.height))record('text-overlap',a.el,'Text rectangles overlap.','error',b.el)
     }
   }
   return findings

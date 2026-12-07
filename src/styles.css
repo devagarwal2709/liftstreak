@@ -484,7 +484,7 @@ body:has(.modal[open]) { overflow: hidden; }
 .sample-week { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); list-style: none; gap: 6px; }
 .sample-week li { padding: 12px 8px; border-top: 2px solid var(--border); background: var(--bg); }
 .sample-week .training { background: var(--amber-dim); border-color: var(--amber); }
-.sample-week span { display: block; font: 11px 'JetBrains Mono', monospace; text-transform: uppercase; color: var(--text-2); }
+.sample-week span { display: block; font: 12px 'JetBrains Mono', monospace; text-transform: uppercase; color: var(--text-2); }
 .sample-week strong { display: block; margin-top: 7px; font-size: 14px; }
 .sample-week .rest strong { color: var(--text-2); }
 @media (max-width:680px) {

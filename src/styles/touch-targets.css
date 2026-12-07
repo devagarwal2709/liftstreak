@@ -25,3 +25,14 @@
     min-height: 44px;
   }
 }
+
+/* The browser default for <small> is about 13px, which falls under 12px inside smaller buttons. */
+small { font-size: max(12px, 0.875em); }
+
+/* Links styled as 'amber-link' (How to, Review workout) were about 22px tall.
+   Inside a sentence they stay inline, as they should. */
+:not(p) > .amber-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
