@@ -1,0 +1,27 @@
+/* Touch targets and sticky offsets (Batch 2).
+   Loaded after styles.css so these rules win. WCAG asks for at least 24px; we use 44px for anything you tap. */
+
+/* Header and footer links were about 21px tall. */
+.site-brand,
+.site-footer .site-bar > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+/* Sticky side panels used fixed pixel offsets, so a taller header (wrapped links on narrow screens) covered them.
+   Layout.jsx publishes the real header height as --site-nav-h. */
+.session-index { top: calc(var(--site-nav-h, 66px) + 24px); }
+.guide-facts { top: calc(var(--site-nav-h, 66px) + 24px); }
+.diary-quick-add .meal-destination { top: calc(var(--site-nav-h, 66px) + 16px); }
+
+/* Phones and touch screens: buttons, selects and text fields are at least 44px tall. */
+@media (max-width: 768px), (pointer: coarse) {
+  button,
+  select,
+  summary,
+  [role='button'],
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='hidden']) {
+    min-height: 44px;
+  }
+}

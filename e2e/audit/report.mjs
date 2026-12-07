@@ -8,7 +8,9 @@ export async function summarize(folder, mode) {
   const files=(await readdir(folder)).filter(f=>/^\d+-.+\.json$/.test(f)).sort()
   const screens=[]
   const summary={}
-  let errors=0,warnings=0
+  let errors=0,warnings=0,info=0
+  const repeated=new Map()
+  const unique={errors:new Set(),warnings:new Set()}
   const details=[]
   const cases=new Set()
   for(const name of files){
@@ -18,12 +20,18 @@ export async function summarize(folder, mode) {
     cases.add(screen.id)
     for(const f of screen.findings){
       summary[f.rule]=(summary[f.rule]||0)+1
-      if(f.severity==='error')errors++;else warnings++
+      const shape=(f.selector||'').replace(/:nth-child\(\d+\)/g,'')+' | '+(f.other||'').replace(/:nth-child\(\d+\)/g,'')
+      const key=f.rule+' | '+shape
+      const entry=repeated.get(key)||{rule:f.rule,severity:f.severity,shape,count:0,screens:new Set()}
+      entry.count++;entry.screens.add(screen.id);repeated.set(key,entry)
+      if(f.severity==='error'){errors++;unique.errors.add(key)}
+      else if(f.severity==='info')info++
+      else{warnings++;unique.warnings.add(key)}
     }
     screens.push(screen)
     if(screen.findings.length){
-      details.push('### '+screen.id+' · '+screen.width+'px · '+screen.variant,'',screen.route+' · '+screen.persona,'')
-      for(const f of screen.findings)details.push('- '+f.severity+' · '+f.rule+' · '+f.message+(f.selector?' · `'+f.selector+'` · '+JSON.stringify(f.rect):''))
+      details.push('### '+screen.id+' ï¿½ '+screen.width+'px ï¿½ '+screen.variant,'',screen.route+' ï¿½ '+screen.persona,'')
+      for(const f of screen.findings)details.push('- '+f.severity+' ï¿½ '+f.rule+' ï¿½ '+f.message+(f.selector?' ï¿½ `'+f.selector+'` ï¿½ '+JSON.stringify(f.rect):''))
       details.push('')
     }
   }
@@ -31,9 +39,11 @@ export async function summarize(folder, mode) {
   const expected=expectedMeasurements(mode)
   const missing=expected.filter(key=>!actual.has(key))
   if(missing.length || actual.size!==screens.length || expected.length!==actual.size)throw new Error('Incomplete scenario matrix: '+missing.join(', '))
-  const result={mode,scenarios:cases.size,measurements:screens.length,errors,warnings,byRule:summary}
+  const result={mode,scenarios:cases.size,measurements:screens.length,errors,warnings,info,uniqueErrors:unique.errors.size,uniqueWarnings:unique.warnings.size,byRule:summary}
+  const top=[...repeated.values()].filter(e=>e.severity!=='info').sort((a,b)=>b.count-a.count).slice(0,40)
+    .map(e=>'| '+e.count+' | '+e.screens.size+' | '+e.severity+' | '+e.rule+' | `'+e.shape.slice(-150)+'` |')
   await writeFile(join(folder,'report.json'),JSON.stringify({summary:result,screens}))
-  await writeFile(join(folder,'report.md'),['# Layout audit','',cases.size+' scenarios, '+screens.length+' viewport measurements, '+errors+' errors, '+warnings+' warnings.','','| Rule | Findings |','|---|---:|',...Object.entries(summary).map(([k,v])=>'| '+k+' | '+v+' |'),' ',...details].join('\n'))
+  await writeFile(join(folder,'report.md'),['# Layout audit','',cases.size+' scenarios, '+screens.length+' viewport measurements, '+errors+' errors ('+unique.errors.size+' distinct), '+warnings+' warnings ('+unique.warnings.size+' distinct), '+info+' expected notices.','','| Rule | Findings |','|---|---:|',...Object.entries(summary).map(([k,v])=>'| '+k+' | '+v+' |'),'','## Most repeated issues (ignoring viewport and position)','','| Count | Screens | Severity | Rule | Element (and what it overlaps) |','|---:|---:|---|---|---|',...top,'',...details].join('\n'))
   console.log(result)
   return result
 }

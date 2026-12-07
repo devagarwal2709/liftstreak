@@ -5,6 +5,39 @@ export function inspectLayout() {
   const root = modal || document.body
   const view = {width:document.documentElement.clientWidth, height:innerHeight}
   const elements = [...root.querySelectorAll('*')]
+  // Contents of a closed <details> are not on screen, but the browser still reports stale boxes for them.
+  // Measuring them produced thousands of false overlaps, so we skip everything inside a closed details except its summary.
+  const closedDetails = el => {
+    for (let d = el.closest('details:not([open])'); d; d = d.parentElement && d.parentElement.closest('details:not([open])')) {
+      if (d === el) continue
+      const summary = d.querySelector(':scope > summary')
+      if (!(summary && summary.contains(el))) return true
+    }
+    return false
+  }
+  // A sticky header or fixed bar sliding over content while you scroll is normal.
+  // It only counts as a defect at the very top or very bottom of the page.
+  const inFixedLayer = node => {
+    for (let n = node; n && n !== document.body; n = n.parentElement) {
+      const p = getComputedStyle(n).position
+      if (p === 'fixed' || p === 'sticky') return true
+    }
+    return false
+  }
+  // An open menu or dropdown is meant to sit on top of the page, so text under it is not an overlap bug.
+  // Sticky headers are not included here; a heading running into a sticky header is a real defect.
+  const inPopover = node => {
+    for (let n = node; n && n !== document.body; n = n.parentElement) {
+      const s = getComputedStyle(n)
+      if ((s.position === 'absolute' || s.position === 'fixed') && s.zIndex !== 'auto' && Number(s.zIndex) > 0) {
+        const bg = s.backgroundColor.match(/[\d.]+/g) || []
+        if (s.backgroundColor !== 'rgba(0, 0, 0, 0)' && (bg.length < 4 || Number(bg[3]) > 0.8)) return true
+      }
+    }
+    return false
+  }
+  const atBottom = scrollY + innerHeight >= document.documentElement.scrollHeight - 2
+  const passingLayer = scrollY >= 1 && !atBottom
   const selector = el => {
     const path = []
     while (el && el !== document.body) {
@@ -26,20 +59,24 @@ export function inspectLayout() {
   for(const el of elements) {
     const r=el.getBoundingClientRect()
     if(!r.width || !r.height || el.closest('[hidden],[inert],[aria-hidden=true],[data-audit-ignore]'))continue
+    if(closedDetails(el) || (el.checkVisibility && !el.checkVisibility({contentVisibilityAuto:true,opacityProperty:true,visibilityProperty:true})))continue
     const style=getComputedStyle(el)
     if(style.visibility==='hidden'||style.opacity==='0'||style.clipPath==='inset(50%)')continue
     if(document.documentElement.scrollWidth>view.width+1 && (r.right>view.width+1 || r.left< -1) && !el.closest('[data-scroll-x][tabindex][aria-label]'))
       record('page-overflow',el,'Extends beyond the page edge.')
     if(r.bottom<=0 || r.top>=view.height || r.right<=0 || r.left>=view.width)continue
     if(el.matches(controls) && !el.matches(':disabled') && !el.closest('p a')){
-      if(r.width<24 || r.height<24)record('tap-target',el,'Control is smaller than 24px.')
-      else if(view.width<=768 && (r.width<44 || r.height<44))record('tap-target',el,'Control is smaller than 44px.','warning')
+      // A checkbox or radio is tapped through its label, so measure the label.
+      const owner=el.matches('input[type=checkbox],input[type=radio]') ? (el.closest('label') || el.labels?.[0]) : null
+      const cr=owner ? owner.getBoundingClientRect() : r
+      if(cr.width<24 || cr.height<24)record('tap-target',el,'Control is smaller than 24px.')
+      else if(view.width<=768 && (cr.width<44 || cr.height<44))record('tap-target',el,'Control is smaller than 44px.','warning')
       if(style.pointerEvents!=='none'){
         for(const [fx,fy] of [[.5,.5],[.25,.25],[.75,.25],[.25,.75],[.75,.75]]){
-          const x=r.x+r.width*fx,y=r.y+r.height*fy
+          const x=cr.x+cr.width*fx,y=cr.y+cr.height*fy
           if(x<0||x>=view.width||y<0||y>=view.height)continue
           const hit=document.elementFromPoint(x,y)
-          if(hit && !el.contains(hit) && !hit.closest('label')?.contains(el)){
+          if(hit && !(owner||el).contains(hit) && !hit.closest('label')?.contains(el) && !(inPopover(hit) && !inPopover(el)) && !(passingLayer && inFixedLayer(hit) && !inFixedLayer(el))){
             record('control-obscured',el,'Another element covers this control.','error',hit);break
           }
         }
@@ -54,7 +91,7 @@ export function inspectLayout() {
         record('clipped-text',el,'Text exceeds the clipped content box.')
       for(const n of nodes){
         const range=document.createRange();range.selectNodeContents(n)
-        for(const box of range.getClientRects())if(box.width && box.height && box.bottom>0 && box.top<view.height)text.push({el,box})
+        for(const box of range.getClientRects())if(box.width && box.height && box.bottom>0 && box.top<view.height)text.push({el,box,fixed:inFixedLayer(el),pop:inPopover(el)})
       }
     }
     if(style.display==='grid'){
@@ -80,7 +117,7 @@ export function inspectLayout() {
     const a=text[i]
     for(let j=i+1;j<text.length && text[j].box.top<a.box.bottom-3;j++){
       const b=text[j],w=Math.min(a.box.right,b.box.right)-Math.max(a.box.left,b.box.left),h=Math.min(a.box.bottom,b.box.bottom)-Math.max(a.box.top,b.box.top)
-      if(a.el!==b.el && w>3 && h>3 && w*h>.15*Math.min(a.box.width*a.box.height,b.box.width*b.box.height))record('text-overlap',a.el,'Text rectangles overlap.','error',b.el)
+      if(a.el!==b.el && !(a.fixed!==b.fixed && passingLayer) && a.pop===b.pop && w>3 && h>3 && w*h>.15*Math.min(a.box.width*a.box.height,b.box.width*b.box.height))record('text-overlap',a.el,'Text rectangles overlap.','error',b.el)
     }
   }
   return findings

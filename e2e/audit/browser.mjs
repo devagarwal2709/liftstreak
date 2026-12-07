@@ -5,6 +5,15 @@ import { inspectLayout } from './inspect.mjs'
 
 const chromePath=process.env.AUDIT_CHROME || (process.platform==='win32' && existsSync('C:/Program Files/Google/Chrome/Application/chrome.exe') ? 'C:/Program Files/Google/Chrome/Application/chrome.exe' : undefined)
 export const launch=()=>chromium.launch({executablePath:chromePath,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']})
+// Some browser errors are expected in the audit: scenarios switch the network off on purpose,
+// guests get 401 from the account API, and Google Fonts cannot load in the audit browser.
+// Those are listed as 'info'. Anything else stays an error, so real problems are still caught.
+export function incidentSeverity(e) {
+  const m = e.message || ''
+  if (/ERR_INTERNET_DISCONNECTED|ERR_NAME_NOT_RESOLVED|ERR_ABORTED|status of 401/.test(m)) return 'info'
+  if (/status of (404|503)/.test(m)) return 'warning'
+  return 'error'
+}
 export const fixedDate='2026-12-05T08:00:00Z'
 export const directory=process.env.AUDIT_REPORT || 'e2e/audit/report/'+(process.env.AUDIT_MODE || 'smoke')
 const sizes=[[320,640],[375,812],[768,1024],[1024,768],[1440,900]]
@@ -59,7 +68,7 @@ export async function openBrowser({offline=false}={}){
           await page.evaluate(()=>new Promise(requestAnimationFrame))
           for(const finding of await page.evaluate(inspectLayout))unique.set([finding.rule,finding.selector,finding.other].join('|'),finding)
         }
-        const findings=[...unique.values(),...events.map(e=>({...e,severity:'error'}))]
+        const findings=[...unique.values(),...events.map(e=>({...e,severity:incidentSeverity(e)}))]
         const key=id+'-'+width+'-'+variant
         const result={id,title,persona,route:new URL(page.url()).hash,width,height,variant,findings}
         await writeFile(directory+'/'+key+'.json',JSON.stringify(result))

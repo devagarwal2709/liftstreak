@@ -6,6 +6,7 @@ import { AuthProvider } from './lib/AuthProvider.jsx'
 import { AccountDataProvider } from './lib/accountData.jsx'
 import './styles/tokens.css'
 import './styles.css'
+import './styles/touch-targets.css'
 
 // Keep direct page links and the back button consistent with HashRouter.
 if (location.pathname !== '/' && !location.hash.startsWith('#/')) {

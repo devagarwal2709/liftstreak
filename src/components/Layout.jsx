@@ -17,6 +17,16 @@ export default function Layout({ back, backLabel, backState, right, pageClass = 
       content.current?.focus({ preventScroll: true })
     }
   }, [pathname, navigationType])
+  // Sticky side panels sit below the header, whatever height it has at this width.
+  useEffect(() => {
+    const nav = document.querySelector('.site-nav')
+    if (!nav) return undefined
+    const publish = () => document.documentElement.style.setProperty('--site-nav-h', nav.getBoundingClientRect().height + 'px')
+    publish()
+    const watcher = new ResizeObserver(publish)
+    watcher.observe(nav)
+    return () => watcher.disconnect()
+  }, [])
   const setupSection = pathname === '/onboarding'
     ? new URLSearchParams(search).get('setup') === 'nutrition' ? '/nutrition' : '/plan'
     : null
