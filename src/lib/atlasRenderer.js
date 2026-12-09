@@ -15,29 +15,56 @@ export function createAtlasRenderer(canvas, meta, vertices) {
     shaders.push(item)
     gl.shaderSource(item, code)
     gl.compileShader(item)
+    if (!gl.getShaderParameter(item, gl.COMPILE_STATUS)) console.error('3D shader failed to compile:', gl.getShaderInfoLog(item))
     gl.attachShader(program, item)
   }
+  // Lighting: a key light, a soft fill, a sky/ground tint, a rim light and a little sheen on muscle.
+  // Bones are pushed slightly inward (inset) so they do not poke through the muscle surface as dark specks.
   shader(gl.VERTEX_SHADER, `
     attribute vec3 point, normal;
     uniform vec2 angles, scale;
     uniform vec3 center;
-    varying float light;
+    uniform float inset;
+    varying vec3 vn;
+    varying float depth;
     vec3 rotate(vec3 p) {
       float c=cos(angles.x), s=sin(angles.x);
       vec3 q=vec3(c*p.x-s*p.y,p.z,s*p.x+c*p.y);
       return vec3(q.x,q.y*cos(angles.y)-q.z*sin(angles.y),q.z*cos(angles.y)+q.y*sin(angles.y));
     }
     void main() {
-      vec3 p=rotate(point-center);
+      vec3 p=rotate(point-normal*inset-center);
       gl_Position=vec4(p.xy*scale,p.z/2500.,1.);
-      light=.40+.60*max(0.,dot(rotate(normal),normalize(vec3(-.4,.6,-1.))));
+      vn=rotate(normal);
+      depth=p.z/2500.;
     }`)
   shader(gl.FRAGMENT_SHADER, `
+    #ifdef GL_FRAGMENT_PRECISION_HIGH
+    precision highp float;
+    #else
     precision mediump float;
-    varying float light;
+    #endif
+    varying vec3 vn;
+    varying float depth;
     uniform vec3 color;
     uniform bool picking;
-    void main(){gl_FragColor=vec4(picking?color:color*light,1.);}`)
+    uniform float shine;
+    void main(){
+      if(picking){gl_FragColor=vec4(color,1.);return;}
+      vec3 n=normalize(vn);
+      vec3 keyDir=normalize(vec3(-.4,.6,-1.));
+      vec3 fillDir=normalize(vec3(.7,-.3,-.7));
+      float key=max(0.,dot(n,keyDir));
+      float fill=max(0.,dot(n,fillDir));
+      float sky=.5+.5*n.y;
+      float rim=pow(1.-clamp(-n.z,0.,1.),3.);
+      vec3 mid=normalize(keyDir+vec3(0.,0.,-1.));
+      float spec=pow(max(0.,dot(n,mid)),28.)*shine;
+      float lit=.26+.28*sky+.52*key+.16*fill;
+      vec3 c=color*lit+vec3(.55,.62,.72)*rim*.20+vec3(1.)*spec*.30;
+      c*=1.-.10*smoothstep(-.3,.3,depth);
+      gl_FragColor=vec4(c,1.);
+    }`)
   gl.linkProgram(program)
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
     dispose()
@@ -56,7 +83,7 @@ export function createAtlasRenderer(canvas, meta, vertices) {
   const direction = gl.getAttribLocation(program,'normal')
   gl.enableVertexAttribArray(position)
   gl.enableVertexAttribArray(direction)
-  const loc=Object.fromEntries(['angles','scale','center','color','picking'].map(name=>[name,gl.getUniformLocation(program,name)]))
+  const loc=Object.fromEntries(['angles','scale','center','color','picking','inset','shine'].map(name=>[name,gl.getUniformLocation(program,name)]))
   const [low,high]=meta.bounds
   const center = low.map((n,i)=>(n+high[i])/2)
   const extents = new Map()
@@ -99,10 +126,12 @@ export function createAtlasRenderer(canvas, meta, vertices) {
       if ((isolated ? group === isolated : !skeleton || bone)) {
         let color = [.75,.77,.77]
         if (picking) color = [(i+1)/255,0,0]
-        else if (bone) color = skeleton ? [.86,.84,.77] : [.54,.55,.55]
+        else if (bone) color = skeleton ? [.86,.84,.77] : [.72,.73,.73]
         else if (primary.includes(group)) color = focused && focused !== group ? [.82,.40,.35] : [1,.38,.33]
         else if (secondary.includes(group)) color = focused === group ? [1,.74,.32] : [.93,.55,.24]
         gl.uniform3fv(loc.color,color)
+        gl.uniform1f(loc.inset, bone && !skeleton && !isolated ? 3.5 : 0)
+        gl.uniform1f(loc.shine, bone ? 0 : 1)
         gl.vertexAttribPointer(position,3,gl.SHORT,false,12,base)
         gl.vertexAttribPointer(direction,3,gl.SHORT,true,12,base+6)
         gl.drawElements(gl.TRIANGLES,meta.counts[i],gl.UNSIGNED_SHORT,start*2)
