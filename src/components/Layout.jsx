@@ -4,9 +4,9 @@ import { Link, NavLink, useLocation, useNavigationType } from 'react-router-dom'
 import { useAuth } from '../lib/AuthProvider.jsx'
 import { useAccountData } from '../lib/accountData.jsx'
 import { routeWithReturn } from '../lib/routes.js'
+import { navLinksFor, recallMode, rememberMode, visitorMode } from '../lib/guestActivity.js'
 import Modal from './Modal.jsx'
 
-const LINKS = [['/', 'Today'], ['/plan', 'Plan'], ['/workout', 'Workout'], ['/history', 'History'], ['/exercises', 'Exercises'], ['/nutrition', 'Nutrition'], ['/coach', 'Coach']]
 
 export default function Layout({ back, backLabel, backState, right, pageClass = '', children }) {
   const { pathname, search } = useLocation()
@@ -32,6 +32,10 @@ export default function Layout({ back, backLabel, backState, right, pageClass = 
     : null
   const { user, loading, logout } = useAuth()
   const { data, error, reload, notice, pendingImport, decideImport, importBusy, importError } = useAccountData()
+  // Which tabs to show. While we are still checking the login, reuse what this tab showed last time so the bar does not jump.
+  const mode = loading ? recallMode() : visitorMode(user)
+  useEffect(() => { if (!loading) rememberMode(mode) }, [loading, mode])
+  const links = navLinksFor(mode, pathname)
   const [confirming, setConfirming] = useState(false)
   const importCounts = pendingImport && [
     [pendingImport.sessions.length, 'scheduled workout'], [pendingImport.custom.length, 'custom workout record'],
@@ -64,11 +68,11 @@ export default function Layout({ back, backLabel, backState, right, pageClass = 
         } else if (menuOpen) { setMenuOpen(false); menuButton.current?.focus() }
       }} className={'site-nav' + (pathname === '/muscles' ? ' atlas-navigation' : '')} aria-label="Main navigation">
         <div className="site-bar">
-          <Link to="/home" className="logo site-brand" aria-label="LiftStreak homepage"><i className="brand-mark" aria-hidden="true" />LIFT<span>STREAK</span></Link>
+          <Link to={mode === 'new' ? '/home' : '/'} className="logo site-brand" aria-label={mode === 'new' ? 'LiftStreak homepage' : 'LiftStreak, go to Today'}><i className="brand-mark" aria-hidden="true" />LIFT<span>STREAK</span></Link>
           <button type="button" ref={menuButton} className="account-link menu-toggle" aria-expanded={menuOpen}
             aria-controls="site-links" onClick={() => setMenuOpen(!menuOpen)}>Menu</button>
           <div id="site-links" className={'site-links' + (menuOpen ? ' menu-open' : '')}>
-            {LINKS.map(([to, label]) =>
+            {links.map(([to, label]) =>
               to === setupSection || (pathname === '/muscles' && to === '/exercises')
                 ? <Link className="active" aria-current="location" to={to} key={to} onClick={() => setMenuOpen(false)}>{label}</Link>
                 : <NavLink end={to === '/'} onClick={() => setMenuOpen(false)} key={to} to={to}>{label}</NavLink>
