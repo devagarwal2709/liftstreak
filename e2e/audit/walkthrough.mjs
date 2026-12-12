@@ -440,11 +440,11 @@ try {
   if(batch==='atlas'){
   account='active'
   await page.goto(url+'/#/muscles',{waitUntil:'domcontentloaded'})
-  section='3D muscle explorer'
+  section='Muscle explorer'
   await viewport(1440,970)
   await route('/muscles','.atlas-layout')
   await until("!document.querySelector('.atlas-status') && document.querySelector('.atlas-exercise')",'3D model ready')
-  await snap('89-explorer','Explore muscles in 3D','Open Explore muscles in 3D from Home, Today actions or the Exercise Library. Drag to rotate. Tap a muscle or select one from the list to see its role and matching exercises. Use the arrow keys to rotate, or the buttons to zoom and reset the view.')
+  await snap('89-explorer','Explore the muscle map','Open Explore muscles from Home, Today actions or the Exercise Library. Tap a muscle on the map or select one from the list to see its role and matching exercises. Use the arrow keys to rotate, or the buttons to zoom and reset the view.')
   await click('Arms','button','.atlas-group-list')
   await until("location.hash.includes('biceps') && document.querySelector('.atlas-exercise')",'filtered explorer')
   await snap('90-explorer-group','Choose a muscle group','The model highlights the selected group. Open one of the three exercise suggestions to read its guide, or choose View all for the full filtered library.')

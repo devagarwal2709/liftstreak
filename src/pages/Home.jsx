@@ -63,7 +63,7 @@ function Today({ action, showHistory, trained, hasNutrition, plan, today, histor
     [trained ? '/plan' : '/onboarding', trained ? 'View weekly plan' : 'Build a workout plan'],
     [hasNutrition ? '/nutrition?view=plan' : '/onboarding?setup=nutrition', hasNutrition ? 'View meal plan' : 'Set up nutrition'],
     ...(showHistory ? [['/body-progress', 'Log bodyweight']] : []),
-    ['/muscles', 'Explore muscles in 3D'],
+    ['/muscles', 'Explore muscles'],
     ['/exercises', 'Browse exercises'],
   ].filter(([to]) => to !== action.to && !(to === '/history' && action.to.startsWith('/history?')) &&
     !(plan && to === '/plan'))
@@ -222,7 +222,7 @@ function Landing() {
       <nav className="home-quick-links" aria-label="Nutrition and exercise tools">
         <Link to="/onboarding?setup=nutrition">Build a meal plan <span aria-hidden="true">→</span></Link>
         <Link to="/nutrition?view=diary">Log food <span aria-hidden="true">→</span></Link>
-        <Link to="/muscles">Explore muscles in 3D <span aria-hidden="true">→</span></Link>
+        <Link to="/muscles">Explore muscles <span aria-hidden="true">→</span></Link>
         <Link to="/exercises">Browse exercises <span aria-hidden="true">→</span></Link>
       </nav>
       <section className="home-preview" aria-labelledby="preview-title">

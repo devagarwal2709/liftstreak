@@ -1,0 +1,24 @@
+.atlas-stage-bar { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; padding-bottom:12px; }
+.atlas-stage-bar .atlas-mode { align-self:auto; }
+
+/* Flat muscle map in the explorer: same artwork and colours as the exercise guides, bigger, and clickable. */
+.atlas-map-pair { display:flex; justify-content:center; align-items:center; gap:clamp(8px, 4vw, 72px); flex:1; padding:8px 0; }
+.atlas-stage .anatomy-figure { flex:0 1 340px; }
+.atlas-stage .anatomy-figure svg { height:clamp(420px, 62vh, 700px); }
+.atlas-stage .anatomy-figure figcaption { margin-top:8px; color:var(--text-2); font-size:0.875rem; }
+.anatomy-figure svg [data-role="idle"] { fill:transparent; stroke:none; cursor:pointer; transition:fill 0.15s ease; }
+.anatomy-figure svg [data-role="idle"]:hover { fill:rgba(255, 121, 108, 0.35); }
+.anatomy-figure svg [data-role="primary"], .anatomy-figure svg [data-role="assisting"] { cursor:pointer; }
+.anatomy-figure svg [data-selected] { stroke:#fff; stroke-width:4; stroke-dasharray:none; }
+.atlas-map-views { display:none; justify-content:center; gap:4px; margin-top:8px; }
+.atlas-map-views button { flex:1; border:1px solid var(--border); border-radius:6px; background:transparent; color:var(--text); font:inherit; font-size:0.875rem; font-weight:600; padding:10px; cursor:pointer; }
+.atlas-map-views button[aria-pressed="true"] { color:var(--amber); border-color:#667e2e; background:var(--amber-dim); }
+@media (max-width:650px) {
+  .atlas-map-views { display:flex; }
+  .atlas-stage .anatomy-figure { flex-basis:260px; }
+}
+
+/* Small zoomed picture next to the muscle name. */
+svg.atlas-thumbnail-map { fill:#93989b; stroke:none; background:#0c1010; }
+svg.atlas-thumbnail-map [data-role="primary"] { fill:#ff796c; stroke:none; }
+svg.atlas-thumbnail-map [data-role="assisting"] { fill:#ad6260; stroke:#ffd0c8; stroke-width:6; stroke-dasharray:12 8; }

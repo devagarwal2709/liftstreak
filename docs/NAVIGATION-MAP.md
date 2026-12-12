@@ -68,7 +68,7 @@ Destinations in `{braces}` are computed in code (for example a return path or a 
 
 | Label | Goes to |
 |---|---|
-| Explore in 3D | `{'/muscles?muscle=' + filter}` |
+| Open on the muscle map | `{'/muscles?muscle=' + filter}` |
 | Browse {filter} exercises → | `{'/exercises?' + new URLSearchParams({ muscle: filter }` |
 
 ### TrainingCarousel
@@ -176,7 +176,7 @@ Destinations in `{braces}` are computed in code (for example a return path or a 
 | Log a workout →Track the exercises, sets and weights you alr | `{customWorkout}` |
 | Build a meal plan → | `/onboarding?setup=nutrition` |
 | Log food → | `/nutrition?view=diary` |
-| Explore muscles in 3D → | `/muscles` |
+| Explore muscles → | `/muscles` |
 | Browse exercises → | `/exercises` |
 
 ### MuscleExplorer

@@ -62,7 +62,7 @@ export default function MuscleMap({ mapping: [primary, secondary] }) {
             {regions[id][0]}</button>)}</div>
         <div className="training-effect" aria-live="polite">
           <h3>Training effect</h3><strong>{name}</strong><p>{effects[selected]}</p>
-          {['chest','shoulders','biceps','triceps','quadriceps','glutes','hamstrings','traps','lats','abdominals'].includes(filter) && <Link className="btn-ghost sm" to={'/muscles?muscle=' + filter}>Explore in 3D</Link>}
+          {['chest','shoulders','biceps','triceps','quadriceps','glutes','hamstrings','traps','lats','abdominals'].includes(filter) && <Link className="btn-ghost sm" to={'/muscles?muscle=' + filter}>Open on the muscle map</Link>}
           <Link className="amber-link" to={'/exercises?' + new URLSearchParams({ muscle: filter })}>Browse {filter} exercises →</Link>
         </div>
       </div>

@@ -174,5 +174,10 @@
 <g id="erectors"><use href="#back-lower-back-left-1"/><use href="#back-lower-back-right-0"/></g>
 <g id="glutes"><use href="#back-gluteal-left-0"/><use href="#back-gluteal-left-1"/><use href="#back-gluteal-right-0"/><use href="#back-gluteal-right-1"/></g>
 <g id="hamstrings"><use href="#back-hamstring-left-0"/><use href="#back-hamstring-left-1"/><use href="#back-hamstring-left-2"/><use href="#back-hamstring-left-3"/><use href="#back-hamstring-right-0"/><use href="#back-hamstring-right-1"/><use href="#back-hamstring-right-2"/><use href="#back-hamstring-right-3"/></g>
+<g id="deltoids-back"><use href="#back-deltoids-left-0"/><use href="#back-deltoids-right-0"/></g>
+<g id="forearms-front"><use href="#front-forearm-left-0"/><use href="#front-forearm-left-1"/><use href="#front-forearm-left-2"/><use href="#front-forearm-right-0"/><use href="#front-forearm-right-1"/><use href="#front-forearm-right-2"/></g>
+<g id="forearms-back"><use href="#back-forearm-left-0"/><use href="#back-forearm-left-1"/><use href="#back-forearm-left-2"/><use href="#back-forearm-left-3"/><use href="#back-forearm-right-0"/><use href="#back-forearm-right-1"/><use href="#back-forearm-right-2"/><use href="#back-forearm-right-3"/></g>
+<g id="calves-front"><use href="#front-calves-left-0"/><use href="#front-calves-left-1"/><use href="#front-calves-right-0"/><use href="#front-calves-right-1"/></g>
+<g id="calves-back"><use href="#back-calves-left-0"/><use href="#back-calves-left-1"/><use href="#back-calves-left-2"/><use href="#back-calves-left-3"/><use href="#back-calves-right-0"/><use href="#back-calves-right-1"/><use href="#back-calves-right-2"/><use href="#back-calves-right-3"/></g>
 </defs>
 </svg>

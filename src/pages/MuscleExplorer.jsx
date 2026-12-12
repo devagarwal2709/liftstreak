@@ -5,6 +5,7 @@ import ExercisePreview from '../components/ExercisePreview.jsx'
 import { exerciseAnatomy, regions } from '../data/exerciseAnatomy.js'
 import { createAtlasRenderer } from '../lib/atlasRenderer.js'
 import { fetchExercise, fetchExercises, titleCase } from '../lib/library.js'
+import '../styles/muscle-map.css'
 
 const groups = {
   Chest: ['chest'], Back: ['lats', 'traps'], Shoulders: ['shoulders'],
@@ -31,6 +32,56 @@ async function loadAtlas(part, signal) {
   const response = await fetch('/muscle-explorer/atlas.' + part, { signal })
   if (!response.ok) throw new Error('Anatomy could not be loaded.')
   return part === 'bin' ? response.arrayBuffer() : response.json()
+}
+
+// The flat muscle map uses the same artwork as the exercise guides (public/muscle-map.svg).
+// Each muscle in the explorer is made of one or more regions in that file, on the front or the back of the body.
+const mapParts = {
+  chest: [['front', 'chest']], shoulders: [['front', 'deltoids'], ['back', 'deltoids-back']],
+  biceps: [['front', 'biceps']], triceps: [['back', 'triceps']],
+  forearms: [['front', 'forearms-front'], ['back', 'forearms-back']],
+  lats: [['back', 'lats']], traps: [['back', 'traps']],
+  abdominals: [['front', 'abs'], ['front', 'obliques']], glutes: [['back', 'glutes']],
+  quadriceps: [['front', 'quads']], hamstrings: [['back', 'hamstrings']],
+  calves: [['front', 'calves-front'], ['back', 'calves-back']],
+}
+// Bounding boxes [x, y, width, height] of each region inside the artwork, used to zoom the small thumbnail.
+const bounds = {
+  chest: [255, 317, 218, 118], deltoids: [195, 303, 339, 94], 'deltoids-back': [914, 311, 339, 87],
+  biceps: [182, 406, 365, 87], abs: [306, 428, 117, 287], obliques: [256, 417, 217, 241],
+  quads: [241, 667, 246, 281], triceps: [899, 382, 370, 153], traps: [1003, 297, 162, 176],
+  lats: [966, 401, 235, 184], glutes: [976, 619, 214, 159], hamstrings: [962, 741, 243, 266],
+  'forearms-front': [126, 498, 477, 188], 'forearms-back': [839, 518, 490, 170],
+  'calves-front': [251, 1008, 226, 224], 'calves-back': [970, 972, 227, 318],
+}
+
+function MapFigure({ side, primary, secondary, focused, select }) {
+  const role = key => primary.includes(key) ? 'primary' : secondary.includes(key) ? 'assisting' : 'idle'
+  const label = side === 'front' ? 'Front' : 'Back'
+  return <figure className="anatomy-figure">
+    <svg aria-hidden="true" viewBox={side === 'front' ? '0 0 724 1448' : '724 0 724 1448'}>
+      <use href={'/muscle-map.svg#body-' + side} />
+      {Object.entries(mapParts).flatMap(([key, parts]) => parts.filter(([partSide]) => partSide === side).map(([, id]) =>
+        <use key={key + id} href={'/muscle-map.svg#' + id} data-role={role(key)} data-selected={key === focused || undefined}
+          onClick={() => select(key)} />))}
+    </svg>
+    <figcaption>{label}</figcaption>
+  </figure>
+}
+
+function RegionThumb({ muscle, secondary }) {
+  const parts = mapParts[muscle]
+  const side = parts[0][0]
+  const ids = parts.filter(([partSide]) => partSide === side).map(([, id]) => id)
+  const boxes = ids.map(id => bounds[id])
+  const left = Math.min(...boxes.map(b => b[0])), right = Math.max(...boxes.map(b => b[0] + b[2]))
+  const top = Math.min(...boxes.map(b => b[1])), bottom = Math.max(...boxes.map(b => b[1] + b[3]))
+  const size = Math.max(right - left, bottom - top) * 1.4 + 60
+  const viewBox = [(left + right - size) / 2, (top + bottom - size) / 2, size, size].map(Math.round).join(' ')
+  return <svg className="atlas-thumbnail atlas-thumbnail-map" viewBox={viewBox} aria-hidden="true">
+    <use href={'/muscle-map.svg#body-' + side} />
+    {ids.map(id => <use key={id} href={'/muscle-map.svg#' + id} data-role={secondary ? 'assisting' : 'primary'} />)}
+  </svg>
 }
 
 function Figure({ model, side, skeleton, primary, secondary, focused, reset, select }) {
@@ -131,6 +182,8 @@ export default function MuscleExplorer() {
   const [params, setParams] = useSearchParams()
   const muscle = Object.hasOwn(names, params.get('muscle')) ? params.get('muscle') : 'chest'
   const [model, setModel] = useState(null)
+  const [meta, setMeta] = useState(null)
+  const [mode, setMode] = useState('map')
   const [assetError, setAssetError] = useState(false)
   const [loadAttempt, reload] = useState(0)
   const [result, setResult] = useState(null)
@@ -165,6 +218,13 @@ export default function MuscleExplorer() {
     return () => media.removeEventListener('change', change)
   }, [])
   useEffect(() => {
+    // The descriptions file is small, so it always loads. The 3D model (about 3 MB) loads only if you switch to 3D.
+    const controller = new AbortController()
+    loadAtlas('json', controller.signal).then(data => { if (!controller.signal.aborted) setMeta(data) }).catch(() => {})
+    return () => controller.abort()
+  }, [])
+  useEffect(() => {
+    if (mode !== '3d') return undefined
     const controller = new AbortController()
     setAssetError(false)
     Promise.all([loadAtlas('json', controller.signal), loadAtlas('bin', controller.signal)])
@@ -172,7 +232,7 @@ export default function MuscleExplorer() {
         if (!controller.signal.aborted) setModel({ meta, vertices: new Int16Array(bytes) })
       }).catch(() => { if (!controller.signal.aborted) setAssetError(true) })
     return () => controller.abort()
-  }, [loadAttempt])
+  }, [loadAttempt, mode])
   useEffect(() => {
     let active = true
     setResult(null)
@@ -213,21 +273,39 @@ export default function MuscleExplorer() {
         <p>Explore your muscles, see how they work and find exercises that train them.</p>
       </header>
 
-      <section className="atlas-stage card" aria-label="Anatomical model">
-        <div className="atlas-mode atlas-toggle" aria-label="Anatomy layer">
-          <button type="button" aria-pressed={!skeleton} onClick={() => setSkeleton(false)}>Muscles</button>
-          <button type="button" aria-pressed={skeleton} onClick={() => setSkeleton(true)}>Skeleton</button>
+      <section className="atlas-stage card" aria-label="Muscle map">
+        <div className="atlas-stage-bar">
+          <div className="atlas-toggle" role="group" aria-label="Map type">
+            <button type="button" aria-pressed={mode === 'map'} onClick={() => setMode('map')}>Muscle map</button>
+            <button type="button" aria-pressed={mode === '3d'} onClick={() => setMode('3d')}>3D (experimental)</button>
+          </div>
+          {mode === '3d' && <div className="atlas-mode atlas-toggle" aria-label="Anatomy layer">
+            <button type="button" aria-pressed={!skeleton} onClick={() => setSkeleton(false)}>Muscles</button>
+            <button type="button" aria-pressed={skeleton} onClick={() => setSkeleton(true)}>Skeleton</button>
+          </div>}
         </div>
-        <div className="atlas-pair">
-          {sides.map(([label], index) => (!mobile || side === index) &&
-            <Figure key={label} {...{ model, skeleton, select, primary }} side={index} reset={reset[index]} secondary={supporting} focused={selected} />)}
-        </div>
-        {!model && <div className="atlas-status" role="status">{assetError ? <>Anatomy could not be loaded.
-          <button type="button" className="btn-ghost" onClick={() => reload(n => n + 1)}>Retry model</button></> : 'Loading anatomy…'}</div>}
-        <div className="atlas-views" aria-label="Anatomy view">
-          {sides.map(([label], index) => <button type="button" key={label} aria-pressed={side === index}
-            onClick={() => { setSide(index); setReset(counts => counts.map((count, i) => count + Number(i === index))) }}>{label}</button>)}
-        </div>
+        {mode === 'map' ? <>
+          <div className="atlas-map-pair">
+            {['front', 'back'].map((name, index) => (!mobile || side === index) &&
+              <MapFigure key={name} side={name} {...{ primary, select }} secondary={supporting} focused={selected} />)}
+          </div>
+          <div className="anatomy-key"><span>Primary target</span><span>Secondary muscle</span></div>
+          <div className="atlas-map-views" role="group" aria-label="Body view">
+            {['Front', 'Back'].map((label, index) => <button type="button" key={label} aria-pressed={side === index}
+              onClick={() => setSide(index)}>{label}</button>)}
+          </div>
+        </> : <>
+          <div className="atlas-pair">
+            {sides.map(([label], index) => (!mobile || side === index) &&
+              <Figure key={label} {...{ model, skeleton, select, primary }} side={index} reset={reset[index]} secondary={supporting} focused={selected} />)}
+          </div>
+          {!model && <div className="atlas-status" role="status">{assetError ? <>Anatomy could not be loaded.
+            <button type="button" className="btn-ghost" onClick={() => reload(n => n + 1)}>Retry model</button></> : 'Loading anatomy…'}</div>}
+          <div className="atlas-views" aria-label="Anatomy view">
+            {sides.map(([label], index) => <button type="button" key={label} aria-pressed={side === index}
+              onClick={() => { setSide(index); setReset(counts => counts.map((count, i) => count + Number(i === index))) }}>{label}</button>)}
+          </div>
+        </>}
       </section>
 
       <section className="atlas-information card" aria-label="Muscle details">
@@ -238,11 +316,12 @@ export default function MuscleExplorer() {
         <div className="atlas-detail" aria-live="polite">
           {selected ? <>
             <div className="atlas-detail-title">
-              {model && <MuscleThumbnail model={model} muscle={selected} secondary={focus === 'secondary'} />}
+              {mode === '3d' ? model && <MuscleThumbnail model={model} muscle={selected} secondary={focus === 'secondary'} /> :
+                <RegionThumb muscle={selected} secondary={focus === 'secondary'} />}
               <div><h2>{titleCase(selected)}</h2><p>{names[selected]}</p></div>
               <span className={'atlas-role ' + focus}>{titleCase(focus)}</span>
             </div>
-            <h3>Function</h3><p>{model?.meta.descriptions[selected] || names[selected]}</p>
+            <h3>Function</h3><p>{(model?.meta ?? meta)?.descriptions[selected] || names[selected]}</p>
           </> : <p>No mapped assisting regions for this muscle. Select Primary Focus to return to its details.</p>}
         </div>
         <h3>{example ? 'Involved in this exercise' : 'Highlighted region'}</h3>
@@ -273,6 +352,8 @@ export default function MuscleExplorer() {
         </section>
       </section>
     </div>
-    <p className="atlas-credit">BodyParts3D, © The Database Center for Life Science. <a href="/muscle-explorer/LICENSE.txt">Model credits and license</a></p>
+    <p className="atlas-credit">{mode === '3d' ?
+      <>BodyParts3D, © The Database Center for Life Science. <a href="/muscle-explorer/LICENSE.txt">Model credits and license</a></> :
+      <>Muscle map artwork adapted from react-native-body-highlighter (MIT). <a href="/anatomy-LICENSE.txt">Credits and license</a></>}</p>
   </Layout>
 }
