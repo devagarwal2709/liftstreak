@@ -69,3 +69,8 @@ html:has(.ui-dialog[open]){overflow:hidden;scrollbar-gutter:stable}
 .ui-header>.ui-button{display:none}
 @media(max-width:639px){.ui-dialog{inset:auto 0 0;width:100%;max-width:none;margin:0;border-radius:var(--radius-lg) var(--radius-lg) 0 0}.ui-header>nav{display:none}.ui-header>.ui-button{display:inline-flex}}
 
+
+@media (min-width:720px) {
+  .ui-grid:has(> :nth-child(5):last-child) { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .ui-checklist .ui-choice-group > div { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}

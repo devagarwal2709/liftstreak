@@ -1,3 +1,4 @@
+import MuscleFigure from '../components/MuscleFigure.jsx'
 import { Icon } from '../ui/Icon.jsx'
 import { PageHeader } from '../ui/Layout.jsx'
 import { useEffect, useState } from 'react'
@@ -42,16 +43,11 @@ const bounds = {
 
 function MapFigure({ side, primary, secondary, focused, select }) {
   const role = key => primary.includes(key) ? 'primary' : secondary.includes(key) ? 'assisting' : 'idle'
-  const label = side === 'front' ? 'Front' : 'Back'
-  return <figure className="anatomy-figure">
-    <svg aria-hidden="true" viewBox={side === 'front' ? '0 0 724 1448' : '724 0 724 1448'}>
-      <use href={'/muscle-map.svg#body-' + side} />
-      {Object.entries(mapParts).flatMap(([key, parts]) => parts.filter(([partSide]) => partSide === side).map(([, id]) =>
-        <use key={key + id} href={'/muscle-map.svg#' + id} data-role={role(key)} data-selected={key === focused || undefined}
-          onClick={() => select(key)} />))}
-    </svg>
-    <figcaption>{label}</figcaption>
-  </figure>
+  const parts = Object.entries(mapParts).flatMap(([key, list]) =>
+    list.filter(([view]) => view === side).map(([, id]) => ({
+      id, key, name: id === 'obliques' ? 'Obliques' : titleCase(key), role: role(key),
+    })))
+  return <MuscleFigure side={side} parts={parts} selected={focused} select={select} />
 }
 
 function RegionThumb({ muscle, secondary }) {
@@ -125,6 +121,11 @@ export default function MuscleExplorer() {
 
   return <Layout back="/exercises" backLabel="Library" pageClass="muscle-map-page">
     <div className="atlas-layout">
+      <header className="atlas-heading">
+        <PageHeader title="Muscle Target Map" />
+        <p>Explore your muscles, see how they work and find exercises that train them.</p>
+      </header>
+
       <aside className="atlas-sidebar card" aria-label="Exercise Library">
         <h2>Exercise Library</h2>
         <Link className="atlas-current" to={'/muscles?muscle=' + muscle} aria-current="page"><span aria-hidden="true">◈</span> Muscle Explorer</Link>
@@ -135,15 +136,10 @@ export default function MuscleExplorer() {
           {Object.entries(groups).map(([name, members]) =>
             <button type="button" key={name} aria-pressed={group === name} onClick={() => select(members.includes(muscle) ? muscle : members[0])}>{name}</button>)}
         </div>
-        {groups[group].length > 1 && <div className="atlas-subgroups" aria-label={group + ' regions'}>
+        {groups[group].length > 1 && <div className="atlas-subgroups" role="group" aria-label={group + ' regions'}>
           {groups[group].map(key => <button type="button" key={key} aria-pressed={muscle === key} onClick={() => select(key)}>{titleCase(key)}</button>)}
         </div>}
       </aside>
-
-      <header className="atlas-heading">
-        <PageHeader title="Muscle Target Map" />
-        <p>Explore your muscles, see how they work and find exercises that train them.</p>
-      </header>
 
       <section className="atlas-stage card" aria-label="Muscle map">
         <div className="atlas-map-pair">
@@ -158,7 +154,7 @@ export default function MuscleExplorer() {
       </section>
 
       <section className="atlas-information card" aria-label="Muscle details">
-        <div className="atlas-toggle" aria-label="Muscle role">
+        <div className="atlas-toggle" role="group" aria-label="Muscle role">
           <button type="button" aria-pressed={focus === 'primary'} onClick={showPrimary}>Primary Focus</button>
           <button type="button" disabled={!supporting.length} aria-pressed={focus === 'secondary'} onClick={() => showSecondary()}>Secondary</button>
         </div>

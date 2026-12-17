@@ -36,3 +36,41 @@ small { font-size: max(12px, 0.875em); }
   align-items: center;
   min-height: 44px;
 }
+
+/* Shared controls keep their icon size while the clickable box grows. */
+.page :is(p.eyebrow, label.mono-label, header > p, dialog label) { font-size:var(--text-sm); }
+.page :is(header nav a, .meal-card-heading a, .atlas-recommendation-title a,
+  .atlas-legend button, figcaption button, button.amber-link, .workout-sync button, .atlas-toggle button) {
+  display:inline-flex; align-items:center; min-height:44px; min-width:44px;
+}
+.page :is(figcaption button,button[aria-label]:has(> svg:only-child)) { min-width:44px; min-height:44px; }
+.page :is(aside,section) > p + :is(a,button), .ui-card > p + :is(a,button) { margin-top:var(--space-2); }
+.page :is(.home-missed-notice,.training-notice) { flex-direction:column; align-items:start; }
+.atlas-credit a { text-decoration:underline; text-underline-offset:3px; }
+.anatomy-figure g[role="button"] { cursor:pointer; }
+.anatomy-figure g[role="button"]:focus-visible {
+  outline:3px solid var(--color-focus); outline-offset:3px;
+}
+.anatomy-figure g[role="button"]:focus-visible use[data-role] {
+  stroke:var(--color-focus); stroke-width:8; stroke-dasharray:none;
+}
+@media (max-width:540px) {
+  .schedule-preview .sample-week { grid-template-columns:repeat(4,minmax(0,1fr)); }
+}
+
+/* Allow long captions to wrap above the set table. */
+.logger-entry .exercise-preview:has(.target-preview,.basic-preview) { height:auto; min-height:96px; aspect-ratio:auto; }
+.logger-entry .target-preview { height:auto; }
+.logger-entry .target-preview svg { height:110px; }
+/* Keep both figures large enough for the smallest selectable paths. */
+@media (max-width:1080px) {
+  .atlas-layout { grid-template-columns:minmax(0,1fr); grid-template-areas:"heading" "side" "stage" "details"; }
+  .atlas-sidebar > a { width:auto; display:inline-flex; }
+  .atlas-group-list,.atlas-subgroups { display:flex; gap:var(--space-1); flex-wrap:wrap; }
+  .atlas-sidebar button { width:auto; }
+  .atlas-stage .anatomy-figure svg { min-height:550px; }
+}
+@media (max-width:768px) {
+  .muscle-map .anatomy-layout { grid-template-columns:minmax(0,1fr); }
+  .muscle-map .anatomy-figure svg { height:550px; max-height:none; }
+}

@@ -1,3 +1,4 @@
+import MuscleFigure from './MuscleFigure.jsx'
 import { Icon } from '../ui/Icon.jsx'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -20,18 +21,6 @@ const effects = {
 
 const views = ['front', 'back']
 
-function Figure({ side, mobileSide, targets, primary, selected, select }) {
-  return <figure className="anatomy-figure" data-mobile={side === mobileSide}>
-    <svg aria-hidden="true" viewBox={side === 'front' ? '0 0 724 1448' : '724 0 724 1448'}>
-      <use href={'/muscle-map.svg#body-' + side} />
-      {targets.filter(id => regions[id][1] === side).map(id => <use key={id} href={'/muscle-map.svg#' + id}
-        data-role={primary.includes(id) ? 'primary' : 'assisting'} data-selected={id === selected || undefined}
-        onClick={() => select(id)} />)}
-    </svg>
-    <figcaption>{side === 'front' ? 'Front' : 'Back'}</figcaption>
-  </figure>
-}
-
 export default function MuscleMap({ mapping: [primary, secondary] }) {
   const [selected, setSelected] = useState(primary[0])
   const [side, setSide] = useState(regions[primary[0]][1])
@@ -49,8 +38,9 @@ export default function MuscleMap({ mapping: [primary, secondary] }) {
           {views.map(view => <button type="button" className="chip" key={view} aria-pressed={view === side}
             onClick={() => setSide(view)}>{view === 'front' ? 'Front' : 'Back'}</button>)}
         </div>
-        <div className="anatomy-pair">{views.map(view => <Figure key={view} side={view} mobileSide={side}
-          targets={[...primary, ...secondary]} primary={primary} selected={selected} select={select} />)}</div>
+        <div className="anatomy-pair">{views.map(view => <MuscleFigure key={view} side={view} mobileSide={side}
+          selected={selected} select={select} parts={[...primary, ...secondary].filter(id => regions[id][1] === view)
+            .map(id => ({ id, key:id, name:regions[id][0], role:primary.includes(id) ? 'primary' : 'assisting' }))} />)}</div>
         <div className="anatomy-key"><span>Primary target</span><span>Secondary muscle</span></div>
       </div>
       <div className="anatomy-details">
