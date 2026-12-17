@@ -72,7 +72,6 @@ export default function MuscleExplorer() {
   const [result, setResult] = useState(null)
   const [attempt, retry] = useState(0)
   const assist = params.get('assist')
-  const [mobile, setMobile] = useState(() => matchMedia('(max-width: 650px)').matches)
   const group = Object.keys(groups).find(key => groups[key].includes(muscle))
   const example = examples.find(item => item.roles[0].includes(muscle))
   const primary = example?.roles[0].filter(key => Object.hasOwn(mapParts, key)) ?? [muscle]
@@ -90,12 +89,6 @@ export default function MuscleExplorer() {
     setParams({ muscle }, { replace: true })
   }
 
-  useEffect(() => {
-    const media = matchMedia('(max-width: 650px)')
-    const change = event => setMobile(event.matches)
-    media.addEventListener('change', change)
-    return () => media.removeEventListener('change', change)
-  }, [])
   useEffect(() => {
     const controller = new AbortController()
     fetch('/muscle-explorer/descriptions.json', { signal: controller.signal })
@@ -142,8 +135,8 @@ export default function MuscleExplorer() {
       </aside>
 
       <section className="atlas-stage card" aria-label="Muscle map">
-        <div className="atlas-map-pair">
-          {['front', 'back'].map((name, index) => (!mobile || side === index) &&
+        <div className="atlas-map-pair" data-side={side}>
+          {['front', 'back'].map(name =>
             <MapFigure key={name} side={name} {...{ primary, select }} secondary={supporting} focused={selected} />)}
         </div>
         <div className="anatomy-key"><span>Primary target</span><span>Secondary muscle</span></div>

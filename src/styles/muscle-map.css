@@ -12,7 +12,9 @@
 .atlas-map-views button[aria-pressed="true"] { color:var(--amber); border-color:#667e2e; background:var(--amber-dim); }
 @media (max-width:650px) {
   .atlas-map-views { display:flex; }
-  .atlas-stage .anatomy-figure { flex-basis:260px; }
+  .atlas-stage .anatomy-figure { flex-basis:290px; }
+  .atlas-map-pair[data-side="0"] > figure:last-child,
+  .atlas-map-pair[data-side="1"] > figure:first-child { display:none; }
 }
 
 /* Small zoomed picture next to the muscle name. */

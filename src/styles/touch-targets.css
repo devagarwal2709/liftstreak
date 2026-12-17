@@ -68,7 +68,7 @@ small { font-size: max(12px, 0.875em); }
   .atlas-sidebar > a { width:auto; display:inline-flex; }
   .atlas-group-list,.atlas-subgroups { display:flex; gap:var(--space-1); flex-wrap:wrap; }
   .atlas-sidebar button { width:auto; }
-  .atlas-stage .anatomy-figure svg { min-height:550px; }
+  .atlas-stage .anatomy-figure svg { min-height:610px; }
 }
 @media (max-width:768px) {
   .muscle-map .anatomy-layout { grid-template-columns:minmax(0,1fr); }
