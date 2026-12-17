@@ -1,5 +1,5 @@
 // Only public app files are cached. Account API responses always use the network.
-const cacheName = 'gymforge-shell-' + (new URL(self.location.href).searchParams.get('v') || 'v1')
+const cacheName = 'gymforge-shell-v2-' + (new URL(self.location.href).searchParams.get('v') || 'base')
 self.addEventListener('install', event => event.waitUntil((async () => {
   const cache = await caches.open(cacheName)
   const response = await fetch('/', { cache: 'reload' })
@@ -18,7 +18,8 @@ self.addEventListener('fetch', event => {
   const req = event.request
   const url = new URL(req.url)
   if (req.method !== 'GET' || url.origin !== self.location.origin) return
-  if (req.mode === 'navigate' && url.pathname === '/') {
+  if (/^\/api(?:\/|$)/.test(url.pathname)) return
+  if (req.mode === 'navigate' && !url.pathname.includes('.') && !url.pathname.startsWith('/assets/')) {
     event.respondWith(fetch(req).catch(async () => (await caches.open(cacheName)).match('/')))
   } else if (url.pathname.startsWith('/assets/')) {
     event.respondWith((async () => {
@@ -36,7 +37,7 @@ self.addEventListener('notificationclick', event => {
   if (event.notification.tag !== 'liftstreak-training') return
   event.notification.close()
   event.waitUntil((async () => {
-    const path = event.notification.data?.route === '/#/workout?mode=custom' ? '/#/workout?mode=custom' : '/#/workout'
+    const path = event.notification.data?.route?.endsWith('/workout?mode=custom') ? '/workout?mode=custom' : '/workout'
     const route = new URL(path, self.location.origin).href
     const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
     const existing = windows.find(client => new URL(client.url).origin === self.location.origin)

@@ -1,4 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /api/
+Disallow: /reset-password
+Disallow: /forgot-password
+Disallow: /settings
 Sitemap: https://liftstreak.vercel.app/sitemap.xml
