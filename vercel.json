@@ -15,11 +15,7 @@
       "destination": "/api/index"
     },
     {
-      "source": "/:page(plan|onboarding|body-progress|history|workout|nutrition|coach|login|register|forgot-password|reset-password|privacy|exercises)",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/exercises/:slug",
+      "source": "/((?!api(?:/|$)).*)",
       "destination": "/index.html"
     }
   ],

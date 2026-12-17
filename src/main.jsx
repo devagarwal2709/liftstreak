@@ -1,6 +1,6 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
-import { HashRouter } from 'react-router-dom'
+import { BrowserRouter } from 'react-router-dom'
 import App from './App.jsx'
 import { AuthProvider } from './lib/AuthProvider.jsx'
 import { AccountDataProvider } from './lib/accountData.jsx'
@@ -11,9 +11,10 @@ import './styles/motion.css'
 
 import './lib/useMotionAllowed.js'
 
-// Keep direct page links and the back button consistent with HashRouter.
-if (location.pathname !== '/' && !location.hash.startsWith('#/')) {
-  history.replaceState(null, '', '/#' + location.pathname + location.search)
+// Upgrade old bookmarks and email links before the router reads the URL.
+if (location.hash.startsWith('#/')) {
+  const target = new URL(location.origin + location.hash.slice(1))
+  history.replaceState(history.state, '', target.href)
 }
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
@@ -21,11 +22,11 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
 }
 
 ReactDOM.createRoot(document.getElementById('root')).render(
-  <HashRouter useTransitions={false}>
+  <BrowserRouter useTransitions={false}>
     <AuthProvider>
       <AccountDataProvider>
         <App />
       </AccountDataProvider>
     </AuthProvider>
-  </HashRouter>
+  </BrowserRouter>
 )

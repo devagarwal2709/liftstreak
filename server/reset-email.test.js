@@ -35,7 +35,7 @@ it('uses the Vercel project host for a password-reset link', async () => {
     ...env, VERCEL_ENV: 'production', VERCEL_PROJECT_PRODUCTION_URL: 'gymforge.vercel.app',
   })
   expect(JSON.parse(request.mock.calls[0][1].body).textContent)
-    .toContain('https://gymforge.vercel.app/#/reset-password?token=sample-token')
+    .toContain('https://gymforge.vercel.app/reset-password?token=sample-token')
 })
 
 it('sends a reset link to the stored address through the provider', async () => {
@@ -48,7 +48,7 @@ it('sends a reset link to the stored address through the provider', async () => 
   expect(options.headers['api-key']).toBe('test-key')
   expect(payload.sender).toEqual({ name: 'LiftStreak', email: 'gymforge-owner@gmail.com' })
   expect(payload.to).toEqual([{ email: 'athlete@example.com' }])
-  expect(payload.textContent).toContain('https://gymforge.example/#/reset-password?token=token%20%26%20value')
+  expect(payload.textContent).toContain('https://gymforge.example/reset-password?token=token%20%26%20value')
 })
 
 it('reports a rejected message to the caller', async () => {
@@ -62,5 +62,5 @@ it.each(['https://gymforge-w857.vercel.app/', 'https://gymforge-v3qx.onrender.co
   const request = vi.fn().mockResolvedValue({ ok: true })
   vi.stubGlobal('fetch', request)
   await sendPasswordReset('athlete@example.com', 'sample-token', config)
-  expect(JSON.parse(request.mock.calls[0][1].body).textContent).toContain('https://liftstreak.vercel.app/#/reset-password')
+  expect(JSON.parse(request.mock.calls[0][1].body).textContent).toContain('https://liftstreak.vercel.app/reset-password')
 })

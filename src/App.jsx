@@ -59,6 +59,8 @@ function ScrollTop() {
   useLayoutEffect(() => { rememberRoute(pathname, search) }, [pathname, search])
   useLayoutEffect(() => {
     document.querySelector('meta[name="description"]').content = description
+    const canonical = document.querySelector('link[rel="canonical"]')
+    if (canonical) canonical.href = new URL(canonical.href).origin + (pathname === '/home' ? '/' : pathname)
     window.scrollTo(0, 0)
   }, [pathname])
   return null
@@ -75,7 +77,7 @@ class Boundary extends Component {
         <main style={{ padding: 24, color: '#F0EFED', fontFamily: 'monospace' }}>
           <h1>Something broke on this page</h1>
           <p>Reload the page to try again.</p>
-          <a href="#/" onClick={() => window.location.reload()} style={{ color: '#F5A623' }}>Reload</a>
+          <a href={window.location.href} style={{ color: '#F5A623' }}>Reload</a>
         </main>
       )
     }

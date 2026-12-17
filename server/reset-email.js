@@ -30,8 +30,8 @@ export function checkProductionConfig(env = process.env) {
 }
 
 export async function sendPasswordReset(email, token, env = process.env) {
-  const link = new URL('/#/reset-password', appOrigin(env))
-  link.hash += '?token=' + encodeURIComponent(token)
+  const link = new URL('/reset-password', appOrigin(env))
+  link.search = '?token=' + encodeURIComponent(token)
   if (!env.BREVO_API_KEY && env.NODE_ENV !== 'production') {
     console.log('[development password reset] ' + link.href)
     return

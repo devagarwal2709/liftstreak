@@ -13,7 +13,7 @@ const labels = {
 const entries = new Map()
 /** @param {string} pathname @param {string} search */
 export function rememberRoute(pathname, search) {
-  // A manually entered hash has no router index. The next pushed route starts at 1.
+  // A direct visit has no router index. The next pushed route starts at 1.
   if (window.history.state?.idx == null) entries.clear()
   entries.set(window.history.state?.idx ?? 0, pathname + (pathname === '/reset-password' ? '' : search))
 }
