@@ -9,9 +9,7 @@ import './styles.css'
 import './styles/touch-targets.css'
 import './styles/motion.css'
 
-try {
-  document.documentElement.toggleAttribute('data-reduce-motion', localStorage.getItem('ls_reduce_motion') === 'true')
-} catch {}
+import './lib/useMotionAllowed.js'
 
 // Keep direct page links and the back button consistent with HashRouter.
 if (location.pathname !== '/' && !location.hash.startsWith('#/')) {
@@ -23,7 +21,7 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
 }
 
 ReactDOM.createRoot(document.getElementById('root')).render(
-  <HashRouter>
+  <HashRouter useTransitions={false}>
     <AuthProvider>
       <AccountDataProvider>
         <App />

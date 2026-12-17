@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useLocation, useParams } from 'react-router-dom'
+import { PageLink as Link } from '../components/MotionLink.jsx'
+import { useLocation, useParams } from 'react-router-dom'
 import Layout from '../components/Layout.jsx'
 import ViewStatus from '../components/ViewStatus.jsx'
 import ExerciseFrames from '../components/ExerciseFrames.jsx'

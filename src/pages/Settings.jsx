@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { displayDate } from '../lib/displayDate.js'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { AccountControls } from './Privacy.jsx'
+import { setMotion, useMotionPreference } from '../lib/useMotionAllowed.js'
 import Layout from '../components/Layout.jsx'
 import { useAccountData } from '../lib/accountData.jsx'
 import { weekStart } from '../lib/dietPlan.js'
@@ -66,7 +67,7 @@ export default function Settings() {
   const [error,setError]=useState('')
   const [busy,setBusy]=useState(false)
   const [confirm, setConfirm] = useState(null)
-  const [reduced, setReduced] = useState(() => document.documentElement.hasAttribute('data-reduce-motion'))
+  const motion = useMotionPreference()
   const [restAlerts, setRestAlerts] = useState(restAlertsEnabled)
   async function reset(){
     if (!confirm) return
@@ -98,12 +99,9 @@ export default function Settings() {
     </div>}
     <div className="settings-grid">
     <section className="card"><h2>Training and units</h2>
-      <label className="meal-check"><input type="checkbox" checked={reduced} onChange={event => {
-        const enabled = event.target.checked
-        setReduced(enabled)
-        document.documentElement.toggleAttribute('data-reduce-motion', enabled)
-        try { localStorage.setItem('ls_reduce_motion', String(enabled)) } catch {}
-      }} />Reduce motion</label>
+      <label>Reduce motion<select className="field-control" value={motion} onChange={event => setMotion(event.target.value)}>
+        <option value="system">System</option><option value="reduced">Reduced</option>
+      </select></label>
       <Link className="btn-ghost" to="/onboarding">Training preferences</Link>
       <label className="meal-check"><input type="checkbox" checked={restAlerts} aria-describedby="rest-alerts-help" onChange={event => {
         const enabled = event.target.checked

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { PageLink as Link } from '../components/MotionLink.jsx'
 import { EmptyState } from '../ui/Layout.jsx'
 import Layout from '../components/Layout.jsx'
 import ViewStatus from '../components/ViewStatus.jsx'

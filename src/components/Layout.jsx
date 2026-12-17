@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import TrainingNotice from './TrainingNotice.jsx'
-import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
+import { PageLink as Link, PageNavLink as NavLink } from './MotionLink.jsx'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../lib/AuthProvider.jsx'
 import { useAccountData } from '../lib/accountData.jsx'
 import { routeWithReturn } from '../lib/routes.js'
@@ -9,7 +10,7 @@ import BackLink from '../ui/BackLink.jsx'
 import Modal from './Modal.jsx'
 
 
-export default function Layout({ back, backLabel, backState, right, pageClass = '', children }) {
+export default function Layout({ onStreak, back, backLabel, backState, right, pageClass = '', children }) {
   const { pathname, search } = useLocation()
   const navigate = useNavigate()
   const content = useRef(null)
@@ -131,7 +132,7 @@ export default function Layout({ back, backLabel, backState, right, pageClass = 
           }
         }}>Discard unsynced sets</button>}
         {children}
-        {pathname === '/' && <TrainingNotice/>}
+        {pathname === '/' && <TrainingNotice onStreak={onStreak} />}
       </main>
       <footer className="site-footer">
         <div className="site-bar">
