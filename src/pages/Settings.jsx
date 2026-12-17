@@ -1,3 +1,4 @@
+import { PageHeader } from '../ui/Layout.jsx'
 import { useEffect, useState } from 'react'
 import { displayDate } from '../lib/displayDate.js'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
@@ -91,7 +92,7 @@ export default function Settings() {
     } catch (err) { setError(err.message) }
     finally { setBusy(false) }
   }
-  return <Layout back="/" backLabel="Today" pageClass="settings-page"><div className="page-header progress-heading"><h1>Settings</h1>
+  return <Layout back="/" backLabel="Today" pageClass="settings-page"><div className="page-header progress-heading"><PageHeader title="Settings" />
     <p className="muted">Manage your training, nutrition, reminders and data.</p></div>
     {(message || (error && !confirm)) && <div className="settings-feedback">
       {message && <p className="notice" role="status">{message}</p>}

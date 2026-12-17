@@ -1,3 +1,4 @@
+import { PageHeader } from './ui/Layout.jsx'
 import { Skeleton } from './ui/Feedback.jsx'
 import { Component, lazy, Suspense, useLayoutEffect } from 'react'
 import { Link, Routes, Route, Navigate, useLocation } from 'react-router-dom'
@@ -43,7 +44,7 @@ const pages = {
 }
 
 function NotFound() {
-  return <Layout><h1>Page not found</h1><p>This link does not lead to a LiftStreak page.</p>
+  return <Layout><PageHeader title="Page not found" /><p>This link does not lead to a LiftStreak page.</p>
     <div className="btn-row">
       <Link className="btn-primary" to="/">Go to Today</Link>
     </div>

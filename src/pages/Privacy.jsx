@@ -1,3 +1,4 @@
+import { PageHeader } from '../ui/Layout.jsx'
 import { useState } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import Layout from '../components/Layout.jsx'
@@ -23,7 +24,7 @@ export default function Privacy() {
     } catch (err) { setError(err.message) }
     finally { setAccepting(false) }
   }
-  return <Layout back={user?.privacyConsentAt === null ? null : "/"} backLabel="Today" pageClass="privacy-page"><h1>Privacy and account</h1>
+  return <Layout back={user?.privacyConsentAt === null ? null : "/"} backLabel="Today" pageClass="privacy-page"><PageHeader title="Privacy and account" />
     <p>LiftStreak stores your email for login and password recovery. Your profile, body measurements, meals, workouts and Coach chats support your plans and progress. Guest records stay in this browser.</p>
     <p>Vercel hosts the app, Neon stores account records and Brevo delivers reset emails. When AI is enabled, Coach sends your question and relevant training or nutrition records to the configured AI provider.</p>
     <p>Workout sets saved offline stay on this device until they sync. Use your own browser for private training. Account deletion removes live records. Encrypted backup copies expire under the backup retention schedule.</p>

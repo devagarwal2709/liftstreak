@@ -1,3 +1,4 @@
+import { Icon } from '../ui/Icon.jsx'
 import { useMotionAllowed } from '../lib/useMotionAllowed.js'
 import { useEffect, useState } from 'react'
 import { PageLink as Link } from './MotionLink.jsx'
@@ -51,7 +52,7 @@ export default function TrainingCarousel({ decorative }) {
             })}
           </div>
         </div>
-        <button type="button" aria-label="Next feature" onClick={() => turn(1)}>→</button>
+        <button type="button" aria-label="Next feature" onClick={() => turn(1)}><Icon name="arrow" size={16} /></button>
       </div>
     </section>
     {decorative ? <span className="count-accessible" aria-live={focus ? "polite" : "off"}>{slide.verb}</span> : <Link {...pause} className="hero-session" to={slide.to}>
@@ -60,7 +61,7 @@ export default function TrainingCarousel({ decorative }) {
         <span className="mono-label" aria-hidden="true">{slide.verb}</span>
         <strong key={slide.title}>{slide.title}</strong>
       </span>
-      <span className="link-arrow" aria-hidden="true">→</span>
+      <span className="link-arrow" aria-hidden="true"><Icon name="arrow" size={16} /></span>
     </Link>}
   </>
 }

@@ -1,3 +1,5 @@
+import { Icon } from '../ui/Icon.jsx'
+import { PageContainer } from '../ui/Layout.jsx'
 import { useEffect, useRef, useState } from 'react'
 import TrainingNotice from './TrainingNotice.jsx'
 import { PageLink as Link, PageNavLink as NavLink } from './MotionLink.jsx'
@@ -111,14 +113,16 @@ export default function Layout({ onStreak, back, backLabel, backState, right, pa
                   </div>
                 </details>
               : !loading && <Link to={routeWithReturn('/login', pathname === '/home' ? '' : pathname + search)} className="account-link">
-                  Log in <span aria-hidden="true">→</span>
+                  Log in <span aria-hidden="true"><Icon name="arrow" size={16} /></span>
                 </Link>}
           </div>
         </div>
         {(pageClass === 'home-page' || pageClass === 'exercise-guide-page') && <div className="reading-progress" aria-hidden="true" />}
       </nav>
       {!['/','/home','/plan','/privacy','/login','/register','/forgot-password','/reset-password','/onboarding'].includes(pathname) && <TrainingNotice/>}
-      <main id="main-content" ref={content} tabIndex={-1} className={`page ${pageClass}`}>
+      <PageContainer main ref={content} className={'page ' + pageClass}
+        variant={['/login','/register','/forgot-password','/reset-password'].includes(pathname) ? 'narrow'
+          : ['/onboarding','/settings','/privacy','/coach'].includes(pathname) || pathname.startsWith('/exercises') ? 'reading' : 'app'}>
         {(back || right) && <div className="page-tools">
           {back && <BackLink fallback={back} label={backLabel} state={backState} />}
           {right}
@@ -133,13 +137,15 @@ export default function Layout({ onStreak, back, backLabel, backState, right, pa
         }}>Discard unsynced sets</button>}
         {children}
         {pathname === '/' && <TrainingNotice onStreak={onStreak} />}
-      </main>
+      </PageContainer>
       <footer className="site-footer">
         <div className="site-bar">
           <Link to="/home" className="logo site-brand" aria-label="LiftStreak homepage"><i className="brand-mark" aria-hidden="true" />LIFT<span>STREAK</span></Link>
           <small>© {new Date().getFullYear()} LiftStreak</small>
-          {!user && <Link to="/settings" className="nav-link">Settings</Link>}
+          <Link to="/settings" className="nav-link">Settings</Link>
           <Link to="/privacy" className="nav-link">Privacy and account</Link>
+          <Link to="/exercises" className="nav-link">Exercise library</Link>
+          <Link to="/muscles" className="nav-link">Muscle map</Link>
         </div>
       </footer>
 

@@ -1,3 +1,5 @@
+import { Icon } from '../ui/Icon.jsx'
+import { PageHeader } from '../ui/Layout.jsx'
 import { Skeleton } from '../ui/Feedback.jsx'
 import { useEffect, useState } from 'react'
 import { usePageTitle } from '../lib/usePageTitle.js'
@@ -75,14 +77,14 @@ function Today({ streak, action, plan, today, history, retryHistory, historyPend
   return <section className="today-dashboard" aria-labelledby="today-title">
     <div className="today-feature">
       <p className="eyebrow">Today</p>
-      <h1 id="today-title">{action.title}</h1>
+      <PageHeader id="today-title" title={action.title} />
       <p className="muted">{action.detail}</p>
       {upcoming && <p>Up next · {upcoming}</p>}
-      <Link to={action.to} className={rest ? 'btn-ghost' : 'btn-primary'}>{action.label} <span aria-hidden="true">→</span></Link>
+      <Link to={action.to} className={rest ? 'btn-ghost' : 'btn-primary'}>{action.label} <span aria-hidden="true"><Icon name="arrow" size={16} /></span></Link>
     </div>
     {plan && <section className="today-week" aria-labelledby="today-week-title">
       <div className="between"><h2 id="today-week-title">This week</h2>
-        {action.to !== '/plan' && <Link className="nav-link" to="/plan">View plan <span aria-hidden="true">→</span></Link>}
+        {action.to !== '/plan' && <Link className="nav-link" to="/plan">View plan <span aria-hidden="true"><Icon name="arrow" size={16} /></span></Link>}
       </div>
       {historyPending ? <Skeleton shape="list" label="Loading weekly activity…" /> : retryHistory
         ? <ViewStatus kind="error" title="Weekly activity couldn’t load" retry={retryHistory} />
@@ -90,10 +92,10 @@ function Today({ streak, action, plan, today, history, retryHistory, historyPend
     </section>}
     <nav className="today-links" aria-label="Quick actions">
       <h2>Quick actions</h2>
-      {quickLinks.map(([to, label]) => <Link key={to} to={to}>{label} <span aria-hidden="true">→</span></Link>)}
+      {quickLinks.map(([to, label]) => <Link key={to} to={to}>{label} <span aria-hidden="true"><Icon name="arrow" size={16} /></span></Link>)}
       {moreLinks.length > 0 && <details className="today-more">
         <summary>More actions</summary>
-        <div>{moreLinks.map(([to, label]) => <Link key={to} to={to}>{label} <span aria-hidden="true">→</span></Link>)}</div>
+        <div>{moreLinks.map(([to, label]) => <Link key={to} to={to}>{label} <span aria-hidden="true"><Icon name="arrow" size={16} /></span></Link>)}</div>
       </details>}
     </nav>
   </section>
@@ -220,20 +222,20 @@ function Landing() {
       <section className="forge-hero">
         <div className="hero-content">
           <p className="eyebrow hero-eyebrow"><span /> Training for your first 90 days</p>
-          <h1>Train<br /><em>your way.</em></h1>
+          <PageHeader title={<>Train<br /><em>your way.</em></>} />
           <p className="hero-description">Follow a plan or track the workouts you already do.</p>
           <div className="home-starts">
-            <Link to="/onboarding"><strong>Build my plan <span aria-hidden="true">→</span></strong><span>Get a weekly routine around your schedule and equipment.</span></Link>
-            <Link to={customWorkout}><strong>Log a workout <span aria-hidden="true">→</span></strong><span>Track the exercises, sets and weights you already do.</span></Link>
+            <Link to="/onboarding"><strong>Build my plan <span aria-hidden="true"><Icon name="arrow" size={16} /></span></strong><span>Get a weekly routine around your schedule and equipment.</span></Link>
+            <Link to={customWorkout}><strong>Log a workout <span aria-hidden="true"><Icon name="arrow" size={16} /></span></strong><span>Track the exercises, sets and weights you already do.</span></Link>
           </div>
         </div>
         <TrainingCarousel decorative={visitorMode(user) === 'new'} />
       </section>
       <nav className="home-quick-links" aria-label="Nutrition and exercise tools">
-        <Link to="/onboarding?setup=nutrition">Build a meal plan <span aria-hidden="true">→</span></Link>
-        <Link to="/nutrition?view=diary">Log food <span aria-hidden="true">→</span></Link>
-        <Link to="/muscles">Explore muscles <span aria-hidden="true">→</span></Link>
-        <Link to="/exercises">Browse exercises <span aria-hidden="true">→</span></Link>
+        <Link to="/onboarding?setup=nutrition">Build a meal plan <span aria-hidden="true"><Icon name="arrow" size={16} /></span></Link>
+        <Link to="/nutrition?view=diary">Log food <span aria-hidden="true"><Icon name="arrow" size={16} /></span></Link>
+        <Link to="/muscles">Explore muscles <span aria-hidden="true"><Icon name="arrow" size={16} /></span></Link>
+        <Link to="/exercises">Browse exercises <span aria-hidden="true"><Icon name="arrow" size={16} /></span></Link>
       </nav>
       <section className="home-preview" aria-labelledby="preview-title">
         <div className="preview-heading">
