@@ -1,6 +1,7 @@
+import { Icon } from '../ui/Icon.jsx'
 import { useEffect, useState } from 'react'
 import { PageLink as Link } from '../components/MotionLink.jsx'
-import { EmptyState } from '../ui/Layout.jsx'
+import { EmptyState, PageHeader } from '../ui/Layout.jsx'
 import Layout from '../components/Layout.jsx'
 import ViewStatus from '../components/ViewStatus.jsx'
 import { DAYS } from '../data.js'
@@ -38,12 +39,12 @@ export default function Plan() {
     return () => { active = false }
   }, [data, ready, retry, today])
 
-  if (!ready) return <Layout><h1>Training plan</h1>{!error && <ViewStatus kind="loading" title="Loading your plan…" />}</Layout>
-  if (!hasTrainingProfile(p)) return <Layout back="/" backLabel="Today"><h1>Training plan</h1>
-    <div className="card spaced"><EmptyState title="Build your plan" action={<Link to="/onboarding" className="btn-primary">Set up your plan</Link>}>
+  if (!ready) return <Layout><PageHeader title="Training plan" />{!error && <ViewStatus kind="loading" title="Loading your plan…" />}</Layout>
+  if (!hasTrainingProfile(p)) return <Layout back="/" backLabel="Today"><PageHeader title="Training plan" />
+    <EmptyState title="Build your plan" action={<Link to="/onboarding" className="btn-primary">Set up your plan</Link>}>
       Tell LiftStreak what equipment you have and how often you can train.
-    </EmptyState></div></Layout>
-  if (!plan || planError) return <Layout><h1>Training plan</h1>{planError
+    </EmptyState></Layout>
+  if (!plan || planError) return <Layout><PageHeader title="Training plan" />{planError
     ? <ViewStatus kind="error" title="Couldn’t load your plan" retry={() => {
       setPlanError(''); setRetry(value => value + 1)
     }}>{planError}</ViewStatus> : <ViewStatus kind="loading" title="Building your plan…" />}</Layout>
@@ -63,13 +64,13 @@ export default function Plan() {
       ? 'Start today’s workout' : 'View today’s schedule'
 
   return (
-    <Layout pageClass="training-plan-page" back="/" backLabel="Today" right={<Link to="/settings" className="nav-link">Settings <span aria-hidden="true">→</span></Link>}>
+    <Layout pageClass="training-plan-page" back="/" backLabel="Today" right={<Link to="/settings" className="nav-link">Settings <span aria-hidden="true"><Icon name="arrow" size={16} /></span></Link>}>
       <div className="page-header plan-intro">
         <div className="eyebrow">Your Plan — Week {week} of 12</div>
-        <h1>{plan.name}</h1>
+        <PageHeader title={plan.name} />
         <p className="muted">{equipmentLabel[plan.equipment]} · {plan.minutes} min available per workout</p>
         <div className="btn-row">
-          <Link to={workoutLink} className="btn-primary">{workoutLabel} <span className="link-arrow" aria-hidden="true">→</span></Link>
+          <Link to={workoutLink} className="btn-primary">{workoutLabel} <span className="link-arrow" aria-hidden="true"><Icon name="arrow" size={16} /></span></Link>
           <Link to="/onboarding" className="btn-ghost">Edit plan</Link>
           <Link to="/nutrition?view=plan" className="btn-ghost">Meal plan</Link>
         </div>
@@ -104,7 +105,7 @@ export default function Plan() {
             {sessions.map(({ index, name, exercises }) => (
               <Link to={index === todayIdx ? '/workout' : '/workout?day=' + index} key={index} className={'card row-link' + (index === todayIdx ? ' hot' : '')}>
                 <div className="grow"><div className="mono-label tight">{DAYS[index]}</div><div className="row-name">{name}</div><div className="muted small">{exercises.map(ex => ex.name).join(' · ')}</div></div>
-                {index === todayIdx && <span className="badge amber">Today</span>}<span className="muted" aria-hidden="true">→</span>
+                {index === todayIdx && <span className="badge amber">Today</span>}<span className="muted" aria-hidden="true"><Icon name="arrow" size={16} /></span>
               </Link>
             ))}
           </div>
@@ -114,7 +115,7 @@ export default function Plan() {
       <TrainingReview key={today} today={today} plan={plan} onPlanChange={()=>setRetry(n=>n+1)} />
 
       <div className="card spaced">
-        <div className="between"><h2>Nutrition targets</h2><Link to="/nutrition" className="amber-link">Full breakdown →</Link></div>
+        <div className="between"><h2>Nutrition targets</h2><Link to="/nutrition" className="amber-link">Full breakdown <Icon name="arrow" size={16} /></Link></div>
         {n ? <div className="macro-row">
           {[['calories', n.calories.toLocaleString(), 'Calories', 'kcal / day'], ['protein', n.protein, 'Protein', 'g / day'], ['carbs', n.carbs, 'Carbs', 'g / day'], ['fat', n.fat, 'Fat', 'g / day']].map(([c, v, l, u]) => (
             <div className="macro-cell" key={l}><div className={'macro-num ' + c}>{v}</div><div className="cell-label">{l}</div><div className="muted small">{u}</div></div>

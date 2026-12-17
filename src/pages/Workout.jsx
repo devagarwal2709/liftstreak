@@ -1,3 +1,5 @@
+import { Icon } from '../ui/Icon.jsx'
+import { EmptyState, PageHeader } from '../ui/Layout.jsx'
 import { LoggedLabel } from '../ui/Progress.jsx'
 import { useState, useEffect, useRef } from 'react'
 import { PageLink as Link } from '../components/MotionLink.jsx'
@@ -45,7 +47,7 @@ function Card({ navigation, restTimer, ex, data, active, onTap, onEdit, onSwap, 
           <p className="muted small">{ex.timed ? ex.muscles : `${ex.sets} sets × ${ex.repRange} reps · ${ex.restSeconds}s rest`}</p></div>
         {active && !all && !ex.timed && <span className="badge amber">Up next</span>}
         <Link to={`/exercises/${encodeURIComponent(ex.guide ?? ex.id)}`}
-          state={{ from: '/workout', workoutReturn: pathname + search, focusExercise: ex.id }} className="amber-link small">How to →</Link>
+          state={{ from: '/workout', workoutReturn: pathname + search, focusExercise: ex.id }} className="amber-link small">How to <Icon name="arrow" size={16} /></Link>
       </div>
       {last && <p className="muted small workout-last"><strong>Last session</strong> · {last.reps} reps{last.weight != null ? ' at ' + loadFormat.format(last.weight) + ' kg' : ''}</p>}
       <div className={'logger-entry' + (ex.timed ? ' warmup-entry' : '')}>
@@ -122,7 +124,7 @@ export default function Workout() {
 
   if (params.get('mode') === 'custom') return <CustomWorkout />
   if (!ready) return <Layout back="/plan" backLabel="My plan" right={<Link className="btn-ghost sm" to="/workout?mode=custom">Custom workout</Link>}>
-    <h1>Workout</h1>{!error && <ViewStatus kind="loading" title="Loading your workout…" />}</Layout>
+    <PageHeader title="Workout" />{!error && <ViewStatus kind="loading" title="Loading your workout…" />}</Layout>
   return <WorkoutDay key={(past || date) + ':' + preview} historical={Boolean(past)} date={past || date} preview={preview} data={data}
     profile={profile} favourites={favourites} onDayChange={setDate} refreshProfile={refreshProfile} notice={notice} />
 }
@@ -208,7 +210,7 @@ function WorkoutDay({ historical, date, preview, data, onDayChange, profile, fav
   if (!session) {
     return (
       <Layout back="/plan" backLabel="My plan" right={<Link className="btn-ghost sm" to="/workout?mode=custom">Custom workout</Link>}>
-        <h1>Workout</h1>
+        <PageHeader title="Workout" />
         {loadingError ? <ViewStatus kind="error" title="Couldn’t load your workout" retry={() => {
           setLoadingError(''); setRetry(value => value + 1)
         }}>{loadingError}</ViewStatus> : <ViewStatus kind="loading" title="Loading your workout…" />}
@@ -223,7 +225,7 @@ function WorkoutDay({ historical, date, preview, data, onDayChange, profile, fav
     return <Layout back="/plan" backLabel="My plan" right={<Link className="btn-ghost sm" to="/workout?mode=custom">Custom workout</Link>}>
       <header className="workout-heading">
         <p className="eyebrow">{preview === null ? 'Today' : DAYS[preview] + ' · Session preview'}</p>
-        <h1>{day?.exercises.length ? day.name : !session.plan ? 'Build your plan' : next ? 'Rest day' : 'No scheduled workout'}</h1>
+        <PageHeader title={day?.exercises.length ? day.name : !session.plan ? 'Build your plan' : next ? 'Rest day' : 'No scheduled workout'} />
         {preview !== null && day?.exercises.length > 0 && <p className="muted">Open Workout on this day to log your sets.</p>}
       </header>
       {day?.exercises.length > 0 && <div className="stack">
@@ -233,12 +235,13 @@ function WorkoutDay({ historical, date, preview, data, onDayChange, profile, fav
           <p className="muted para">{ex.reason}</p>
         </div>)}
       </div>}
-      <div className="btn-row spaced">
-        {!session.plan && <Link className="btn-primary" to="/onboarding">Set up your plan</Link>}
-        {preview === null && next && <Link className="btn-primary" to={'/workout?day=' + next.index}>Preview {DAYS[next.index]}’s workout →</Link>}
+      {!session.plan ? <EmptyState action={<Link className="btn-primary" to="/onboarding">Set up your plan</Link>}>
+        Tell LiftStreak what equipment you have and how often you can train.
+      </EmptyState> : <div className="btn-row spaced">
+        {preview === null && next && <Link className="btn-primary" to={'/workout?day=' + next.index}>Preview {DAYS[next.index]}’s workout <Icon name="arrow" size={16} /></Link>}
         {preview !== null && <Link className="btn-primary" to="/workout">Go to today</Link>}
         <Link className="btn-ghost" to="/plan">View weekly plan</Link>
-      </div>
+      </div>}
     </Layout>
   }
 
@@ -293,7 +296,7 @@ function WorkoutDay({ historical, date, preview, data, onDayChange, profile, fav
 
   if (session.skipped) return <Layout back="/plan" backLabel="My plan" right={<Link className="btn-ghost sm" to="/workout?mode=custom">Custom workout</Link>}>
     <header className="workout-heading">
-      <h1>Workout skipped</h1>
+      <PageHeader title="Workout skipped" />
       <p className="muted">Your logged sets are saved. Resume if you decide to train today.</p>
     </header>
     {saveError && <p className="error" role="alert">{saveError}</p>}
@@ -467,7 +470,7 @@ function WorkoutDay({ historical, date, preview, data, onDayChange, profile, fav
     <Layout back="/plan" backLabel="My plan" right={<Link className="btn-ghost sm" to="/workout?mode=custom">Custom workout</Link>} pageClass="workout-page">
       <header className="workout-heading">
         <p className="eyebrow">{historical ? date : weekday} · Week {planWeek(profile?.planStartDate, date)}</p>
-        <h1>{prescription.name}</h1>
+        <PageHeader title={prescription.name} />
         <p className="muted">{main.length} {main.length === 1 ? 'exercise' : 'exercises'} · {loggedSets} of {totalSets} working sets logged{prescription.recovery ? ' · Keep the effort easy' : prescription.shortened && ' · Shortened'}</p>
         {loggedSets < totalSets && <p className="muted small">Log each set to save it. Unsubmitted entries stay in this tab, including after a refresh.</p>}
         <div className="gym-actions btn-row">

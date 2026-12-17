@@ -1,3 +1,4 @@
+import { PageHeader } from '../ui/Layout.jsx'
 import { Skeleton } from '../ui/Feedback.jsx'
 import { useEffect, useState } from 'react'
 import { useLocation, useSearchParams } from 'react-router-dom'
@@ -70,7 +71,7 @@ function Tracker({ today, returnState }) {
     if (loaded && validDateKey(requestedDate)) document.getElementById('entry-date')?.focus()
   }, [loaded, requestedDate])
   return <>
-    <div className="page-header progress-heading"><h1>Body progress</h1><p className="muted">Record measurements and review your changes over time.</p></div>
+    <PageHeader className="page-header progress-heading" title="Body progress" description="Record measurements and review your changes over time." />
     {error && <ViewStatus kind="error" title={notice ? 'Couldn’t refresh measurements' : result ? 'Couldn’t update progress' : 'Couldn’t load measurements'}
       retry={() => { setError(''); setRetry(n => n + 1) }}>{error}</ViewStatus>}
     {!result ? !error && <Skeleton shape="list" label="Loading measurements…" /> : <div className="body-progress-layout">
@@ -117,5 +118,5 @@ export default function BodyProgress() {
   const { state } = useLocation()
   const [today] = useLocalDate()
   return <Layout back="/" backLabel="Today" pageClass="body-progress-page">{ready ? <Tracker key={today} today={today} returnState={state} /> :
-    <><h1>Body progress</h1><Skeleton shape="list" label="Loading profile…" /></>}</Layout>
+    <><PageHeader title="Body progress" /><Skeleton shape="list" label="Loading profile…" /></>}</Layout>
 }

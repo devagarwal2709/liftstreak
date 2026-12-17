@@ -1,3 +1,5 @@
+import { Icon } from '../ui/Icon.jsx'
+import { EmptyState, PageHeader } from '../ui/Layout.jsx'
 import { Count } from '../ui/Progress.jsx'
 import { Skeleton } from '../ui/Feedback.jsx'
 import { useEffect, useState } from 'react'
@@ -70,7 +72,7 @@ function Results({ days, trends, weeks, refresh, selectedDate, selectedSession, 
   useEffect(() => {
     if (highlightedId) document.getElementById('history-recap-' + highlightedId)?.focus()
   }, [highlightedId])
-  if (!days.length) return <ViewStatus title="No workouts saved in this period"><Link className="btn-primary" to="/workout?mode=custom">Log your first workout</Link></ViewStatus>
+  if (!days.length) return <EmptyState action={<Link className="btn-primary" to="/workout?mode=custom">Log your first workout</Link>}>No workouts saved in this period.</EmptyState>
   const points = trends.get(slug)?.points ?? []
   const metrics = Object.entries({weight:'Heaviest set (kg)',reps:'Most reps in one set',seconds:'Longest set (seconds)',distance:'Longest distance (km)'})
     .filter(([key])=>points.some(p=>Number.isFinite(p[key])))
@@ -110,7 +112,7 @@ function Results({ days, trends, weeks, refresh, selectedDate, selectedSession, 
       {label(day.date)} · {day.name} · {day.status}</summary>
       {day.lifts.length > 0 && <WorkoutRecap name={day.name} partial={day.partial} total={day.total}
         completed={day.lifts.reduce((count, lift) => count + lift.sets.length, 0)} exercises={day.lifts.length}>
-        {!day.custom && <Link className="amber-link" to={'/workout?date=' + day.date + '&view=recap'}>View personal bests and next target →</Link>}
+        {!day.custom && <Link className="amber-link" to={'/workout?date=' + day.date + '&view=recap'}>View personal bests and next target <Icon name="arrow" size={16} /></Link>}
       </WorkoutRecap>}
       {day.lifts.length ? day.lifts.map(lift => <div key={lift.name}><strong>{lift.name}</strong><ul>{lift.sets.map(set =>
         <li key={set.setNumber}>{day.custom ? <CustomSet date={day.date} set={set} refresh={refresh}/> : <>Set {set.setNumber} · {set.reps ?? '—'} reps · {set.weightKg == null ? 'Weight unrecorded' : set.weightKg + ' kg'}{set.rpe != null && ' · RPE ' + set.rpe}</>}</li>)}</ul></div>) : <p>No working sets logged.</p>}
@@ -225,7 +227,7 @@ export default function History() {
   const nextSession = upcoming.get(openDay)
   const visibleChanges = current?.changes?.filter(change => view !== 'calendar' || !openDay ||
     change.source === openDay || change.changes.some(item => item.date === openDay))
-  return <Layout back="/" backLabel="Today" pageClass="history-page"><header className="page-header progress-heading"><h1>Training progress</h1></header>
+  return <Layout back="/" backLabel="Today" pageClass="history-page"><PageHeader className="page-header progress-heading" title="Training progress" />
     <nav className="nutrition-views" aria-label="Progress views">{views.map(([id, text]) =>
       <Link replace key={id} to={'/history?' + historyParams(params, { view: id })} aria-current={view === id ? 'page' : undefined}>{text}</Link>)}</nav>
     {view === 'log' && <><WeeklyGoal today={today} revision={retry} />

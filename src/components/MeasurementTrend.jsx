@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { displayDate } from '../lib/displayDate.js'
 import { measures, shiftDate } from '../lib/bodyProgress.js'
-import ViewStatus from './ViewStatus.jsx'
+import { Link } from 'react-router-dom'
+import { EmptyState } from '../ui/Layout.jsx'
 import DatedChart from './DatedChart.jsx'
 
 export const asShown=(value,key,pounds)=>key==='weightKg' && pounds && value!=null ? Number((value*2.20462262185).toFixed(2)) : value
@@ -36,7 +37,11 @@ export default function MeasurementTrend({ rows, edit, pounds, today, metric: pr
           </tr>)}</tbody>
         </table>
       </details>
-    </> : <ViewStatus title={'No ' + label.toLowerCase() + ' entries in this range'}>{edit ? 'Choose another range or save a daily entry.' : 'Log a measurement to see it here.'}</ViewStatus>}
+    </> : <EmptyState action={edit && today
+      ? <button type="button" className="btn-primary" onClick={() => document.getElementById("entry-date")?.focus()}>Log bodyweight</button>
+      : <Link className="btn-primary" to="/body-progress">Log bodyweight</Link>}>
+      No {label.toLowerCase()} entries in this range.
+    </EmptyState>}
   </section>
 }
 

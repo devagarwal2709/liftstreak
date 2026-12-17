@@ -1,3 +1,4 @@
+import { EmptyState } from '../ui/Layout.jsx'
 import { Count } from '../ui/Progress.jsx'
 import { Skeleton } from '../ui/Feedback.jsx'
 import { useEffect, useRef, useState } from 'react'
@@ -265,6 +266,10 @@ function Day({ date, today, targets, canSetTargets, draft, updateDraft, busy, se
     </section>
     <section className="diary-meals" aria-labelledby="diary-meals-title">
     <h3 id="diary-meals-title">{date === today ? 'Today’s meals' : 'Logged meals'}</h3>
+    {!diary.entries.length && <EmptyState action={<button type="button" className="btn-primary" disabled={busy}
+      onClick={() => (draft.choice ? document.getElementById('diary-portion-title') : searchInput.current)?.focus()}>Log food</button>}>
+      No foods logged.
+    </EmptyState>}
     {mealTypes.map(m => {
       const items = diary.entries.filter(entry => entry.type === m)
       return <section className="card meal-fields" key={m}>
@@ -274,7 +279,7 @@ function Day({ date, today, targets, canSetTargets, draft, updateDraft, busy, se
             const target = draft.choice ? document.getElementById('diary-portion-title') : searchInput.current
             target?.focus()
           }}>+ Add food</button></div>
-      {!items.length && <p className="muted small">No foods logged.</p>}
+      {!items.length && diary.entries.length > 0 && <p className="muted">No foods logged.</p>}
       {items.length > 0 && <p className="muted small">{mealSummary(items)}</p>}
       {items.map(e => <div className="meal-line" key={e.id}><span>{e.food.name} · {formatAmount(e.grams, 'g')}
           {e.food.source === 'Open Food Facts' && /^\d{8,14}$/.test(e.food.sourceId) && <> · <a href={'https://world.openfoodfacts.org/product/' + e.food.sourceId} target="_blank" rel="noreferrer">Open Food Facts</a></>}</span>

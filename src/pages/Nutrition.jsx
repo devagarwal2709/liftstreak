@@ -1,3 +1,5 @@
+import { Icon } from '../ui/Icon.jsx'
+import { PageHeader } from '../ui/Layout.jsx'
 import { Skeleton } from '../ui/Feedback.jsx'
 import { useEffect, useState } from 'react'
 import { PageLink as Link } from '../components/MotionLink.jsx'
@@ -74,14 +76,14 @@ export default function Nutrition() {
   const targets = restricted ? null : profile?.nutrition
 
   if (!targets && !restricted && !params.has('view') && profile?.nutritionMode !== 'log') {
-    return <Layout back="/" backLabel="Today" pageClass="nutrition-page"><h1>Nutrition</h1>
+    return <Layout back="/" backLabel="Today" pageClass="nutrition-page"><PageHeader title="Nutrition" />
       <div className="btn-row"><Link className="btn-primary" to="/onboarding?setup=nutrition">Set up nutrition</Link>
         <Link className="btn-ghost" to={viewLink('diary')}>Just log food</Link></div></Layout>
   }
   return (
     <Layout back="/" backLabel="Today" pageClass="nutrition-page">
       <header className="page-header nutrition-heading">
-        <h1>Nutrition</h1>
+        <PageHeader title="Nutrition" />
       </header>
       <nav className="nutrition-views" aria-label="Nutrition views">
         <Link replace to={viewLink('diary')} aria-current={!planning ? 'page' : undefined}>Food diary</Link>
@@ -110,7 +112,7 @@ export default function Nutrition() {
             <Link className="btn-ghost" replace to={viewLink('diary')}>Just log food</Link>
           </section>}
       </section>}
-      <Link className="nav-link nutrition-progress-link" to="/body-progress">Body progress <span aria-hidden="true">→</span></Link>
+      <Link className="nav-link nutrition-progress-link" to="/body-progress">Body progress <span aria-hidden="true"><Icon name="arrow" size={16} /></span></Link>
     </Layout>
   )
 }

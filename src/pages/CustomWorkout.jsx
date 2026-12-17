@@ -1,3 +1,5 @@
+import { Icon } from '../ui/Icon.jsx'
+import { PageHeader } from '../ui/Layout.jsx'
 import { LoggedLabel } from '../ui/Progress.jsx'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { PageLink as Link } from '../components/MotionLink.jsx'
@@ -27,7 +29,7 @@ export default function CustomWorkout() {
   const { user, loading } = useAuth()
   const { data,profile,favourites,notice } = useAccountData()
   return <Layout back="/workout" backLabel="Scheduled workout" pageClass="custom-workout-page">
-    <div className="page-header"><div className="eyebrow">Workout</div><h1>Custom workout</h1></div>
+    <PageHeader className="page-header" eyebrow="Workout" title="Custom workout" />
     {loading ? <p role="status">Loading…</p> : <Builder key={user?.id || 'guest'} owner={user?.id || 'guest'} data={data} profile={profile} favourites={favourites} syncNotice={notice}/>}
   </Layout>
 }
@@ -445,7 +447,7 @@ function Builder({ owner, data, profile, favourites, syncNotice }) {
           <button type="button" className="btn-ghost sm" onClick={() => loadRoutine(routine)}>Use template</button>
         </div>)}
       </details>
-      <Link className="amber-link" to="/history">Start from a past workout →</Link>
+      <Link className="amber-link" to="/history">Start from a past workout <Icon name="arrow" size={16} /></Link>
     </section>
     <section className="card stack" aria-labelledby="routine-builder-title"><h2 id="routine-builder-title" tabIndex={-1}>{draft.routineId ? 'Edit your routine' : 'Build a workout'}</h2>
     <label>{draft.routineId ? 'Routine name' : 'Workout name (optional)'}<input className="search-input" maxLength={100} value={draft.name} onChange={e=>setDraft({...draft,name:e.target.value})}/></label>

@@ -1,3 +1,4 @@
+import { Icon } from '../ui/Icon.jsx'
 import { ProgressRing } from '../ui/Progress.jsx'
 import { Link } from 'react-router-dom'
 import ShareRecap from './ShareRecap.jsx'
@@ -66,6 +67,6 @@ export function RecapHistoryLink({ date, id }) {
 export function ExerciseNavigation({ index, exercises, jump }) {
   return <div className="logger-nav" role="group" aria-label="Move between exercises">
     <button type="button" className="btn-ghost sm" disabled={index === 0} onClick={() => jump(exercises[index - 1])}>← Previous exercise</button>
-    <button type="button" className="btn-ghost sm" disabled={index + 1 === exercises.length} onClick={() => jump(exercises[index + 1])}>Next exercise →</button>
+    <button type="button" className="btn-ghost sm" disabled={index + 1 === exercises.length} onClick={() => jump(exercises[index + 1])}>Next exercise <Icon name="arrow" size={16} /></button>
   </div>
 }
