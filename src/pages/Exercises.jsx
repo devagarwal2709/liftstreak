@@ -204,7 +204,7 @@ export default function Exercises() {
           <h1>Exercise library</h1>
           <p className="muted">Find a movement, see how to do it, and save it for your next workout.</p>
         </div>
-        <nav className="btn-row" aria-label="Exercise views"><span className="chip on" aria-current="page">Library</span><Link className="chip" to="/muscles">Muscle Target Map →</Link></nav>
+        <nav className="btn-row" aria-label="Exercise views"><span className="chip on" aria-current="page">Library</span><Link className="chip" to="/muscles">Muscle map →</Link></nav>
       </header>
 
       <section className="library-controls" aria-label="Find exercises">
@@ -216,7 +216,7 @@ export default function Exercises() {
         }}>
           <form className="library-search" role="search" onSubmit={e => { e.preventDefault(); remember(f.q) }}>
             <input ref={searchField} className="search-input" type="search" maxLength={100} aria-label="Search exercises" placeholder="Try plank or OHP" value={f.q} onChange={e => set('q', e.target.value)} />
-            <button type="submit" className="btn-primary">Search</button>
+            <button type="submit" className={!busy && !items.length ? "btn-ghost" : "btn-primary"}>Search</button>
           </form>
           <div className="library-toolbar">
             <label>Sort by<select className="select" value={sort} onChange={event => set('sort', event.target.value === 'name-asc' ? '' : 'name-desc')}>
@@ -267,7 +267,7 @@ export default function Exercises() {
         {items.map(e => {
           const saved = favourites?.includes(e.slug) ?? false
           return <article className="card library-card" key={e.slug}>
-            <Link to={`/exercises/${encodeURIComponent(e.slug)}`} state={{ librarySearch: search, libraryKey: key }}
+            <Link to={`/exercises/${encodeURIComponent(e.slug)}`} state={{ from: '/exercises' + search, librarySearch: search, libraryKey: key }}
               ref={node => { if (node) cardLinks.current.set(e.slug, node); else cardLinks.current.delete(e.slug) }}
               className="library-card-link" onClick={event => {
                 remember(f.q)
@@ -293,7 +293,7 @@ export default function Exercises() {
       {!busy && !error && items.length === 0 && (
         <><ViewStatus title={favOnly ? 'No matching favourites' : 'No matching exercises'}>
           {favOnly ? 'Save exercises with the star, or browse the full library.' : 'Try a shorter exercise name or clear the filters.'}
-        </ViewStatus><button className="btn-ghost sm" type="button"
+        </ViewStatus><button className="btn-primary sm" type="button"
           onClick={clear}>Show all exercises</button></>
       )}
       {pageError && <ViewStatus kind="error" title="Couldn’t load more exercises" retry={more}>{pageError}</ViewStatus>}

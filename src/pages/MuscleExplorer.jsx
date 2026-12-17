@@ -73,26 +73,23 @@ export default function MuscleExplorer() {
   const [meta, setMeta] = useState(null)
   const [result, setResult] = useState(null)
   const [attempt, retry] = useState(0)
-  const [side, setSide] = useState(() => Number(posterior(muscle)))
-  const [focus, setFocus] = useState('primary')
-  const [assist, setAssist] = useState(null)
+  const assist = params.get('assist')
   const [mobile, setMobile] = useState(() => matchMedia('(max-width: 650px)').matches)
   const group = Object.keys(groups).find(key => groups[key].includes(muscle))
   const example = examples.find(item => item.roles[0].includes(muscle))
   const primary = example?.roles[0].filter(key => Object.hasOwn(mapParts, key)) ?? [muscle]
   const supporting = (example?.roles[1] ?? []).filter(key => Object.hasOwn(mapParts, key) && !primary.includes(key))
+  const focus = supporting.includes(assist) ? 'secondary' : 'primary'
   const selected = focus === 'secondary' ? (supporting.includes(assist) ? assist : supporting[0]) : muscle
   const name = meta?.names[selected] || titleCase(selected ?? muscle)
   const query = selected ?? muscle
 
+  const side = params.has('side') ? Number(params.get('side') === 'back') : Number(posterior(query))
   function showSecondary(key = supporting[0]) {
-    setAssist(key)
-    setFocus('secondary')
-    if (mobile && key) setSide(Number(posterior(key)))
+    if (key) setParams({ muscle, assist: key }, { replace: true })
   }
   function showPrimary() {
-    setFocus('primary')
-    if (mobile) setSide(Number(posterior(muscle)))
+    setParams({ muscle }, { replace: true })
   }
 
   useEffect(() => {
@@ -121,13 +118,10 @@ export default function MuscleExplorer() {
   }, [query, muscle, example, attempt])
 
   function select(value) {
-    setFocus('primary')
-    setAssist(null)
-    if (mobile) setSide(Number(posterior(value)))
     setParams({ muscle: value }, { replace: true })
   }
 
-  return <Layout pageClass="muscle-map-page">
+  return <Layout back="/exercises" backLabel="Library" pageClass="muscle-map-page">
     <div className="atlas-layout">
       <aside className="atlas-sidebar card" aria-label="Exercise Library">
         <h2>Exercise Library</h2>
@@ -157,7 +151,7 @@ export default function MuscleExplorer() {
         <div className="anatomy-key"><span>Primary target</span><span>Secondary muscle</span></div>
         <div className="atlas-map-views" role="group" aria-label="Body view">
           {['Front', 'Back'].map((label, index) => <button type="button" key={label} aria-pressed={side === index}
-            onClick={() => setSide(index)}>{label}</button>)}
+            onClick={() => setParams({ ...Object.fromEntries(params), side: label.toLowerCase() }, { replace: true })}>{label}</button>)}
         </div>
       </section>
 
@@ -197,7 +191,7 @@ export default function MuscleExplorer() {
           {result?.query !== query ? <p role="status">Loading exercises…</p> : result.error ?
             <button type="button" className="btn-ghost" onClick={() => retry(n => n + 1)}>Retry exercise search</button> :
             result.items.length ? <div className="atlas-exercises">{result.items.map(item =>
-              <Link className="atlas-exercise" key={item.slug} to={'/exercises/' + encodeURIComponent(item.slug)} state={{ explorerMuscle: muscle }}>
+              <Link className="atlas-exercise" key={item.slug} to={'/exercises/' + encodeURIComponent(item.slug)} state={{ from: '/muscles?muscle=' + muscle, explorerMuscle: muscle }}>
                 <ExercisePreview slug={item.slug} equipment={item.equipment} primary={item.primary} compact />
                 <strong>{item.name}</strong><small>{titleCase(item.equipment || item.category)}</small>
               </Link>)}</div> : <p>No matching exercises.</p>}

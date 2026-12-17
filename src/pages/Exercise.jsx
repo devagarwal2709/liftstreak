@@ -7,13 +7,14 @@ import ExerciseStages from '../components/ExerciseStages.jsx'
 import Video from '../components/Video.jsx'
 import Modal from '../components/Modal.jsx'
 import MuscleMap from '../components/MuscleMap.jsx'
-import { exerciseAnatomy } from '../data/exerciseAnatomy.js'
+import { exerciseAnatomy, regions } from '../data/exerciseAnatomy.js'
 import { EXERCISES, WORKOUT } from '../data.js'
 import { fetchExercise, titleCase } from '../lib/library.js'
 import { librarySlug } from '../data/workoutExercises.js'
 import { useAccountData } from '../lib/accountData.jsx'
 import { useAuth } from '../lib/AuthProvider.jsx'
-import { readCustomDraft } from '../lib/customWorkoutData.js'
+import { usePageTitle } from '../lib/usePageTitle.js'
+import { appendWorkoutExercise, customDraftKey, readCustomDraft } from '../lib/customWorkoutData.js'
 import { trackingLabels, trackingMode } from '../lib/exerciseTracking.js'
 import { plannedExercises } from '../lib/workoutPlan.js'
 import { planGuides } from '../data/planGuides.js'
@@ -35,6 +36,7 @@ export default function Exercise() {
   const [ex, setEx] = useState(null)
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
+  const [addition, setAddition] = useState(null)
   const [choosing, setChoosing] = useState(false)
   const [saveError, setSaveError] = useState('')
   const [saveNotice, setSaveNotice] = useState('')
@@ -102,9 +104,9 @@ export default function Exercise() {
       mode: ex.mode ?? trackingMode({ ...ex, slug: actualSlug }),
     }
   }
+  usePageTitle(view?.name || (error === 'notfound' ? 'Exercise not found' : 'Exercise guide'))
   useEffect(() => {
     if (view?.name || error === 'notfound') {
-      document.title = (view?.name || 'Exercise not found') + ' | LiftStreak'
       document.querySelector('meta[name="description"]').content = view?.name
         ? 'Learn how to perform ' + view.name + ' and see which muscles it works.' : 'Browse the exercise library to find another movement.'
     }
@@ -112,20 +114,20 @@ export default function Exercise() {
   const workoutReturn = returnDestination(state?.workoutReturn, '')
   const workout = /^\/workout(?:\?|$)/.test(workoutReturn) ? workoutReturn : ''
   const customWorkout = new URLSearchParams(workout.split('?')[1]).get('mode') === 'custom'
-  const fromWorkout = workout || isCurated || state?.fromWorkout
+  const fromWorkout = workout || state?.from === '/workout' || state?.fromWorkout
   const library = '/exercises' + (typeof state?.librarySearch === 'string' && state.librarySearch.startsWith('?') ? state.librarySearch : '')
-  const back = fromWorkout ? [workout || '/workout', customWorkout ? 'Custom workout' : 'Workout'] : state?.explorerMuscle ? ['/muscles?muscle=' + encodeURIComponent(state.explorerMuscle), 'Muscle explorer'] : [library, 'Exercise library']
+  const back = fromWorkout ? [workout || '/workout', customWorkout ? 'Custom workout' : 'Workout'] : state?.explorerMuscle ? ['/muscles?muscle=' + encodeURIComponent(state.explorerMuscle), 'Muscle explorer'] : [library, 'Library']
   const backState = fromWorkout ? { focusExercise: state?.focusExercise }
     : state?.libraryKey ? { restoreLibrary: state.libraryKey } : undefined
 
   if (!view) {
     return (
-      <Layout back={back[0]} backLabel={back[1]} backState={backState} pageClass="exercise-guide-page">
+      <Layout back={error === 'notfound' ? null : back[0]} backLabel={back[1]} backState={backState} pageClass="exercise-guide-page">
         <div className="page-header">
           <h1>{error === 'notfound' ? 'Exercise not found' : 'Exercise guide'}</h1>
         </div>
         {error === 'notfound' ? <ViewStatus title="This exercise isn’t in the library">
-          <Link to={library} className="amber-link">Browse the library →</Link>
+          <Link to="/exercises" className="btn-primary">Browse the library →</Link>
         </ViewStatus> : error ? <ViewStatus kind="error" title="Couldn’t load this guide" retry={() => { setError(''); setRetry(n => n + 1) }}>{error}</ViewStatus> :
           <ViewStatus kind="loading" title="Loading exercise guide…" />}
       </Layout>
@@ -142,7 +144,24 @@ export default function Exercise() {
   const steps = form?.stages ?? view.plain?.map(text => ['', text])
   const selected = { slug: actualSlug, name: view.name, mode: view.mode,
     primary: ex?.primary ?? plannedExercises.get(actualSlug)?.primary }
-  const activeCustom = !loading && readCustomDraft(user?.id ?? 'guest')?.sessionId
+  const mapKey = anatomy ? regions[anatomy[0][0]]?.[2] : view.primary[0]?.toLowerCase()
+  const owner = user?.id ?? 'guest'
+  const activeCustom = !loading && readCustomDraft(owner)?.sessionId
+  function addToSession() {
+    try {
+      const draft = readCustomDraft(owner)
+      if (!draft?.sessionId) return
+      const exercises = appendWorkoutExercise(draft.exercises, selected)
+      if (exercises === draft.exercises) return setAddition({ message: view.name + ' is already in this workout.' })
+      const key = customDraftKey(owner)
+      const updated = JSON.stringify({ ...draft, exercises })
+      sessionStorage.setItem(key, updated)
+      setAddition({ message: view.name + ' added to this workout.', undo: () => {
+        if (sessionStorage.getItem(key) === updated) sessionStorage.setItem(key, JSON.stringify(draft))
+        setAddition(null)
+      } })
+    } catch (err) { setAddition({ message: err.message }) }
+  }
 
   return (
     <Layout back={back[0]} backLabel={back[1]} backState={backState} pageClass="exercise-guide-page">
@@ -163,7 +182,7 @@ export default function Exercise() {
         {hasMedia && <section className="guide-media" aria-labelledby="guide-media-title">
           <h2 id="guide-media-title">Demonstration</h2>
           <Video key={videoSlug} slug={videoSlug} />
-          {publisherGuide && !VIDEOS[videoSlug] && <a className="btn-primary" href={publisherGuide} target="_blank" rel="noreferrer">View the publisher’s movement guide ↗</a>}
+          {publisherGuide && !VIDEOS[videoSlug] && <a className="btn-ghost" href={publisherGuide} target="_blank" rel="noreferrer">View the publisher’s movement guide ↗</a>}
           {form && <details className="card"><summary>Step-by-step form cues</summary><ExerciseStages key={actualSlug} form={form} /></details>}
           {anatomy && !planGuides[actualSlug] && !form && <p className="muted" role="status">{forms ? 'The illustrated guide couldn’t load. See the written instructions below.' : 'Loading illustrated stages…'}</p>}
           {!form && view.images?.length > 0 && <ExerciseFrames key={slug} images={view.images} name={view.name} />}
@@ -178,8 +197,17 @@ export default function Exercise() {
               {view.secondary.length > 0 && <div><dt>Secondary muscles</dt><dd>{view.secondary.join(', ')}</dd></div>}
             </>}
           </dl>
+          {!anatomy && ['chest', 'shoulders', 'biceps', 'triceps', 'forearms', 'lats', 'traps', 'abdominals', 'glutes', 'quadriceps', 'hamstrings', 'calves'].includes(mapKey) &&
+            <Link className="amber-link" to={'/muscles?muscle=' + mapKey}>Open on the muscle map</Link>}
           {view.primary.length > 0 && <Link className="amber-link" to={'/exercises?muscle=' + encodeURIComponent(view.primary[0].toLowerCase())}>Browse exercises for {view.primary[0].toLowerCase()} →</Link>}
-          <button type="button" className="btn-primary" onClick={() => setChoosing(true)}>Add to workout</button>
+          {ready && (activeCustom
+            ? <button type="button" className="btn-primary" onClick={addToSession} disabled={Boolean(addition?.undo)}>Add to workout</button>
+            : <Link className="btn-primary" to="/workout?mode=custom" state={{ prefill: selected }}>Add to workout</Link>)}
+          {addition && <div role="status" className="notice">{addition.message}
+            {addition.undo && <button type="button" className="btn-ghost" onClick={addition.undo}>Undo</button>}
+            <Link className="amber-link" to="/workout?mode=custom">Open workout</Link>
+          </div>}
+          <button type="button" className="btn-ghost" onClick={() => setChoosing(true)}>More workout options</button>
         </aside>
         {anatomy && <MuscleMap key={actualSlug} mapping={anatomy} />}
         <section className="guide-instructions" aria-labelledby="guide-technique-title">

@@ -37,11 +37,12 @@ function Card({ navigation, restTimer, ex, data, active, onTap, onEdit, onSwap, 
   return (
     <section id={`lift-${ex.id}`} tabIndex={-1} aria-label={ex.name} className={'exercise-card' + (all ? ' done' : active ? ' active' : '')}>
       <div className="exercise-top">
-        <div className="grow"><h3 className="exercise-name">{ex.name}</h3>
+        <div className="grow"><h3 className="exercise-name"><Link to={'/exercises/' + encodeURIComponent(ex.guide ?? ex.id)}
+          state={{ from: '/workout', workoutReturn: pathname + search, focusExercise: ex.id }}>{ex.name}</Link></h3>
           <p className="muted small">{ex.timed ? ex.muscles : `${ex.sets} sets × ${ex.repRange} reps · ${ex.restSeconds}s rest`}</p></div>
         {active && !all && !ex.timed && <span className="badge amber">Up next</span>}
         <Link to={`/exercises/${encodeURIComponent(ex.guide ?? ex.id)}`}
-          state={{ workoutReturn: pathname + search, focusExercise: ex.id }} className="amber-link small">How to →</Link>
+          state={{ from: '/workout', workoutReturn: pathname + search, focusExercise: ex.id }} className="amber-link small">How to →</Link>
       </div>
       {last && <p className="muted small workout-last"><strong>Last session</strong> · {last.reps} reps{last.weight != null ? ' at ' + loadFormat.format(last.weight) + ' kg' : ''}</p>}
       <div className={'logger-entry' + (ex.timed ? ' warmup-entry' : '')}>
@@ -140,6 +141,7 @@ function WorkoutDay({ historical, date, preview, data, onDayChange, profile, fav
   const [weight, setWeight] = useState('')
   const [reps, setReps] = useState('')
   const [rpe, setRpe] = useState('')
+  const [adding, setAdding] = useState(false)
   const [adjustment, setAdjustment] = useState(null)
   const [progress, setProgress] = useState(null)
   const [progressError, setProgressError] = useState('')
@@ -416,6 +418,7 @@ function WorkoutDay({ historical, date, preview, data, onDayChange, profile, fav
     volume={workoutVolume(main.flatMap(ex => entries[ex.id].sets.filter(set => set.done).map(set => ({ reps: set.reps, weightKg: set.weight }))))}
     next={nextTarget ? 'Aim for ' + nextTarget.repRange + ' reps on ' + nextTarget.name + ' with a manageable weight.' : undefined}>
     <div className="btn-row">
+      <Link className="btn-primary" to="/">Done</Link>
       <RecapHistoryLink date={date} id={session.id} />
       {session.endedEarly && <button type="button" className="btn-ghost" disabled={saving} onClick={() => changeWorkout({ type: 'resume' })}>Resume this workout</button>}
     </div>
@@ -446,7 +449,7 @@ function WorkoutDay({ historical, date, preview, data, onDayChange, profile, fav
   function jumpToLift(id) {
     const card = document.getElementById(`lift-${id}`)
     card?.focus({ preventScroll: true })
-    card?.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })
+    card?.scrollIntoView({ block: 'start', behavior: document.documentElement.hasAttribute('data-reduce-motion') || window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })
   }
 
   if (recapOnly) {
@@ -464,7 +467,7 @@ function WorkoutDay({ historical, date, preview, data, onDayChange, profile, fav
         <p className="muted">{main.length} {main.length === 1 ? 'exercise' : 'exercises'} · {loggedSets} of {totalSets} working sets logged{prescription.recovery ? ' · Keep the effort easy' : prescription.shortened && ' · Shortened'}</p>
         {loggedSets < totalSets && <p className="muted small">Log each set to save it. Unsubmitted entries stay in this tab, including after a refresh.</p>}
         <div className="gym-actions btn-row">
-          {nextLift && <button type="button" className="btn-primary" onClick={() => jumpToLift(nextLift.id)}>Next exercise · {nextLift.name}</button>}
+          {nextLift && <button type="button" className="btn-ghost" onClick={() => jumpToLift(nextLift.id)}>Next exercise · {nextLift.name}</button>}
         </div>
         {(saving || retryingSync || savedHere || session.syncPending) && <div className="muted small workout-sync">
           <span role="status">
@@ -491,6 +494,7 @@ function WorkoutDay({ historical, date, preview, data, onDayChange, profile, fav
           <summary>Session options</summary>
           <div className="btn-row workout-actions">
             {doneCount < main.length && <>
+              {!historical && <button type="button" className="btn-ghost sm" onClick={() => setAdding(true)}>Add exercise</button>}
               {canShorten && <button type="button" className="btn-ghost sm" disabled={saving} onClick={e => chooseSessionOption(e, 'shorten')}>Shorten workout</button>}
               {loggedSets > 0 && <button type="button" className="btn-ghost sm" disabled={saving} onClick={e => chooseSessionOption(e, 'finish')}>Finish early</button>}
               <button type="button" className="btn-ghost sm" disabled={saving} onClick={e => chooseSessionOption(e, 'skip')}>Skip workout</button>
@@ -592,6 +596,12 @@ function WorkoutDay({ historical, date, preview, data, onDayChange, profile, fav
           </div>
       </Modal>
 
+      <Modal open={adding} titleId="extra-exercise" onClose={() => setAdding(false)}>
+        <h2 id="extra-exercise">Add exercise</h2>
+        <p>Log extra exercises in a custom workout. Your scheduled sets stay saved separately.</p>
+        <Link className="btn-primary" to="/exercises">Browse exercises</Link>
+        <button type="button" className="btn-ghost" onClick={() => setAdding(false)}>Cancel</button>
+      </Modal>
       <Modal open={Boolean(adjustment)} titleId="workout-adjustment-title" onClose={saving ? undefined : () => setAdjustment(null)}>
         <h3 className="lg" id="workout-adjustment-title">{adjustment?.type === 'swap' ? 'Swap exercise' :
           adjustment?.type === 'skip' ? 'Skip this workout?' :
@@ -631,7 +641,7 @@ function WorkoutDay({ historical, date, preview, data, onDayChange, profile, fav
             {saving ? 'Saving…' : adjustment?.type === 'finish' ? 'Save and finish' : adjustment?.type === 'skip' ? 'Skip workout' :
               adjustment?.type === 'delete' ? 'Delete set' : adjustment?.type === 'reset' ? 'Reset workout' : 'Shorten workout'}
           </button>}
-          <button type="button" className="btn-ghost" data-initial-focus={['delete', 'reset'].includes(adjustment?.type) ? '' : undefined} disabled={saving} onClick={() => setAdjustment(null)}>Cancel</button>
+          <button type="button" className="btn-ghost" data-initial-focus disabled={saving} onClick={() => setAdjustment(null)}>Cancel</button>
         </div>
       </Modal>
     </Layout>

@@ -113,6 +113,17 @@ function Builder({ owner, data, profile, favourites, syncNotice }) {
       return next
     }, { replace: true, state: location.state })
   }
+  const consumedPrefill = useRef(null)
+  useEffect(() => {
+    const item = location.state?.prefill
+    if (!item || consumedPrefill.current === location.key) return
+    consumedPrefill.current = location.key
+    try {
+      const exercises = appendWorkoutExercise(draft.exercises, item)
+      setDraft({ ...draft, exercises })
+    } catch (err) { setError(err.message) }
+    navigate(location.pathname + location.search, { replace: true, state: { focusExercise: item.slug } })
+  }, [location, navigate, draft])
   const [matches,setMatches] = useState([])
   const [searchError,setSearchError] = useState('')
   const [mode,setMode] = useState('reps')
@@ -209,7 +220,7 @@ function Builder({ owner, data, profile, favourites, syncNotice }) {
     routines={routines.filter(row => row.id !== draft.previousDraft?.routineId && (draft.sessionId || row.id !== draft.routineId))}
     busy={busy || pendingSets > 0 || Boolean(draft.sessionId && loadedSession !== draft.sessionId)}
     error={guideError} headingRef={guideHeading} apply={applyGuideChoice} cancel={closeGuideChoice} />
-  const guideReturn = { workoutReturn: location.pathname + location.search }
+  const guideReturn = { from: '/workout', workoutReturn: location.pathname + location.search }
   function add(ex) {
     const exercise = {slug:ex.slug,name:ex.name,mode:ex.mode,...(ex.primary?.length ? {primary:ex.primary} : {})}
     setDraft(d => ({...d,exercises:[...d.exercises,exercise]}))
@@ -234,6 +245,7 @@ function Builder({ owner, data, profile, favourites, syncNotice }) {
   const personalMatches = personal.map(row=>row.payload).filter(ex=>ex.name.toLowerCase().includes(query.trim().toLowerCase()))
   if (recap) return <div ref={recapRef}><WorkoutRecap {...recap} id="custom-workout-recap">
     <div className="btn-row">
+      <Link className="btn-primary" to="/">Done</Link>
       <RecapHistoryLink date={recap.date} id={recap.id} />
       <button className="btn-ghost" type="button" onClick={() => setRecap(null)}>{draft.exercises.length || draft.name ? 'Continue previous draft' : 'Start another workout'}</button>
     </div>
@@ -294,7 +306,7 @@ function Builder({ owner, data, profile, favourites, syncNotice }) {
     {incomingRoutine && <p className="notice">Finish this workout or return to its exercise list before loading {incomingRoutine.name}.</p>}
     {notice && <p className="notice" role="status">{notice}</p>}
     <div className="gym-actions btn-row">
-      <button className="btn-primary" type="button" onClick={() => {
+      <button className="btn-ghost" type="button" onClick={() => {
         const last = logged.at(-1)?.payload.exercise.slug
         const index = draft.exercises.findIndex(ex => ex.slug === last)
         jumpToExercise(draft.exercises[(index + 1) % draft.exercises.length]?.slug)
@@ -634,7 +646,8 @@ function SetLogger({ navigation, exercise, session, data, saved, lastSession, on
     setError('')
   }
   return <section className={'card spaced custom-gym-lift' + (timed ? ' custom-timed-lift' : '')} id={'custom-lift-' + exercise.slug} tabIndex={-1}>
-    <div className="between"><h3>{exercise.name}</h3><BuilderGuide exercise={exercise} context={guideReturn} /></div>
+    <div className="between"><h3>{exercise.slug.startsWith('personal-') ? exercise.name :
+      <Link to={'/exercises/' + encodeURIComponent(exercise.slug)} state={{ ...guideReturn, focusExercise: exercise.slug }}>{exercise.name}</Link>}</h3><BuilderGuide exercise={exercise} context={guideReturn} /></div>
     <p className="muted small custom-tracking">{exercise.mode === 'time' ? 'Timed hold' : trackingLabels[exercise.mode]} · Set {saved.length + 1}</p>
     {lastSession && <p className="muted small">Last session · {setText(lastSession)}</p>}
     <div className="logger-entry"><ExercisePreview slug={exercise.slug} primary={Array.isArray(exercise.primary) ? exercise.primary : []} equipment={exercise.equipment} />
@@ -660,7 +673,7 @@ function SetLogger({ navigation, exercise, session, data, saved, lastSession, on
           {timed && <button type="button" className="btn-ghost" disabled={busy} onClick={toggleTimer}>
             {start === null ? 'Start timer' : <>Stop timer <span aria-hidden="true">· {Math.max(0, Math.floor((now - start) / 1000))} s</span></>}
           </button>}
-          <button className="btn-primary" disabled={busy || start!==null}>{saving && !editing ? 'Saving…' :
+          <button className="btn-ghost" disabled={busy || start!==null}>{saving && !editing ? 'Saving…' :
             exercise.mode === 'time' ? 'Log hold' : exercise.mode === 'distance' ? 'Log distance' : 'Complete set'}</button>
         </form>
       </div>

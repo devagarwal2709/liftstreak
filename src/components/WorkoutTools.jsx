@@ -58,7 +58,7 @@ export function WorkoutRecap({ id, name, completed, total, exercises, partial, r
 
 export function RecapHistoryLink({ date, id }) {
   const params = new URLSearchParams({ date, ...(id ? { session: id } : {}) })
-  return <Link className="btn-primary" to={'/history?' + params}>View in History</Link>
+  return <Link className="btn-ghost" to={'/history?' + params}>View in History</Link>
 }
 
 export function ExerciseNavigation({ index, exercises, jump }) {
