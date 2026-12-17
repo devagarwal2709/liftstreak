@@ -1,3 +1,5 @@
+import { Icon } from '../ui/Icon.jsx'
+import { PageHeader } from '../ui/Layout.jsx'
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import Layout from '../components/Layout.jsx'
@@ -139,7 +141,7 @@ export default function MuscleExplorer() {
       </aside>
 
       <header className="atlas-heading">
-        <h1>Muscle Target Map</h1>
+        <PageHeader title="Muscle Target Map" />
         <p>Explore your muscles, see how they work and find exercises that train them.</p>
       </header>
 
@@ -186,7 +188,7 @@ export default function MuscleExplorer() {
         </div>}
         <section className="atlas-recommendations" aria-label="Exercise recommendations">
           <div className="atlas-recommendation-title"><h3>Exercises for {titleCase(query)}</h3>
-            <Link to={'/exercises?muscle=' + query}>View all <span aria-hidden="true">→</span></Link>
+            <Link to={'/exercises?muscle=' + query}>View all <span aria-hidden="true"><Icon name="arrow" size={16} /></span></Link>
           </div>
           {result?.query !== query ? <p role="status">Loading exercises…</p> : result.error ?
             <button type="button" className="btn-ghost" onClick={() => retry(n => n + 1)}>Retry exercise search</button> :

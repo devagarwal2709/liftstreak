@@ -1,3 +1,5 @@
+import { Icon } from '../ui/Icon.jsx'
+import { PageHeader } from '../ui/Layout.jsx'
 import { Skeleton } from '../ui/Feedback.jsx'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigationType, useSearchParams } from 'react-router-dom'
@@ -202,10 +204,10 @@ export default function Exercises() {
     <Layout back="/" backLabel="Today" pageClass="exercise-library-page">
       <header className="page-header library-heading">
         <div>
-          <h1>Exercise library</h1>
+          <PageHeader title="Exercise library" />
           <p className="muted">Find a movement, see how to do it, and save it for your next workout.</p>
         </div>
-        <nav className="btn-row" aria-label="Exercise views"><span className="chip on" aria-current="page">Library</span><Link className="chip" to="/muscles">Muscle map →</Link></nav>
+        <nav className="btn-row" aria-label="Exercise views"><span className="chip on" aria-current="page">Library</span><Link className="chip" to="/muscles">Muscle map <Icon name="arrow" size={16} /></Link></nav>
       </header>
 
       <section className="library-controls" aria-label="Find exercises">

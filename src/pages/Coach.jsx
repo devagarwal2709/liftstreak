@@ -1,3 +1,5 @@
+import { Icon } from '../ui/Icon.jsx'
+import { PageHeader } from '../ui/Layout.jsx'
 import { Skeleton } from '../ui/Feedback.jsx'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { displayDate, validDateKey } from '../lib/displayDate.js'
@@ -35,7 +37,7 @@ function CoachReply({ text }) {
       <span className="muted small">Source named in reply</span><p>{source.slice('Source: '.length)}</p>
       <Link to={source.startsWith('Source: current schedule') ? '/plan'
         : date ? '/history?date=' + date : '/history?view=calendar'} className="amber-link small">
-        {source.startsWith('Source: current schedule') ? 'Open plan' : date ? 'Open workout history for ' + displayDate(date) : 'Open training calendar'} →
+        {source.startsWith('Source: current schedule') ? 'Open plan' : date ? 'Open workout history for ' + displayDate(date) : 'Open training calendar'} <Icon name="arrow" size={16} />
       </Link>
     </div>
   </>
@@ -86,7 +88,7 @@ export default function Coach() {
     <Layout pageClass="coach-page">
       <header className="coach-heading">
         <div className="eyebrow">LiftStreak</div>
-        <h1>Your training <em>coach.</em></h1>
+        <PageHeader title={<>Your training <em>coach.</em></>} />
         <p className="muted">Ask about your plan, see what you’ve logged, or find an exercise.</p>
       </header>
       {loading ? <ViewStatus kind="loading" title="Loading your account…" /> : user
@@ -157,7 +159,7 @@ function CoachChat({ context, clearContext }) {
   useEffect(() => () => { opening.current++; controller.current?.abort() }, [])
 
   useEffect(() => {
-    if (thread.current) thread.current.scrollTop = thread.current.scrollHeight
+    if (thread.current) thread.current.scrollTop = messages.length ? thread.current.scrollHeight : 0
   }, [messages])
 
   function newChat() {
@@ -272,7 +274,7 @@ function CoachChat({ context, clearContext }) {
                   <h3>{group}</h3>
                   {options.map(([label, question]) => <button key={label} type="button" disabled={busy} onClick={() => {
                     setDraft(question); setRetrySend(null); input.current?.focus()
-                  }}><span>{label}</span><span aria-hidden="true">→</span></button>)}
+                  }}><span>{label}</span><span aria-hidden="true"><Icon name="arrow" size={16} /></span></button>)}
                 </section>)}
               </div>
             </div>
@@ -300,7 +302,7 @@ function CoachChat({ context, clearContext }) {
             </article>
           ))}
           {matches.length > 0 && <div className="coach-results">
-            {matches.map(exercise => <Link key={exercise.slug} to={'/exercises/' + encodeURIComponent(exercise.slug)}>{exercise.name} →</Link>)}
+            {matches.map(exercise => <Link key={exercise.slug} to={'/exercises/' + encodeURIComponent(exercise.slug)}>{exercise.name} <Icon name="arrow" size={16} /></Link>)}
           </div>}
           {busy && <p className="coach-wait muted" role="status">Preparing your reply…</p>}
         </div>

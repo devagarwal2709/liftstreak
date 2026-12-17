@@ -1,3 +1,5 @@
+import { Icon } from '../ui/Icon.jsx'
+import { PageHeader } from '../ui/Layout.jsx'
 import { useEffect, useRef, useState } from 'react'
 import { PageLink as Link } from '../components/MotionLink.jsx'
 import { useLocation, useParams } from 'react-router-dom'
@@ -125,10 +127,10 @@ export default function Exercise() {
     return (
       <Layout back={error === 'notfound' ? null : back[0]} backLabel={back[1]} backState={backState} pageClass="exercise-guide-page">
         <div className="page-header">
-          <h1>{error === 'notfound' ? 'Exercise not found' : 'Exercise guide'}</h1>
+          <PageHeader title={error === 'notfound' ? 'Exercise not found' : 'Exercise guide'} />
         </div>
         {error === 'notfound' ? <ViewStatus title="This exercise isn’t in the library">
-          <Link to="/exercises" className="btn-primary">Browse the library →</Link>
+          <Link to="/exercises" className="btn-primary">Browse the library <Icon name="arrow" size={16} /></Link>
         </ViewStatus> : error ? <ViewStatus kind="error" title="Couldn’t load this guide" retry={() => { setError(''); setRetry(n => n + 1) }}>{error}</ViewStatus> :
           <ViewStatus kind="loading" title="Loading exercise guide…" />}
       </Layout>
@@ -169,7 +171,7 @@ export default function Exercise() {
       <header className="page-header guide-heading">
         {view.eyebrow && <p className="eyebrow">{view.eyebrow}</p>}
         <div className="guide-heading-row">
-          <h1>{view.name}</h1>
+          <PageHeader title={view.name} />
           <button type="button" className={'fav-btn' + (isFav ? ' on' : '')} disabled={!ready || saving} aria-pressed={isFav}
             aria-label={'Favourite ' + view.name} onClick={toggleFav}>
             <span aria-hidden="true">{isFav ? '★' : '☆'}</span> Favourite
@@ -200,7 +202,7 @@ export default function Exercise() {
           </dl>
           {!anatomy && ['chest', 'shoulders', 'biceps', 'triceps', 'forearms', 'lats', 'traps', 'abdominals', 'glutes', 'quadriceps', 'hamstrings', 'calves'].includes(mapKey) &&
             <Link className="amber-link" to={'/muscles?muscle=' + mapKey}>Open on the muscle map</Link>}
-          {view.primary.length > 0 && <Link className="amber-link" to={'/exercises?muscle=' + encodeURIComponent(view.primary[0].toLowerCase())}>Browse exercises for {view.primary[0].toLowerCase()} →</Link>}
+          {view.primary.length > 0 && <Link className="amber-link" to={'/exercises?muscle=' + encodeURIComponent(view.primary[0].toLowerCase())}>Browse exercises for {view.primary[0].toLowerCase()} <Icon name="arrow" size={16} /></Link>}
           {ready && (activeCustom
             ? <button type="button" className="btn-primary" onClick={addToSession} disabled={Boolean(addition?.undo)}>Add to workout</button>
             : <Link className="btn-primary" to="/workout?mode=custom" state={{ prefill: selected }}>Add to workout</Link>)}
@@ -219,7 +221,7 @@ export default function Exercise() {
             </li>)}
           </ol> : <div className="card">
             <p className="muted">Step-by-step instructions aren’t listed here.</p>
-            {view.curated && <Link to={`/exercises/${encodeURIComponent(actualSlug)}`} state={{ ...state, fromWorkout }} className="amber-link">Open the library guide →</Link>}
+            {view.curated && <Link to={`/exercises/${encodeURIComponent(actualSlug)}`} state={{ ...state, fromWorkout }} className="amber-link">Open the library guide <Icon name="arrow" size={16} /></Link>}
           </div>}
           {form && <details className="card">
             <summary>Common mistake</summary>
@@ -255,7 +257,7 @@ function Related({ title, items, state }) {
           <p className="row-name">{item.name}</p>
           {item.equipment && <p className="muted small">{titleCase(item.equipment)}</p>}
           {item.reason && <p className="muted small">{item.reason}</p>}
-        </div><span className="muted" aria-hidden="true">→</span>
+        </div><span className="muted" aria-hidden="true"><Icon name="arrow" size={16} /></span>
       </Link>
     </li>)}</ul>
   </section>
