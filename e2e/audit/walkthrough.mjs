@@ -149,7 +149,7 @@ const server = createServer(async (req, res) => {
     return
   }
   try {
-    const file = resolve(output, '.'+(path === '/' ? '/index.html' : path))
+    const file = resolve(output, '.'+(req.headers['sec-fetch-mode'] === 'navigate' && !extname(path) ? '/index.html' : path))
     if(!file.startsWith(output+sep)){res.writeHead(404).end();return}
     res.writeHead(200, { 'Content-Type': types[extname(file)] ?? 'application/octet-stream' }).end(await readFile(file))
   } catch {
@@ -167,7 +167,10 @@ try {
   function visible(expression) { return `(${expression})?.getClientRects().length` }
   const find = (tag, text, root='main') => `Array.from(document.querySelectorAll(${JSON.stringify(root+' '+tag)})).find(e=>e.getClientRects().length&&!e.disabled&&e.textContent.trim().toLowerCase().includes(${JSON.stringify(text.toLowerCase())}))`
   async function route(path, ready='main h1') {
-    await evaluate('location.hash='+JSON.stringify(path))
+    await page.evaluate(target => {
+      history.pushState(null, '', target)
+      dispatchEvent(new PopStateEvent('popstate'))
+    }, path)
     await until(visible(sel(ready)),path)
     await pause(260)
   }
@@ -221,11 +224,11 @@ try {
   if(batch==='dec4'){
   await viewport(1440,970)
   slow=true
-  await page.goto(url+'/#/',{waitUntil:'domcontentloaded'})
+  await page.goto(url+'/',{waitUntil:'domcontentloaded'})
   await until("document.querySelector('main [role=status]')?.textContent.includes('Loading Today')",'startup loading')
   await snap('01-today-loading','Opening Today','The root route shows Loading Today… while LiftStreak checks login and available saved activity.|This screen advances automatically. A new guest sees the public homepage. A returning guest or signed-in user sees their Today view.')
   slow=false
-  await snap('02-public-home','Public homepage','Click the LiftStreak logo from any page to open this screen at /#/home.|Build my plan opens training setup. Log a workout opens the custom workout builder.|Build a meal plan opens nutrition setup. Log food opens the diary. Browse exercises opens the exercise library.',null,'/home','.forge-hero')
+  await snap('02-public-home','Public homepage','Click the LiftStreak logo from any page to open this screen at /home.|Build my plan opens training setup. Log a workout opens the custom workout builder.|Build a meal plan opens nutrition setup. Log food opens the diary. Browse exercises opens the exercise library.',null,'/home','.forge-hero')
   await click('6 days')
   await snap('03-sample-week','Explore the sample training week','The 3, 4, 5 and 6 days buttons change the sample week in place.|The sample is a preview. Use Build my plan to save a plan.','.home-preview')
   await evaluate("document.querySelector('.training-carousel button[aria-label=\"Next feature\"]').click()")
@@ -439,14 +442,14 @@ try {
   }
   if(batch==='atlas'){
   account='active'
-  await page.goto(url+'/#/muscles',{waitUntil:'domcontentloaded'})
+  await page.goto(url+'/muscles',{waitUntil:'domcontentloaded'})
   section='Muscle explorer'
   await viewport(1440,970)
   await route('/muscles','.atlas-layout')
   await until("document.querySelector('.atlas-map-pair svg') && document.querySelector('.atlas-exercise')",'Muscle map ready')
   await snap('89-explorer','Explore the muscle map','Open Explore muscles from Home, Today actions or the Exercise Library. Tap a muscle on the map or select one from the list to see its role and matching exercises.')
   await click('Arms','button','.atlas-group-list')
-  await until("location.hash.includes('biceps') && document.querySelector('.atlas-exercise')",'filtered explorer')
+  await until("location.search.includes('biceps') && document.querySelector('.atlas-exercise')",'filtered explorer')
   await snap('90-explorer-group','Choose a muscle group','The map highlights the selected group. Open one of the three exercise suggestions to read its guide, or choose View all for the full filtered library.')
   await evaluate("document.querySelector('.atlas-exercise').click()")
   await click('More workout options')
@@ -461,7 +464,7 @@ try {
   }
   if(batch==='extra'){
   account='active'
-  await viewport(1440,970);await page.goto(url+'/#/home',{waitUntil:'domcontentloaded'})
+  await viewport(1440,970);await page.goto(url+'/home',{waitUntil:'domcontentloaded'})
   section='More paths and decisions'
   async function detail(id,title,copy,path,trigger) {
     await sequence(title,async()=>{
@@ -496,7 +499,7 @@ try {
   }
   if(batch==='extra2'){
   account='active'
-  await viewport(1440,970);await page.goto(url+'/#/home',{waitUntil:'domcontentloaded'})
+  await viewport(1440,970);await page.goto(url+'/home',{waitUntil:'domcontentloaded'})
   section='More paths and decisions'
   async function detail(id,title,copy,path,trigger) {
     await sequence(title,async()=>{
@@ -531,7 +534,7 @@ try {
   await snap('112-restricted-nutrition','Nutrition without a target estimate','Nutrition setup and the diary offer different tools depending on the profile. Follow the safety guidance shown for the current answers.',null,'/nutrition?view=plan','main h1')
   }
   if(batch==='startup'){
-  await viewport(1440,970);await page.goto(url+'/#/home',{waitUntil:'domcontentloaded'})
+  await viewport(1440,970);await page.goto(url+'/home',{waitUntil:'domcontentloaded'})
   section='More paths and decisions'
   async function detail(id,title,copy,path,trigger) {
     await sequence(title,async()=>{
@@ -544,7 +547,7 @@ try {
   }
   await until(sel('.forge-hero'),'public home')
   slow=true
-  await evaluate('location.hash="/"')
+  await evaluate('history.replaceState(null, "", "/")')
   await send('Page.reload')
   await pause(8450)
   await snap('113-today-slow','Today is taking longer','While LiftStreak checks your saved activity, Open the public homepage enters the public site. After eight seconds, Try again restarts the check. A successful response still opens Today automatically.', '[data-kind="error"]')
@@ -552,7 +555,7 @@ try {
   }
   if(batch==='flow'){
   section='From exercise guide to saved workout';await viewport(1440,970)
-  await page.goto(url+'/#/exercises?q=plank',{waitUntil:'domcontentloaded'})
+  await page.goto(url+'/exercises?q=plank',{waitUntil:'domcontentloaded'})
   await pause(1200);await until(sel('.library-card-link'),'results')
   await evaluate("document.querySelector('.library-card-link').click()")
   await click('More workout options','button')

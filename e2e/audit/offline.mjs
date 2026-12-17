@@ -60,7 +60,7 @@ const server = createServer(async (req, res) => {
     return
   }
   try {
-    const file = join(output, path === '/' ? 'index.html' : path)
+    const file = join(output, req.headers['sec-fetch-mode'] === 'navigate' && !extname(path) ? 'index.html' : path)
     res.writeHead(200, { 'Content-Type': types[extname(file)] ?? 'application/octet-stream' }).end(await readFile(file))
   } catch {
     res.end()
@@ -75,12 +75,11 @@ try {
   await send('Runtime.enable')
   await send('Page.enable')
   await send('Emulation.setDeviceMetricsOverride', { width:1440, height:1060, deviceScaleFactor:1, mobile:false })
-  await send('Page.navigate',{url})
+  await page.goto(url + '/workout', {waitUntil:'domcontentloaded'})
 
 
   await send('Emulation.setTimezoneOverride', {timezoneId:'Asia/Kolkata'})
   await send('Network.enable')
-  await evaluate('location.hash="/workout"')
   await until('document.querySelector(".gym-actions")','Signed-in workout cached')
   await until('navigator.serviceWorker.controller','Public app shell cached')
   await send('Network.emulateNetworkConditions',{offline:true,latency:0,downloadThroughput:0,uploadThroughput:0})

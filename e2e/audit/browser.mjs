@@ -85,7 +85,7 @@ export async function openBrowser({offline=false}={}){
         }) : []
         const findings=[...unique.values(),...accessibility,...events.map(e=>({...e,severity:incidentSeverity(e)}))]
         const key=id+'-'+width+'-'+variant
-        const result={id,title,persona,route:new URL(page.url()).hash,width,height,variant,findings}
+        const result={id,title,persona,route:await page.evaluate(() => location.pathname + (location.pathname === '/reset-password' ? '' : location.search)),width,height,variant,findings}
         await writeFile(directory+'/'+key+'.json',JSON.stringify(result))
         const marks=await page.addStyleTag({content:[...new Set(findings.filter(f=>!f.impact).map(f=>f.selector).filter(Boolean))].map(s=>s+'{outline:2px solid red!important}').join('\n') || '/* no findings */'})
         await page.evaluate(()=>scrollTo(0,0))

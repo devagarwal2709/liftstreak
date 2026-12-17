@@ -40,10 +40,10 @@ try {
       if (app === 'reduced') {
         await page.evaluate(() => localStorage.setItem('ls_motion', 'reduced'))
         await page.reload()
-      } else await page.goto(base + '#/')
+      } else await page.goto(base)
       assert.equal(await page.locator('html').getAttribute('data-motion'), app)
       await check('.today-startup .ui-skeleton i', on ? 'shimmer' : 'none', '::after')
-      await page.evaluate(() => { location.hash = '/home' })
+      await page.goto(base + 'home')
       await check('.forge-hero', on ? 'rise-in' : 'none')
       await check('.dial-ring', on ? 'dial-spin' : 'none')
       if (on) {
@@ -64,14 +64,14 @@ try {
       await page.getByRole('button', { name: 'Next feature' }).click()
       await page.waitForSelector('.plate[data-active="true"]')
       await page.locator('.home-starts a').first().click()
-      await page.waitForURL('**/#/onboarding')
+      await page.waitForURL('**/onboarding')
       assert.equal(await page.evaluate(() => window.transitions), on && await page.evaluate(() => !!document.startViewTransition) ? 1 : 0)
       console.log(reducedMotion, app, 'passed')
-      if (on) await page.evaluate(() => { location.hash = '/' })
+      if (on) await page.evaluate(() => history.replaceState(null, '', '/'))
     }
     release()
     if (reducedMotion === 'no-preference') {
-      await page.goto(base + '#/settings')
+      await page.goto(base + 'settings')
       await page.getByLabel('Reduce motion').selectOption('system')
       assert.equal(await page.evaluate(() => localStorage.getItem('ls_motion')), 'system')
       await page.evaluate(() => {
@@ -82,7 +82,7 @@ try {
         sessionStorage.setItem('gf-rest-timer-' + JSON.stringify(['guest', 'custom']), JSON.stringify({
           duration: 60, endsAt: Date.now() + 4000, next: 'Squat',
         }))
-        location.hash = '/workout?mode=custom'
+        location.assign('/workout?mode=custom')
       })
       await check('.timer-value.urgent', 'confirm')
       await page.waitForSelector('.timer-bar[data-complete]')

@@ -33,19 +33,43 @@ try {
     return send({})
   })
   const visit = async path => {
-    await page.goto(base + '#' + path)
+    await page.goto(new URL(path, base).href)
     await page.locator(signedIn ? '.site-account summary:text("Account")' : '.site-account a:text("Log in")').waitFor()
   }
   async function tabs(expected, logo) {
     assert.deepEqual(await page.locator('#site-links a').allTextContents(), expected.split(' '))
-    assert.equal(await page.locator('nav .site-brand').getAttribute('href'), '#' + logo)
+    assert.equal(await page.locator('nav .site-brand').getAttribute('href'), logo)
+  }
+  // Direct visits must work without first loading the root page.
+  for (const path of ['/', '/home', '/plan', '/settings', '/privacy', '/onboarding', '/body-progress',
+    '/history', '/workout', '/muscles', '/exercises', '/exercises/Barbell_Squat', '/nutrition',
+    '/coach', '/login', '/register', '/forgot-password', '/reset-password']) {
+    const response = await page.goto(new URL(path, base).href)
+    assert.equal(response.status(), 200, path)
+    await page.locator('main h1').first().waitFor({ state: 'attached' })
+    assert.equal(new URL(page.url()).hash, '')
+    assert.doesNotMatch(await page.title(), /Page not found|Something broke/)
+  }
+  const deep = '/muscles?muscle=biceps'
+  await visit('/#' + deep)
+  await page.getByText('Biceps brachii').waitFor()
+  assert.equal(page.url(), new URL(deep, base).href)
+  await page.reload()
+  await page.getByText('Biceps brachii').waitFor()
+  assert.equal(page.url(), new URL(deep, base).href)
+  const reset = '/reset-password?token=' + 'a'.repeat(64)
+  for (const link of [reset, '/#' + reset]) {
+    await visit(link)
+    await page.locator('#account-password').waitFor()
+    assert.equal(page.url(), new URL(reset, base).href)
+    assert.equal(await page.locator('link[rel=canonical]').evaluate(el => el.href.includes('token=')), false)
   }
   await visit('/home')
   await tabs('Home Plan Exercises Nutrition', '/home')
   assert.equal(await page.locator('.hero-session').count(), 0)
   await page.getByRole('button', { name: '6 days' }).click()
   await page.getByText('Use this week').click()
-  await page.waitForURL('**/#/onboarding?days=6')
+  await page.waitForURL('**/onboarding?days=6')
   await page.evaluate(() => localStorage.setItem('gf_body_2026-01-01', '{}'))
   await visit('/muscles?muscle=biceps')
   await page.getByText('Biceps brachii').waitFor()
@@ -55,7 +79,7 @@ try {
   await page.locator('#account-email').fill(user.email)
   await page.locator('#account-password').fill('SampleOnly123')
   await page.locator('.auth-form .btn-primary').click()
-  await page.waitForURL('**/#/muscles?muscle=biceps')
+  await page.waitForURL('**/muscles?muscle=biceps')
   await page.getByText('Biceps brachii').waitFor()
   await tabs('Today Plan Workout History Exercises Nutrition Coach', '/')
   const account = page.locator('.site-account summary:text("Account")')
@@ -66,7 +90,7 @@ try {
   await page.waitForSelector('.account-menu summary:focus')
   await visit('/exercises/missing-exercise')
   await page.getByRole('heading', { name: 'Exercise not found' }).waitFor()
-  assert.equal(await page.locator('main .btn-primary').getAttribute('href'), '#/exercises')
+  assert.equal(await page.locator('main .btn-primary').getAttribute('href'), '/exercises')
   await visit('/reset-password?token=invalid')
   await page.getByText('Request a new link').waitFor()
   await visit('/missing')
@@ -74,7 +98,7 @@ try {
   await account.click()
   await page.getByRole('button', { name: 'Log out', exact: true }).click()
   await page.getByRole('button', { name: 'Yes, log out' }).click()
-  await page.waitForURL('**/#/home')
+  await page.waitForURL('**/home')
   await visit('/exercises/squat')
   await page.getByRole('link', { name: 'Add to workout' }).click()
   await page.getByText('Exercise order').waitFor()
@@ -97,16 +121,16 @@ try {
   const filtered = '/exercises?muscle=quadriceps&sort=name-desc'
   await visit(filtered)
   await page.locator('.library-card-link').click()
-  await page.waitForURL('**/#/exercises/Barbell_Squat')
+  await page.waitForURL('**/exercises/Barbell_Squat')
   await page.getByRole('link', { name: '← Library' }).click()
-  await page.waitForURL('**/#' + filtered)
+  await page.waitForURL('**' + filtered)
   assert.equal(await page.locator('.library-toolbar select').first().inputValue(), 'name-desc')
   await visit('/register')
   await page.locator('#account-email').fill(user.email)
   await page.locator('#account-password').fill('SampleOnly123')
   await page.locator('.privacy-consent input').check()
   await page.locator('.auth-form .btn-primary').click()
-  await page.waitForURL('**/#/onboarding')
+  await page.waitForURL('**/onboarding')
   assert.deepEqual(errors, [])
   console.log('Route checks passed')
 } finally {

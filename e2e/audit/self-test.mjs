@@ -10,7 +10,7 @@ try {
   const url= 'http://127.0.0.1:'+vite.httpServer.address().port
   await page.route('**/api/**',route=>route.fulfill({status:401,json:{error:{message:'Guest'}}}))
   await page.route('**/audit-broken-request',route=>route.abort('failed'))
-  await page.goto(url+'/#/dev/audit-fixtures',{waitUntil:'domcontentloaded'})
+  await page.goto(url+'/dev/audit-fixtures',{waitUntil:'domcontentloaded'})
   await page.getByText('Clean example').waitFor()
   const errors=[]
   page.on('console',msg=>{if(msg.type()==='error')errors.push(msg.text())})
@@ -27,7 +27,7 @@ try {
     assert.ok(rules.includes(rule),'Missing fixture detection: '+rule)
   assert.ok(all.every(f=>!f.selector.startsWith('#clean-control')),'False positive in clean block')
   clearIncidents()
-  await page.goto(url+'/#/dev/ui',{waitUntil:'domcontentloaded'})
+  await page.goto(url+'/dev/ui',{waitUntil:'domcontentloaded'})
   await page.locator('.ui-gallery').waitFor()
   await measure('117-ui-gallery','Shared UI gallery','developer')
   console.log('Layout self-test passed.')
