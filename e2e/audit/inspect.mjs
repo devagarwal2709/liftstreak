@@ -84,9 +84,14 @@ export function inspectLayout() {
       if(cr.width<24 || cr.height<24)record('tap-target',el,'Control is smaller than 24px.')
       else if(view.width<=768 && (cr.width<44 || cr.height<44))record('tap-target',el,'Control is smaller than 44px.','warning')
       if(style.pointerEvents!=='none'){
-        for(const [fx,fy] of [[.5,.5],[.25,.25],[.75,.25],[.25,.75],[.75,.75]]){
+        // Sample actual SVG paths, including disjoint pairs such as the arms.
+        const svg = el instanceof SVGElement
+        const samples = svg ? Array.from({length:121},(_,i)=>[(i%11+.5)/11,(Math.floor(i/11)+.5)/11])
+          : [[.5,.5],[.25,.25],[.75,.25],[.25,.75],[.75,.75]]
+        for(const [fx,fy] of samples){
           const x=cr.x+cr.width*fx,y=cr.y+cr.height*fy
           if(x<0||x>=view.width||y<0||y>=view.height)continue
+          if(svg && !document.elementsFromPoint(x,y).some(node=>el.contains(node)))continue
           const hit=document.elementFromPoint(x,y)
           if(hit && !(owner||el).contains(hit) && !hit.closest('label')?.contains(el) && !(inPopover(hit) && !inPopover(el)) && !(sliding(layerEdge(hit)) && !layerEdge(el)) && !clippedAway(owner||el,x,y)){
             record('control-obscured',el,'Another element covers this control.','error',hit);break
@@ -115,7 +120,10 @@ export function inspectLayout() {
     if(style.display==='grid'){
       const cols=style.gridTemplateColumns.split(' ').length
       const count=[...el.children].filter(child=>child.getClientRects().length).length
-      if(cols>=3 && count>cols && count%cols===1)record('orphan-grid',el,'One item on the final grid row.','warning')
+      // Named grids may have spanning items. Count occupied cells in their last row.
+      const lastRow = style.gridTemplateAreas.split('"').filter(row=>row.trim() && row!=='none').at(-1)
+      const orphan = lastRow ? lastRow.trim().split(/\s+/).filter(cell=>cell!=='.').length===1 : count%cols===1
+      if(cols>=3 && count>cols && orphan)record('orphan-grid',el,'One item on the final grid row.','warning')
     }
     if(el instanceof HTMLLabelElement && el.control && el.control.getBoundingClientRect().top-r.bottom>24)record('detached-label',el,'Label is over 24px above its control.','warning')
     const prev=el.previousElementSibling

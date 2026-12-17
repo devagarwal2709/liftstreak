@@ -1,3 +1,4 @@
+import axe from 'axe-core'
 import { chromium } from '@playwright/test'
 import { existsSync } from 'node:fs'
 import { mkdir, writeFile } from 'node:fs/promises'
@@ -29,6 +30,7 @@ export async function openBrowser({offline=false}={}){
   const browser=await launch()
   const context=await browser.newContext({serviceWorkers:offline?'allow':'block',timezoneId:'Asia/Kolkata',reducedMotion:'reduce',viewport:{width:1440,height:970}})
   const page=await context.newPage()
+  if ((process.env.AUDIT_MODE || 'smoke') === 'smoke') await page.addInitScript({ content: axe.source })
   await page.clock.setFixedTime(new Date(fixedDate))
   const session=await context.newCDPSession(page)
   const incidents=[]
@@ -52,6 +54,8 @@ export async function openBrowser({offline=false}={}){
       for(const variant of stress?['spacing','long-text']:['normal']){
         if(process.env.AUDIT_RESUME==='1' && existsSync(directory+'/'+id+'-'+width+'-'+variant+'.jpg')) continue
         await viewport(width,height)
+        // Let React handle responsive layout changes before measuring.
+        await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))))
         const css=await page.addStyleTag({content:'*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}'+(variant==='spacing'?'*{line-height:1.5!important;letter-spacing:.12em!important;word-spacing:.16em!important}p{margin-bottom:2em!important}':'')})
         if(variant==='long-text')await page.evaluate(()=>{
           window.auditText=[]
@@ -68,11 +72,22 @@ export async function openBrowser({offline=false}={}){
           await page.evaluate(()=>new Promise(requestAnimationFrame))
           for(const finding of await page.evaluate(inspectLayout))unique.set([finding.rule,finding.selector,finding.other].join('|'),finding)
         }
-        const findings=[...unique.values(),...events.map(e=>({...e,severity:incidentSeverity(e)}))]
+        const accessibility = mode === 'smoke' ? await page.evaluate(async () => {
+          const result = await window.axe.run(document, {
+            runOnly: { type: 'tag', values: ['wcag2a','wcag2aa','best-practice'] },
+            resultTypes: ['violations'],
+          })
+          return result.violations.flatMap(rule => rule.nodes.map(node => ({
+            rule: 'axe-' + rule.id, impact: node.impact,
+            severity: ['serious','critical'].includes(node.impact) ? 'error' : 'warning',
+            selector: node.target.join(' '), message: node.failureSummary || rule.help,
+          })))
+        }) : []
+        const findings=[...unique.values(),...accessibility,...events.map(e=>({...e,severity:incidentSeverity(e)}))]
         const key=id+'-'+width+'-'+variant
         const result={id,title,persona,route:new URL(page.url()).hash,width,height,variant,findings}
         await writeFile(directory+'/'+key+'.json',JSON.stringify(result))
-        const marks=await page.addStyleTag({content:[...new Set(findings.map(f=>f.selector).filter(Boolean))].map(s=>s+'{outline:2px solid red!important}').join('\n') || '/* no findings */'})
+        const marks=await page.addStyleTag({content:[...new Set(findings.filter(f=>!f.impact).map(f=>f.selector).filter(Boolean))].map(s=>s+'{outline:2px solid red!important}').join('\n') || '/* no findings */'})
         await page.evaluate(()=>scrollTo(0,0))
         await page.screenshot({path:directory+'/'+key+'.jpg',fullPage:true,type:'jpeg',quality:65,timeout:15000})
         await marks.evaluate(el=>el.remove())

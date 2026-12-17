@@ -24,10 +24,11 @@ function check(foreground, background, minimum) {
 }
 
 for (const background of ['bg', 'surface', 'surface-raised']) {
-  for (const text of ['text', 'text-muted']) check(text, background, 4.5)
+  for (const text of ['text', 'text-muted', 'accent']) check(text, background, 4.5)
 }
-check('accent', 'bg', 4.5)
 check('accent-contrast', 'accent', 4.5)
 for (const name of ['danger', 'success', 'info']) check(name, 'surface', 4.5)
-check('border-strong', 'surface', 3)
-for (const background of ['bg', 'surface']) check('focus', background, 3)
+for (const background of ['bg', 'surface', 'surface-raised']) {
+  check('border-strong', background, 3)
+  check('focus', background, 3)
+}
