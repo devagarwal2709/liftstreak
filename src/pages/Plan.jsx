@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { EmptyState } from '../ui/Layout.jsx'
 import Layout from '../components/Layout.jsx'
 import ViewStatus from '../components/ViewStatus.jsx'
 import { DAYS } from '../data.js'
@@ -38,10 +39,10 @@ export default function Plan() {
   }, [data, ready, retry, today])
 
   if (!ready) return <Layout><h1>Training plan</h1>{!error && <ViewStatus kind="loading" title="Loading your plan…" />}</Layout>
-  if (!hasTrainingProfile(p)) return <Layout back="/" backLabel="Today"><div className="card spaced"><h1>Build your plan</h1>
-    <p className="muted para">Tell LiftStreak what equipment you have and how often you can train.</p>
-    <Link to="/onboarding" className="btn-primary">Set up your plan</Link>
-  </div></Layout>
+  if (!hasTrainingProfile(p)) return <Layout back="/" backLabel="Today"><h1>Training plan</h1>
+    <div className="card spaced"><EmptyState title="Build your plan" action={<Link to="/onboarding" className="btn-primary">Set up your plan</Link>}>
+      Tell LiftStreak what equipment you have and how often you can train.
+    </EmptyState></div></Layout>
   if (!plan || planError) return <Layout><h1>Training plan</h1>{planError
     ? <ViewStatus kind="error" title="Couldn’t load your plan" retry={() => {
       setPlanError(''); setRetry(value => value + 1)
@@ -69,7 +70,8 @@ export default function Plan() {
         <p className="muted">{equipmentLabel[plan.equipment]} · {plan.minutes} min available per workout</p>
         <div className="btn-row">
           <Link to={workoutLink} className="btn-primary">{workoutLabel} <span className="link-arrow" aria-hidden="true">→</span></Link>
-          <Link to={n ? '/nutrition?view=plan' : '/onboarding?setup=nutrition'} className="btn-ghost">{n ? 'View meal plan' : 'Set up my meals'}</Link>
+          <Link to="/onboarding" className="btn-ghost">Edit plan</Link>
+          <Link to="/nutrition?view=plan" className="btn-ghost">Meal plan</Link>
         </div>
       </div>
 

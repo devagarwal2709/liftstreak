@@ -1,4 +1,6 @@
 import { useEffect,useState } from 'react'
+import Modal from './Modal.jsx'
+import MakeupChoices from './MakeupChoices.jsx'
 import { Link, useLocation } from 'react-router-dom'
 import { useAuth } from '../lib/AuthProvider.jsx'
 import { useAccountData } from '../lib/accountData.jsx'
@@ -46,7 +48,8 @@ export default function TrainingNotice(){
     window.addEventListener('focus',refresh)
     return ()=>{active=false;clearInterval(interval);window.removeEventListener('focus',refresh)}
   },[data,profile,ready,favourites,zone])
-  const offer = review?.offer
+  const [reviewing, setReviewing] = useState(false)
+  const offer = plan && review?.offer?.source < dateKey(now) ? review.offer : null
   const offerKey = offer ? 'gf-dismissed-missed-' + (user?.id ?? 'guest') + '-' + offer.source : ''
   let alreadyDismissed = dismissed === offerKey
   try { alreadyDismissed ||= Boolean(offerKey && sessionStorage.getItem(offerKey)) } catch {}
@@ -67,7 +70,20 @@ export default function TrainingNotice(){
     </aside>}
     {showOffer && <aside className="home-missed-notice" aria-label="Missed workout">
       <p><strong>Missed {offer.name} on {displayDate(offer.source, 'short')}?</strong> Review the options for this week.</p>
-      <Link to="/plan?review=missed" className="btn-ghost sm">Review workout</Link>
+      <button type="button" className="btn-ghost sm" onClick={() => setReviewing(true)}>Review workout</button>
+      <Modal open={reviewing} titleId="missed-title" onClose={busy ? undefined : () => setReviewing(false)}>
+        <h2 id="missed-title">Review workout</h2>
+        <MakeupChoices review={review} busy={busy} act={async (action, date, details) => {
+          setBusy(true)
+          setError('')
+          try {
+            await data.coachAction(dateKey(), zone, plan, action, date, details)
+            window.location.reload()
+          } catch (err) { setError(err.message); setBusy(false) }
+        }} />
+        {error && <p role="alert">{error}</p>}
+        <button type="button" data-initial-focus className="btn-ghost" disabled={busy} onClick={() => setReviewing(false)}>Cancel</button>
+      </Modal>
       <button type="button" className="amber-link small" onClick={() => {
         setDismissed(offerKey)
         try { sessionStorage.setItem(offerKey, '1') } catch {}

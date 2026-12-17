@@ -51,11 +51,11 @@ export default function Onboarding() {
   const nutrition = params.get('setup') === 'nutrition'
   const restart = params.get('restart') === 'training'
   const draftKey = 'gf-setup-draft-' + JSON.stringify([user?.id ?? 'guest', nutrition ? 'nutrition' : 'training', restart])
-  if (!ready) return <Layout back="/" backLabel="Back">{!error && <p className="muted">Loading your profile…</p>}</Layout>
-  return <OnboardingForm key={draftKey} draftKey={draftKey} saved={profile} saveProfile={saveProfile} nutrition={nutrition} restart={restart} favourites={favourites} />
+  if (!ready) return <Layout back="/" backLabel="Today">{!error && <p className="muted">Loading your profile…</p>}</Layout>
+  return <OnboardingForm key={draftKey + params.get('days')} days={params.get('days')} draftKey={draftKey} saved={profile} saveProfile={saveProfile} nutrition={nutrition} restart={restart} favourites={favourites} />
 }
 
-function OnboardingForm({ saved, saveProfile, nutrition, restart, draftKey, favourites }) {
+function OnboardingForm({ days, saved, saveProfile, nutrition, restart, draftKey, favourites }) {
   const navigate = useNavigate()
   const editing = nutrition ? saved?.nutritionMode === 'estimate' : hasTrainingProfile(saved) && !restart
   const [draft] = useState(() => {
@@ -81,6 +81,7 @@ function OnboardingForm({ saved, saveProfile, nutrition, restart, draftKey, favo
       bodyweight: saved?.bodyweight || '', unit: saved?.unit || 'kg', injuries: saved?.injuries || '',
       canonicalWeight: saved?.bodyweightKg ?? null,
       ...(draft?.form ?? draft),
+      ...(!nutrition && /^[3-6]$/.test(days) ? { days } : {}),
     }
   })
   useEffect(() => {

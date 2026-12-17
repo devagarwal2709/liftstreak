@@ -105,7 +105,7 @@ function ShoppingList({ plan, shopping, setShopping }) {
     ['Pantry', rows.filter(({ id }) => pantryFoods.has(id))],
     ['Other ingredients', rows.filter(({ id }) => !produce.has(id) && !proteinFoods.has(id) && !pantryFoods.has(id))],
   ]
-  return <details className="card diet-shopping">
+  return <details open className="card diet-shopping">
     <summary>Weekly shopping list</summary>
     <p className="muted small">Amounts cover seven days for {shopping.servings} {shopping.servings === 1 ? 'serving' : 'servings'} per meal and match the cooked plan. Quantity edits apply to this checklist.</p>
     <div className="shopping-groups">{groups.filter(([, items]) => items.length > 0).map(([label, items]) => <section key={label}>
@@ -195,13 +195,14 @@ function CurrentWeek({ data, profile, today, owner }) {
       try { setPlan(await data.dietPlan(profile, today, false)) } catch {}
     } finally { setBusy(false) }
   }
+  const listOnly = params.get('view') === 'shopping'
   const meals = plan?.days[day]
   return <div className="diet-week">
     {notice && <p role="status" className="notice">{notice}</p>}
     {error && <p role="alert" className="error">{error} <Link to="/onboarding?setup=nutrition">Edit nutrition preferences</Link></p>}
     {!plan && <><p>Build a week of meals using your diet, allergies and daily targets.</p>
       <button className="btn-primary" disabled={busy} onClick={generate}>{busy ? 'Loading…' : 'Build my meal plan'}</button></>}
-    {meals && <>
+    {meals && !listOnly && <>
       <section className="card week-picker" aria-labelledby="week-picker-title">
         <h3 id="week-picker-title">Week of {displayDate(plan.week)}</h3>
         <div className="meal-week-days" role="group" aria-label="Pick a day">
@@ -238,6 +239,8 @@ function CurrentWeek({ data, profile, today, owner }) {
         <SwapPicker key={day + meal.name} plan={plan} day={day} slot={i} busy={busy} onSwap={swap} servings={shopping.servings} />
       </details>)}
       </section>
+    </>}
+    {meals && listOnly && <>
       <ShoppingList plan={plan} shopping={shopping} setShopping={setShopping} />
       <small>Portions are edible weights as listed. Check product labels for allergens and cross-contact.</small></>}
   </div>

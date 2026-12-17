@@ -58,7 +58,8 @@ function NutritionGuides({ profile }) {
 export default function Nutrition() {
   const { ready, error, profile } = useAccountData()
   const [params] = useSearchParams()
-  const planning = params.get('view') === 'plan'
+  const shopping = params.get('view') === 'shopping'
+  const planning = shopping || params.get('view') === 'plan'
   function viewLink(view) {
     const next = new URLSearchParams(params)
     next.set('view', view)
@@ -70,14 +71,20 @@ export default function Nutrition() {
   const restricted = nutritionStatus(profile) === 'restricted'
   const targets = restricted ? null : profile?.nutrition
 
+  if (!targets && !restricted && !params.has('view') && profile?.nutritionMode !== 'log') {
+    return <Layout back="/" backLabel="Today" pageClass="nutrition-page"><h1>Nutrition</h1>
+      <div className="btn-row"><Link className="btn-primary" to="/onboarding?setup=nutrition">Set up nutrition</Link>
+        <Link className="btn-ghost" to={viewLink('diary')}>Just log food</Link></div></Layout>
+  }
   return (
     <Layout back="/" backLabel="Today" pageClass="nutrition-page">
       <header className="page-header nutrition-heading">
         <h1>Nutrition</h1>
       </header>
       <nav className="nutrition-views" aria-label="Nutrition views">
-        <Link to={viewLink('diary')} aria-current={!planning ? 'page' : undefined}>Food diary</Link>
-        <Link to={viewLink('plan')} aria-current={planning ? 'page' : undefined}>Meal plan</Link>
+        <Link replace to={viewLink('diary')} aria-current={!planning ? 'page' : undefined}>Food diary</Link>
+        <Link replace to={viewLink('plan')} aria-current={planning && !shopping ? 'page' : undefined}>Meal plan</Link>
+        <Link replace to={viewLink('shopping')} aria-current={shopping ? 'page' : undefined}>Shopping list</Link>
       </nav>
       {(!planning || diaryVisited) && <div hidden={planning} className="nutrition-content">
         <MealDiary targets={targets} canSetTargets={!restricted} />
@@ -89,7 +96,7 @@ export default function Nutrition() {
       </div>}
       {planning && <section className="nutrition-content" aria-labelledby="meal-plan-title">
         <div className="meal-card-heading">
-          <h2 id="meal-plan-title">Weekly meal plan</h2>
+          <h2 id="meal-plan-title">{shopping ? 'Shopping list' : 'Weekly meal plan'}</h2>
           {targets && <Link className="nav-link" to="/onboarding?setup=nutrition">Nutrition preferences</Link>}
         </div>
         {targets ? <DietPlan /> : <section className="card nutrition-targets">
@@ -97,7 +104,8 @@ export default function Nutrition() {
             <p>{restricted ? 'Talk with a qualified healthcare professional about nutrition targets for your situation.' :
               profile?.nutritionMode === 'estimate' && profile.age && !profile.sex ? 'Food logging is available. To get calorie estimates, choose a sex in your profile.' :
                 'Set up nutrition to get meal suggestions and daily targets if eligible.'}</p>
-            <Link className="btn-ghost" to="/onboarding?setup=nutrition">Set up nutrition</Link>
+            <Link className="btn-primary" to="/onboarding?setup=nutrition">Set up nutrition</Link>
+            <Link className="btn-ghost" replace to={viewLink('diary')}>Just log food</Link>
           </section>}
       </section>}
       <Link className="nav-link nutrition-progress-link" to="/body-progress">Body progress <span aria-hidden="true">→</span></Link>

@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { usePageTitle } from '../lib/usePageTitle.js'
+import { visitorMode } from '../lib/guestActivity.js'
+import { Link, useSearchParams } from 'react-router-dom'
 import { DAYS, SPLITS } from '../data.js'
 import Layout from '../components/Layout.jsx'
 import TrainingCarousel from '../components/TrainingCarousel.jsx'
@@ -20,7 +22,7 @@ const customWorkout = '/workout?mode=custom'
 function todayAction({ session, plan, today, customDraft, hasWorkoutRecords, hasBrowserActivity, credited }) {
   const workout = plan?.makeupSources?.[today] && !session?.saved ? null : session?.prescription
   if (customDraft?.sessionId) return {
-    title: customDraft.name || 'Custom workout', label: 'Resume workout', to: customWorkout, detail: 'Your custom session is in progress.',
+    title: customDraft.name || 'Custom workout', label: 'Resume ' + (customDraft.name || 'custom workout'), to: customWorkout, detail: 'Your custom session is in progress.',
   }
   const logged = workout?.exercises.filter(exercise => !exercise.timed)
     .reduce((count, exercise) => count + session.entries[exercise.id].sets.filter(set => set.done).length, 0) ?? 0
@@ -30,51 +32,51 @@ function todayAction({ session, plan, today, customDraft, hasWorkoutRecords, has
   if (credited) {
     const recap = new URLSearchParams({ date: today })
     recap.set('session', credited.customSessionId)
-    return { title: 'Workout logged', label: 'View recap',
+    return { title: 'Workout logged', label: 'View workout log',
       to: '/history?' + recap, detail: 'Your sets are saved in History.' }
   }
   if (status === 'Completed' || status === 'Finished early') return { title: workout?.name ?? 'Workout logged',
-    label: 'View recap', to: '/workout?view=recap',
+    label: 'View workout log', to: '/history?date=' + today,
     detail: status === 'Finished early' ? 'Finished early. Your logged sets are in History.' : 'Workout complete.' }
   if (status === 'Skipped') return { title: 'Workout skipped', label: 'View weekly plan', to: '/plan', detail: 'Check your schedule for the next session.' }
   if (workout) {
-    return { title: workout.name, label: status === 'In progress' ? 'Resume workout' : 'Start today’s workout', to: '/workout',
+    return { title: workout.name, label: (status === 'In progress' ? 'Resume ' : 'Start ') + workout.name, to: '/workout',
       detail: logged ? `${logged} ${logged === 1 ? 'set' : 'sets'} logged so far.` : `${workout.exercises.length} exercises${plan?.minutes ? ` · About ${plan.minutes} min` : ''}` }
   }
   if (plan) {
     for (let offset = 1; offset <= 14; offset++) {
       const date = shiftDate(today, offset)
       const next = plan.makeupSources?.[date] ? null : scheduledWorkout(plan, date)
-      if (next) return { title: 'Rest day', label: 'View weekly plan', to: '/plan',
+      if (next) return { title: 'Rest day', label: 'Preview ' + next.name, to: '/plan',
         detail: offset === 1 ? `Tomorrow · ${next.name}` : `Up next · ${DAYS[dayIndex(date)]}, ${next.name}` }
     }
     return { title: 'No workout scheduled', label: 'View weekly plan', to: '/plan', detail: 'Open your plan to see your training schedule.' }
   }
-  if (hasWorkoutRecords) return { title: 'Ready to train?', label: 'Log a workout', to: customWorkout, detail: 'Start a custom session or check your previous results.' }
-  if (hasBrowserActivity) return { title: 'Pick up where you left off', label: 'Build a workout plan', to: '/onboarding', detail: 'Your activity is still saved on this device.' }
+  if (hasWorkoutRecords || hasBrowserActivity) return { title: 'Pick up where you left off', label: 'Set up your training', to: '/onboarding', detail: 'Your activity is still saved on this device.' }
   return null
 }
 
-function Today({ action, showHistory, trained, hasNutrition, plan, today, history, retryHistory, historyPending, start }) {
-  const links = [
-    [customWorkout, 'Log a custom workout'],
-    ['/nutrition?view=diary', 'Log food'],
-    ...(showHistory ? [['/history', 'Training history']] : []),
-    [trained ? '/plan' : '/onboarding', trained ? 'View weekly plan' : 'Build a workout plan'],
-    [hasNutrition ? '/nutrition?view=plan' : '/onboarding?setup=nutrition', hasNutrition ? 'View meal plan' : 'Set up nutrition'],
-    ...(showHistory ? [['/body-progress', 'Log bodyweight']] : []),
-    ['/muscles', 'Explore muscles'],
-    ['/exercises', 'Browse exercises'],
-  ].filter(([to]) => to !== action.to && !(to === '/history' && action.to.startsWith('/history?')) &&
-    !(plan && to === '/plan'))
-  const quickLinks = links.slice(0, 3)
-  const moreLinks = links.slice(3)
+function Today({ action, plan, today, history, retryHistory, historyPending, start }) {
+  const rest = action.title === 'Rest day'
+  const quickLinks = [[customWorkout, rest || !plan ? 'Log a workout' : 'Log a custom workout'],
+    ['/nutrition?view=diary', 'Log food'], ['/history', 'Training history']].filter(([to]) => to !== action.to)
+  const moreLinks = [['/body-progress', 'Log bodyweight'], ['/exercises', 'Browse exercises'],
+    ['/muscles', 'Muscle map'], ['/nutrition?view=plan', 'Meal plan']]
+  let upcoming
+  if (plan && action.to.startsWith('/history')) {
+    for (let i = 1; i <= 14; i++) {
+      const date = shiftDate(today, i)
+      const next = !plan.makeupSources?.[date] && scheduledWorkout(plan, date)
+      if (next) { upcoming = next.name + ' · ' + date; break }
+    }
+  }
   return <section className="today-dashboard" aria-labelledby="today-title">
     <div className="today-feature">
       <p className="eyebrow">Today</p>
       <h1 id="today-title">{action.title}</h1>
       <p className="muted">{action.detail}</p>
-      <Link to={action.to} className="btn-primary">{action.label} <span aria-hidden="true">→</span></Link>
+      {upcoming && <p>Up next · {upcoming}</p>}
+      <Link to={action.to} className={rest ? 'btn-ghost' : 'btn-primary'}>{action.label} <span aria-hidden="true">→</span></Link>
     </div>
     {plan && <section className="today-week" aria-labelledby="today-week-title">
       <div className="between"><h2 id="today-week-title">This week</h2>
@@ -167,8 +169,8 @@ export default function Home() {
   const week = weekly?.today === today && weekly?.data === data && weekly.weekAttempt === weekAttempt ? weekly : null
   const credited = week?.records?.find(row => row.date === today && row.customSessionId)
   const current = snapshot?.date === today && snapshot?.data === data && snapshot?.attempt === attempt ? snapshot : null
-  const action = current && (todayAction({ ...current, today, customDraft, credited }) || (user && !trained
-      ? { title: 'Make a start', label: 'Build a workout plan', to: '/onboarding', detail: 'Build a routine, log a workout you already do, or set up nutrition on its own.' }
+  const action = current && (todayAction({ ...current, today, customDraft, credited }) || ((user || visitorMode(null) === 'returning') && !trained
+      ? { title: 'Make a start', label: 'Set up your training', to: '/onboarding', detail: 'Build a routine, log a workout you already do, or set up nutrition on its own.' }
       : null))
   const retryToday = () => setAttempt(value => value + 1)
   let content
@@ -185,10 +187,10 @@ export default function Home() {
       Try again to check your saved activity, or open the <Link to="/home" className="amber-link">public homepage</Link>.
     </ViewStatus>
   } else if (action) {
-    content = <Today action={action} trained={trained} hasNutrition={Boolean(profile?.nutrition)}
+    content = <Today action={action}
       plan={current.plan} today={today} history={week?.records} historyPending={trained && !week} start={profile?.planStartDate}
       retryHistory={week?.error ? () => setWeekAttempt(value => value + 1) : undefined}
-      showHistory={Boolean(trained || user || current.hasWorkoutRecords || customDraft?.sessionId)} />
+      />
   } else {
     content = <Landing />
   }
@@ -204,7 +206,10 @@ export function PublicHome() {
 }
 
 function Landing() {
-  const [days, setDays] = useState(3)
+  usePageTitle('Home')
+  const { user } = useAuth()
+  const [params, setParams] = useSearchParams()
+  const days = /^[3-6]$/.test(params.get('days')) ? Number(params.get('days')) : 3
   const split = SPLITS[days]
   return <>
       <section className="forge-hero">
@@ -213,11 +218,11 @@ function Landing() {
           <h1>Train<br /><em>your way.</em></h1>
           <p className="hero-description">Follow a plan or track the workouts you already do.</p>
           <div className="home-starts">
-            <Link to="/onboarding"><strong>Build a workout plan <span aria-hidden="true">→</span></strong><span>Get a weekly routine around your schedule and equipment.</span></Link>
+            <Link to="/onboarding"><strong>Build my plan <span aria-hidden="true">→</span></strong><span>Get a weekly routine around your schedule and equipment.</span></Link>
             <Link to={customWorkout}><strong>Log a workout <span aria-hidden="true">→</span></strong><span>Track the exercises, sets and weights you already do.</span></Link>
           </div>
         </div>
-        <TrainingCarousel />
+        <TrainingCarousel decorative={visitorMode(user) === 'new'} />
       </section>
       <nav className="home-quick-links" aria-label="Nutrition and exercise tools">
         <Link to="/onboarding?setup=nutrition">Build a meal plan <span aria-hidden="true">→</span></Link>
@@ -230,7 +235,7 @@ function Landing() {
           <h2 id="preview-title">Sample training week</h2>
           <div className="preview-switch" style={{ "--selected": days - 3 }} role="group" aria-label="Training days per week">
             {[3, 4, 5, 6].map(count => (
-              <button key={count} type="button" aria-pressed={count === days} onClick={() => setDays(count)}>
+              <button key={count} type="button" aria-pressed={count === days} onClick={() => setParams({ days: String(count) }, { replace: true })}>
                 {count} days
               </button>
             ))}
@@ -246,6 +251,7 @@ function Landing() {
             ))}
           </ol>
         </div>
+        <Link className="btn-ghost" to={'/onboarding?days=' + days}>Use this week</Link>
         <p className="count-accessible" role="status">{days} days per week. {split.name}.</p>
       </section>
   </>

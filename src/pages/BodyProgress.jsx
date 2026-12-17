@@ -7,7 +7,6 @@ import { displayDate, validDateKey } from '../lib/displayDate.js'
 import { useAccountData } from '../lib/accountData.jsx'
 import { useLocalDate } from '../lib/useLocalDate.js'
 import { measures, shiftDate } from '../lib/bodyProgress.js'
-import { returnDestination } from '../lib/routes.js'
 
 import MeasurementTrend, { asShown, unitFor } from '../components/MeasurementTrend.jsx'
 
@@ -24,7 +23,7 @@ function Entry({ date, row, busy, save, pounds }) {
     {Object.entries(measures).map(([key, m]) => <label key={key}>{m.label} ({unitFor(key,pounds)})
       <input type="number" name={key} min={asShown(m.min,key,pounds)} max={asShown(m.max,key,pounds)} step="any" defaultValue={asShown(row?.[key],key,pounds) ?? ''} /></label>)}
     <label className="body-check"><input type="checkbox" name="complete" defaultChecked={row?.intakeComplete} />I logged everything I ate and drank on this date.</label>
-    <button disabled={busy} className="btn-primary">Save entry</button>
+    <button disabled={busy} className="btn-primary">{row ? 'Save entry' : 'Log bodyweight'}</button>
   </form>
 }
 
@@ -91,7 +90,7 @@ function Tracker({ today, returnState }) {
         {estimate.reason ? <p>{estimate.reason}</p> : <>
           <p>Average logged intake was {estimate.intake} kcal/day across {estimate.days} complete food days. Your seven-day average weight changed by {estimate.change.toFixed(2)} kg over {estimate.span} days.</p>
           <p>The trend suggests maintenance near {estimate.observed} kcal/day. Water shifts and incomplete records can affect this estimate. LiftStreak limits the change in estimated maintenance to 150 kcal/day from your profile estimate.</p>
-          <button className="btn-primary" disabled={busy || profile?.adaptiveMaintenance === estimate.maintenance} onClick={() => update(() => changeTarget(today, false), 'Target updated.')}>Use {estimate.calories} kcal/day</button>
+          <button className="btn-ghost" disabled={busy || profile?.adaptiveMaintenance === estimate.maintenance} onClick={() => update(() => changeTarget(today, false), 'Target updated.')}>Use {estimate.calories} kcal/day</button>
         </>}
         {profile?.adaptiveMaintenance != null && <button className="btn-ghost" disabled={busy} onClick={() => update(() => changeTarget(today, true), 'Profile target restored.')}>Restore profile target</button>}
       </details>
@@ -116,7 +115,6 @@ export default function BodyProgress() {
   const { ready } = useAccountData()
   const { state } = useLocation()
   const [today] = useLocalDate()
-  const history = returnDestination(state?.historyReturn, '/history?view=body')
-  return <Layout back={/^\/history(?:\?|$)/.test(history) ? history : '/history?view=body'} backLabel="Body measurements" pageClass="body-progress-page">{ready ? <Tracker key={today} today={today} returnState={state} /> :
+  return <Layout back="/" backLabel="Today" pageClass="body-progress-page">{ready ? <Tracker key={today} today={today} returnState={state} /> :
     <><h1>Body progress</h1><ViewStatus kind="loading" title="Loading profile…" /></>}</Layout>
 }

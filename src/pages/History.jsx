@@ -3,6 +3,7 @@ import { displayDate, validDateKey } from '../lib/displayDate.js'
 import { customSessions } from '../lib/customSessions.js'
 import { setText } from '../lib/exerciseTracking.js'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import Modal from '../components/Modal.jsx'
 import Layout from '../components/Layout.jsx'
 import ViewStatus from '../components/ViewStatus.jsx'
 import { useAccountData } from '../lib/accountData.jsx'
@@ -44,7 +45,6 @@ function Results({ days, trends, weeks, refresh, selectedDate, selectedSession, 
   const [resetting,setResetting]=useState(false)
   async function reset(day) {
     const count=day.lifts.reduce((total,lift)=>total+lift.sets.length,0)
-    if(!window.confirm('Reset '+day.name+' on '+day.date+'? This clears '+count+' logged sets and its schedule credit.')) return
     setResetting(true)
     try { await data.resetCustom(day.date,day.id,count);refresh() }
     catch(err){setError(err.message)}finally{setResetting(false)}
@@ -68,7 +68,7 @@ function Results({ days, trends, weeks, refresh, selectedDate, selectedSession, 
   useEffect(() => {
     if (highlightedId) document.getElementById('history-recap-' + highlightedId)?.focus()
   }, [highlightedId])
-  if (!days.length) return <ViewStatus title="No workouts saved in this period">Choose a different period or log a workout to see your progress.</ViewStatus>
+  if (!days.length) return <ViewStatus title="No workouts saved in this period"><Link className="btn-primary" to="/workout?mode=custom">Log your first workout</Link></ViewStatus>
   const points = trends.get(slug)?.points ?? []
   const metrics = Object.entries({weight:'Heaviest set (kg)',reps:'Most reps in one set',seconds:'Longest set (seconds)',distance:'Longest distance (km)'})
     .filter(([key])=>points.some(p=>Number.isFinite(p[key])))
@@ -114,10 +114,23 @@ function Results({ days, trends, weeks, refresh, selectedDate, selectedSession, 
         <li key={set.setNumber}>{day.custom ? <CustomSet date={day.date} set={set} refresh={refresh}/> : <>Set {set.setNumber} · {set.reps ?? '—'} reps · {set.weightKg == null ? 'Weight unrecorded' : set.weightKg + ' kg'}{set.rpe != null && ' · RPE ' + set.rpe}</>}</li>)}</ul></div>) : <p>No working sets logged.</p>}
       <div className="btn-row">
         {day.lifts.length > 0 && <Link className="btn-ghost sm" to="/workout?mode=custom" state={{ repeatWorkout: routineFromHistory(day) }}>Repeat workout</Link>}
-        {day.custom ? <button className="btn-ghost sm" disabled={resetting} onClick={()=>reset(day)}>Reset this workout</button>
+        {day.custom ? <ConfirmRemoval busy={resetting} confirm={() => reset(day)} label="Reset this workout"
+          message={'Reset ' + day.name + ' on ' + day.date + '? This clears its logged sets and its schedule credit.'} />
           : <Link className="btn-ghost sm" to={'/workout?date='+day.date}>Edit this workout</Link>}
       </div>
     </details>)}{error && <p role="alert">{error}</p>}</section>}
+  </>
+}
+
+function ConfirmRemoval({ message, label, busy, confirm }) {
+  const [open, setOpen] = useState(false)
+  return <>
+    <button type="button" className="btn-ghost sm" disabled={busy} onClick={() => setOpen(true)}>{label}</button>
+    {open && <Modal open titleId="confirm-history" onClose={() => setOpen(false)}>
+      <h2 id="confirm-history">{message}</h2>
+      <button type="button" className="btn-ghost" data-initial-focus onClick={() => setOpen(false)}>Cancel</button>
+      <button type="button" className="btn-primary is-destructive" onClick={() => { setOpen(false); confirm() }}>{label}</button>
+    </Modal>}
   </>
 }
 
@@ -145,9 +158,7 @@ function CustomSet({date,set,refresh}) {
       change(payload)
     }}>{fields.map(([key,label,max])=><label key={key}>{label}<input type="number" name={key} required defaultValue={set[key]} max={max}
         min={key==='weightKg'?0:key==='distanceKm'?0.000001:1} step={['seconds','reps'].includes(key)?1:'any'}/></label>)}
-      <button disabled={busy}>Save set</button><button type="button" disabled={busy} onClick={()=>{
-        if(window.confirm('Delete this '+set.exercise.name+' set from '+date+'?'))change(null)
-      }}>Delete set</button></form>}{error && <span role="alert">{error}</span>}</>
+      <button disabled={busy}>Save set</button><ConfirmRemoval busy={busy} label="Delete set" message={'Delete this ' + set.exercise.name + ' set from ' + date + '?'} confirm={() => change(null)} /></form>}{error && <span role="alert">{error}</span>}</>
 }
 
 export default function History() {
@@ -156,7 +167,7 @@ export default function History() {
   const [entryDate,setEntryDate]=useState(today)
   const [params, setParams] = useSearchParams()
   const navigate = useNavigate()
-  const updateParams = changes => setParams(current => historyParams(current, changes))
+  const updateParams = changes => setParams(current => historyParams(current, changes), { replace: true })
   const view = views.some(([id]) => id === params.get('view')) ? params.get('view') : 'log'
   const requestedDate = params.get('date')
   const selectedDate = validDateKey(requestedDate) ? requestedDate : null
@@ -214,7 +225,7 @@ export default function History() {
     change.source === openDay || change.changes.some(item => item.date === openDay))
   return <Layout back="/" backLabel="Today" pageClass="history-page"><header className="page-header progress-heading"><h1>Training progress</h1></header>
     <nav className="nutrition-views" aria-label="Progress views">{views.map(([id, text]) =>
-      <Link key={id} to={'/history?' + historyParams(params, { view: id })} aria-current={view === id ? 'page' : undefined}>{text}</Link>)}</nav>
+      <Link replace key={id} to={'/history?' + historyParams(params, { view: id })} aria-current={view === id ? 'page' : undefined}>{text}</Link>)}</nav>
     {view === 'log' && <><WeeklyGoal today={today} revision={retry} />
     <details className="card"><summary>Log a forgotten workout</summary>
       <label>Workout date<input type="date" max={today} value={entryDate} onChange={e=>setEntryDate(e.target.value)}/></label>

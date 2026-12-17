@@ -7,7 +7,7 @@ const slides = [
   { verb: 'Learn', title: 'Browse exercise guides', to: '/exercises', art: 'trend' },
 ]
 
-export default function TrainingCarousel() {
+export default function TrainingCarousel({ decorative }) {
   const [index, setIndex] = useState(0)
   const [direction, setDirection] = useState(1)
   const slide = slides[index]
@@ -37,13 +37,13 @@ export default function TrainingCarousel() {
         <button type="button" aria-label="Next feature" onClick={() => turn(1)}>→</button>
       </div>
     </section>
-    <Link className="hero-session" to={slide.to}>
+    {decorative ? <span className="count-accessible" aria-live="polite">{slide.verb}</span> : <Link className="hero-session" to={slide.to}>
       <span className="session-marker" aria-hidden="true" />
       <span aria-live="polite">
         <span className="mono-label" aria-hidden="true">{slide.verb}</span>
         <strong key={slide.title}>{slide.title}</strong>
       </span>
       <span className="link-arrow" aria-hidden="true">→</span>
-    </Link>
+    </Link>}
   </>
 }

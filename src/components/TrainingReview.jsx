@@ -83,7 +83,7 @@ export default function TrainingReview({ today, plan, onPlanChange }) {
       <UsualTrainingDays key={profile.days} profile={profile}/>
       <UpcomingWorkoutMove options={review.upcoming ?? []} busy={busy} act={act}/>
       {review.recovery && !review.offer && <div><h3>Ease back in</h3><p>Your last two scheduled sessions were missed. Today you can do one easy set of each of up to two lifts.</p>
-        <button className="btn-primary" disabled={busy} onClick={() => act('recovery')}>Start easy return</button></div>}
+        <button className="btn-ghost" disabled={busy} onClick={() => act('recovery')}>Start easy return</button></div>}
       <details><summary>Weekly review · week of {displayDate(review.weekly.start)}</summary>
         <p>{review.weekly.wins} completed · {review.weekly.misses} missed.</p>
         {review.offer ? <button className="btn-ghost sm" type="button" onClick={() => document.querySelector('.makeup-offer button')?.focus()}>
@@ -95,7 +95,7 @@ export default function TrainingReview({ today, plan, onPlanChange }) {
       {review.plateau && <p><strong>Lift check-in</strong> · {review.plateau.slug.replaceAll('_',' ')} had the same best set in three logged sessions ({review.plateau.kg} kg × {review.plateau.reps}). Review the logs before changing the load.</p>}
       <ReminderEditor review={review} busy={busy} act={act}/>
       {due && <div className="btn-row reminder-actions">
-        <Link className="btn-primary sm" to={reminderPath}>Open workout</Link>
+        <Link className="btn-ghost sm" to={reminderPath}>Open workout</Link>
         <button className="btn-ghost sm" disabled={busy} onClick={() => act('snooze')}>Snooze 30 min</button>
         <button className="amber-link" disabled={busy} onClick={() => act('dismiss')}>Dismiss reminder</button>
       </div>}
