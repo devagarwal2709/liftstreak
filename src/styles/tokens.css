@@ -16,6 +16,13 @@
   --container-reading: 720px;
   --container-narrow: 480px;
   --control-h-md: 44px;
+  --dur-fade: 140ms;
+  --dur-dismiss: 150ms;
+  --dur-backdrop: 160ms;
+  --dur-rise: 240ms;
+  --dur-slide: 250ms;
+  --dur-sweep: 600ms;
+  --dur-tick: 1s;
   --dur-slow: 320ms;
   --color-focus: var(--color-accent);
   --color-accent-contrast: #111314;

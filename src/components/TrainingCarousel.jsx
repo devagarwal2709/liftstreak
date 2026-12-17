@@ -1,5 +1,6 @@
-import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useMotionAllowed } from '../lib/useMotionAllowed.js'
+import { useEffect, useState } from 'react'
+import { PageLink as Link } from './MotionLink.jsx'
 
 const slides = [
   { verb: 'Train', title: 'Build a custom workout', to: '/workout?mode=custom', art: 'bars' },
@@ -10,19 +11,35 @@ const slides = [
 export default function TrainingCarousel({ decorative }) {
   const [index, setIndex] = useState(0)
   const [direction, setDirection] = useState(1)
+  const allowed = useMotionAllowed()
+  const [hover, setHover] = useState(false)
+  const [focus, setFocus] = useState(false)
+  const pause = {
+    onMouseEnter: () => setHover(true), onMouseLeave: () => setHover(false),
+    onFocus: () => setFocus(true), onBlur: () => setFocus(false),
+  }
+  useEffect(() => {
+    if (!allowed || hover || focus) return
+    const id = setInterval(() => {
+      setDirection(1)
+      setIndex(i => (i + 1) % slides.length)
+    }, 6000)
+    return () => clearInterval(id)
+  }, [allowed, hover, focus])
   const slide = slides[index]
   function turn(step) {
     setDirection(step)
     setIndex(current => (current + step + slides.length) % slides.length)
   }
   return <>
-    <section className="hero-image training-carousel" aria-label="Explore LiftStreak" aria-roledescription="carousel">
+    <section {...pause} className="hero-image training-carousel" aria-label="Explore LiftStreak" aria-roledescription="carousel">
       <div className="training-art" aria-hidden="true">
         <svg className="dial-ring" viewBox="0 0 200 200">
           <defs><path id="dial-circle" d="M100,100 m-86,0 a86,86 0 1,1 172,0 a86,86 0 1,1 -172,0"/></defs>
           <text><textPath href="#dial-circle" textLength="540">LIFTSTREAK · TRAIN · FUEL · LEARN · </textPath></text>
         </svg>
-        <div key={slide.art} className={'dial-icon ' + slide.art}><i/><i/><i/></div>
+        {slides.map(({ art }) => <div key={art} data-active={art === slide.art}
+          className={'dial-icon ' + art}><i/><i/><i/></div>)}
       </div>
       <div className="dial-controls">
         <button type="button" aria-label="Previous feature" onClick={() => turn(-1)}>←</button>
@@ -37,9 +54,9 @@ export default function TrainingCarousel({ decorative }) {
         <button type="button" aria-label="Next feature" onClick={() => turn(1)}>→</button>
       </div>
     </section>
-    {decorative ? <span className="count-accessible" aria-live="polite">{slide.verb}</span> : <Link className="hero-session" to={slide.to}>
+    {decorative ? <span className="count-accessible" aria-live={focus ? "polite" : "off"}>{slide.verb}</span> : <Link {...pause} className="hero-session" to={slide.to}>
       <span className="session-marker" aria-hidden="true" />
-      <span aria-live="polite">
+      <span aria-live={focus ? "polite" : "off"}>
         <span className="mono-label" aria-hidden="true">{slide.verb}</span>
         <strong key={slide.title}>{slide.title}</strong>
       </span>

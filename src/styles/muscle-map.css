@@ -3,7 +3,7 @@
 .atlas-stage .anatomy-figure { flex:0 1 340px; }
 .atlas-stage .anatomy-figure svg { height:clamp(420px, 62vh, 700px); }
 .atlas-stage .anatomy-figure figcaption { margin-top:8px; color:var(--text-2); font-size:0.875rem; }
-.anatomy-figure svg [data-role="idle"] { fill:transparent; stroke:none; cursor:pointer; transition:fill 0.15s ease; }
+.anatomy-figure svg [data-role="idle"] { fill:transparent; stroke:none; cursor:pointer; }
 .anatomy-figure svg [data-role="idle"]:hover { fill:rgba(255, 121, 108, 0.35); }
 .anatomy-figure svg [data-role="primary"], .anatomy-figure svg [data-role="assisting"] { cursor:pointer; }
 .anatomy-figure svg [data-selected] { stroke:#fff; stroke-width:4; stroke-dasharray:none; }

@@ -1,8 +1,6 @@
-/* Motion layer (Batch 4).
-   Everything here sits inside prefers-reduced-motion: no-preference, so people who ask their system for less motion
-   get none of it. Only transform and opacity are animated, which keeps it smooth and avoids layout shifts. */
+/* Motion is optional. Keep layout and final values available in every mode. */
 @media (prefers-reduced-motion: no-preference) {
-  html { scroll-behavior: smooth; }
+  html:not([data-motion="reduced"]) { scroll-behavior: smooth; }
 
   @keyframes rise-in { from { opacity: 0; transform: translateY(16px); } }
   @keyframes dial-spin { to { transform: rotate(360deg); } }
@@ -10,48 +8,144 @@
   @keyframes plate-in { from { opacity: 0; transform: rotate(-120deg) scale(0.6); } }
   @keyframes wipe-in { from { clip-path: inset(0 100% 0 0); } }
   @keyframes log-pop {
-    0% { transform: scale(0.96); box-shadow: 0 0 0 0 color-mix(in srgb, var(--amber) 45%, transparent); }
+    0% { transform: scale(0.96); }
     55% { transform: scale(1.015); }
-    100% { transform: scale(1); box-shadow: 0 0 0 14px transparent; }
+    100% { transform: scale(1); }
   }
 
-  /* Pages: each block rises into place, one after another. */
-  main.page > :not(dialog):not(script) { animation: rise-in 520ms var(--ease-out) backwards; }
-  main.page > :nth-child(2) { animation-delay: 70ms; }
-  main.page > :nth-child(3) { animation-delay: 140ms; }
-  main.page > :nth-child(4) { animation-delay: 210ms; }
-  main.page > :nth-child(5) { animation-delay: 280ms; }
-  main.page > :nth-child(6) { animation-delay: 350ms; }
-  main.page > :nth-child(n+7) { animation-delay: 420ms; }
+  html:where(:not([data-motion="reduced"])) {
+    .link-arrow { transition:transform var(--dur-fast) var(--ease-out); }
+    .preview-switch::before, .nutrition-views a::after, details > summary::after, .timer-bar {
+      transition:transform var(--dur-base) var(--ease-out);
+    }
+    .timer-track > div { transition:transform var(--dur-tick) linear; }
+    /* Pages: each block rises into place, one after another. */
+    main.page > :not(dialog):not(script):nth-child(-n+12) { animation: rise-in var(--dur-slow) var(--ease-out) backwards; }
+    main.page > :nth-child(2) { animation-delay: 70ms; }
+    main.page > :nth-child(3) { animation-delay: 140ms; }
+    main.page > :nth-child(4) { animation-delay: 210ms; }
+    main.page > :nth-child(5) { animation-delay: 280ms; }
+    main.page > :nth-child(6) { animation-delay: 350ms; }
+    main.page > :nth-child(n+7) { animation-delay: 420ms; }
 
-  /* Card grids: items rise in a short sequence. Only the first 12 library results animate, so long lists stay smooth. */
-  :is(.library-grid, .week-grid, .plan-session-grid, .home-starts, .settings-grid) > * {
-    animation: rise-in 480ms var(--ease-out) backwards;
+    /* Card grids: items rise in a short sequence. Only the first 12 library results animate, so long lists stay smooth. */
+    :is(.library-grid, .week-grid, .plan-session-grid, .home-starts, .settings-grid) > :nth-child(-n+12) {
+      animation: rise-in var(--dur-slow) var(--ease-out) backwards;
+    }
+    :is(.library-grid, .week-grid, .plan-session-grid, .home-starts, .settings-grid) > :nth-child(2) { animation-delay: 60ms; }
+    :is(.library-grid, .week-grid, .plan-session-grid, .home-starts, .settings-grid) > :nth-child(3) { animation-delay: 120ms; }
+    :is(.library-grid, .week-grid, .plan-session-grid, .home-starts, .settings-grid) > :nth-child(4) { animation-delay: 180ms; }
+    :is(.library-grid, .week-grid, .plan-session-grid, .home-starts, .settings-grid) > :nth-child(5) { animation-delay: 240ms; }
+    :is(.library-grid, .week-grid, .plan-session-grid, .home-starts, .settings-grid) > :nth-child(n+6) { animation-delay: 300ms; }
+    .library-grid > :nth-child(n+13) { animation: none; }
+
+    /* Hover and press feedback. :where() keeps this at zero specificity, so any component that sets its own transition wins. */
+    :where(a, button, summary, .chip) {
+      transition: transform var(--dur-fast) var(--ease-out);
+    }
+    .home-starts a:hover, .hero-session:hover { transform: translateY(-2px); }
+    .btn-primary:active, .btn-ghost:active { transform: scale(0.98); }
+
+    /* Hero artwork: the ring turns slowly and each icon builds itself when its slide appears. */
+    .dial-ring { transform-origin: 50% 50%; animation: dial-spin 60s linear infinite; }
+    .dial-icon[data-active="true"].bars i { transform-origin: bottom; animation: bar-grow var(--dur-slow) var(--ease-out) backwards; }
+    .dial-icon[data-active="true"].bars i:nth-child(2) { animation-delay: 90ms; }
+    .dial-icon[data-active="true"].bars i:last-child { animation-delay: 180ms; }
+    .dial-icon[data-active="true"].plate { animation: plate-in var(--dur-slow) var(--ease-out) backwards; }
+    .dial-icon[data-active="true"].trend { animation: wipe-in var(--dur-slow) var(--ease-out) backwards; }
+
+    /* Logging a set gives a short confirming pulse. */
+    [data-just-logged] { animation: log-pop var(--dur-slow) var(--ease-out); }
   }
-  :is(.library-grid, .week-grid, .plan-session-grid, .home-starts, .settings-grid) > :nth-child(2) { animation-delay: 60ms; }
-  :is(.library-grid, .week-grid, .plan-session-grid, .home-starts, .settings-grid) > :nth-child(3) { animation-delay: 120ms; }
-  :is(.library-grid, .week-grid, .plan-session-grid, .home-starts, .settings-grid) > :nth-child(4) { animation-delay: 180ms; }
-  :is(.library-grid, .week-grid, .plan-session-grid, .home-starts, .settings-grid) > :nth-child(5) { animation-delay: 240ms; }
-  :is(.library-grid, .week-grid, .plan-session-grid, .home-starts, .settings-grid) > :nth-child(n+6) { animation-delay: 300ms; }
-  .library-grid > :nth-child(n+13) { animation: none; }
+}
 
-  /* Hover and press feedback. :where() keeps this at zero specificity, so any component that sets its own transition wins. */
-  :where(a, button, summary, .chip) {
-    transition: background-color var(--dur-fast) ease, border-color var(--dur-fast) ease, color var(--dur-fast) ease,
-      transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-base) ease;
+.count-up { display:inline-grid; font-variant-numeric:tabular-nums; }
+.count-up > [aria-hidden] { grid-area:1/1; }
+.count-space { visibility:hidden; }
+.training-week-summary { display:flex; align-items:center; gap:12px; }
+.week-streak { display:block; }
+.progress-ring { flex:none; fill:none; stroke:var(--border); transform:rotate(-90deg); }
+.progress-ring .remaining { stroke:var(--amber); stroke-dasharray:276.46; stroke-dashoffset:calc(276.46 * (1 - var(--progress))); }
+.progress-ring[data-tone="warning"] .remaining { stroke:var(--danger); }
+.timer-bar .btn-ghost.sm { min-height:44px; }
+.record-badge { display:inline-block; }
+.dial-icon { grid-area:1/1; }
+.dial-icon[data-active="false"] { opacity:0; }
+.ui-skeleton { display:grid; gap:12px; width:100%; }
+.ui-skeleton i { position:relative; overflow:hidden; height:1.25rem; background:var(--surface-2); border-radius:var(--radius); }
+.ui-skeleton:is([data-shape="row"],[data-shape="list"]) i { height:64px; }
+.ui-skeleton[data-shape="card"] i { height:240px; }
+.ui-skeleton[data-shape="card"]:has(i + i) i { width:100%; height:auto; aspect-ratio:16/9; padding-bottom:9rem; box-sizing:content-box; }
+.today-week .training-week-summary > span { min-height:2lh; }
+html[data-hidden] *, html[data-hidden] *::before, html[data-hidden] *::after {
+  animation-play-state:paused!important; transition:none!important;
+}
+
+@media (prefers-reduced-motion:no-preference) {
+  @keyframes fade-out { to { opacity:0; } }
+  @keyframes shimmer { from { transform:translateX(-100%); } to { transform:translateX(100%); } }
+  @keyframes progress-in { from { stroke-dashoffset:276.46; } }
+  @keyframes confirm { 32% { transform:scale(1.08); } }
+  @keyframes check { from { stroke-dashoffset:1; } }
+  @keyframes sweep {
+    from { opacity:0; transform:scaleX(0); }
+    45% { opacity:.14; }
+    to { opacity:0; transform:scaleX(1); }
   }
-  .home-starts a:hover, .hero-session:hover { transform: translateY(-2px); }
-  .btn-primary:hover { box-shadow: 0 8px 24px color-mix(in srgb, var(--amber) 28%, transparent); }
-  .btn-primary:active, .btn-ghost:active { transform: scale(0.98); }
+  @keyframes region { 50% { opacity:.55; } }
+  @keyframes toast-in { from { opacity:0; transform:translateY(12px); } }
 
-  /* Hero artwork: the ring turns slowly and each icon builds itself when its slide appears. */
-  .dial-ring { transform-origin: 50% 50%; animation: dial-spin 60s linear infinite; }
-  .dial-icon.bars i { transform-origin: bottom; animation: bar-grow 700ms var(--ease-out) backwards; }
-  .dial-icon.bars i:nth-child(2) { animation-delay: 90ms; }
-  .dial-icon.bars i:last-child { animation-delay: 180ms; }
-  .dial-icon.plate { animation: plate-in 800ms var(--ease-out) backwards; }
-  .dial-icon.trend { animation: wipe-in 900ms var(--ease-out) backwards; }
-
-  /* Logging a set gives a short confirming pulse. */
-  [data-just-logged] { animation: log-pop 650ms var(--ease-out); }
+  html:not([data-motion="reduced"]):not([data-hidden]) {
+    .site-nav { view-transition-name:site-header; }
+    &::view-transition-old(root) { animation:var(--dur-fade) ease-in both fade-out; }
+    &::view-transition-new(root) { animation:var(--dur-rise) var(--ease-out) both rise-in; }
+    &::view-transition-old(site-header) { animation:none; opacity:0; }
+    &::view-transition-new(site-header) { animation:none; }
+    &:active-view-transition main.page > * { animation-duration:0s; animation-delay:0s; }
+    .schedule-preview { animation:forge-enter var(--dur-base) var(--ease-out); }
+    .ui-skeleton i::after {
+      content:''; position:absolute; inset:0;
+      background:linear-gradient(90deg,transparent,#ffffff10,transparent);
+      animation:shimmer calc(5 * var(--dur-slow)) var(--ease-in-out) infinite;
+    }
+    .training-week-summary .remaining { animation:progress-in var(--dur-sweep) var(--ease-out); }
+    .rest-clock .remaining { transition:stroke-dashoffset var(--dur-tick) linear; }
+    .timer-value.urgent:not([data-paused]) { animation:confirm var(--dur-tick) var(--ease-out) infinite; }
+    .timer-bar[data-complete] .progress-ring { animation:region var(--dur-slow) var(--ease-out); }
+    [data-just-logged] {
+      & td { position:relative; }
+      & td::after { content:''; position:absolute; inset:0; pointer-events:none; background:var(--amber);
+        transform-origin:left; animation:sweep var(--dur-sweep) var(--ease-out) both; }
+      .logged-label path { stroke-dasharray:1; animation:check var(--dur-slow) var(--ease-out); }
+      .record-badge { animation:confirm var(--dur-slow) var(--ease-out); }
+    }
+    .dial-icon { transition:opacity var(--dur-slide) var(--ease-in-out); }
+    .anatomy-figure svg [data-role="idle"] { transition:fill var(--dur-dismiss) var(--ease-out); }
+    .anatomy-figure svg [data-selected] { animation:region var(--dur-base) var(--ease-out); }
+    .motion-toast { animation:toast-in var(--dur-base) var(--ease-out); }
+    .motion-toast[data-leaving] { animation:fade-out var(--dur-dismiss) ease-in both; pointer-events:none; }
+    :is(dialog[open],[popover]:popover-open) { animation:forge-enter var(--dur-base) var(--ease-out); }
+    @supports (transition-behavior:allow-discrete) and (overlay:auto) {
+      :is(dialog,[popover]) {
+        animation:none;
+        opacity:0; transform:translateY(12px);
+        transition:opacity var(--dur-base), transform var(--dur-base) var(--ease-out),
+          display var(--dur-base), overlay var(--dur-base);
+        transition-behavior:allow-discrete;
+        &::backdrop {
+          opacity:0;
+          transition:opacity var(--dur-backdrop), display var(--dur-backdrop), overlay var(--dur-backdrop);
+          transition-behavior:allow-discrete;
+        }
+      }
+      :is(dialog[open],[popover]:popover-open) {
+        animation:none; opacity:1; transform:none;
+        &::backdrop { opacity:1; }
+        @starting-style {
+          opacity:0; transform:translateY(12px);
+          &::backdrop { opacity:0; }
+        }
+      }
+    }
+  }
 }
