@@ -1,3 +1,5 @@
+import { Field } from '../ui/Controls.jsx'
+import { PageHeader } from '../ui/Layout.jsx'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import Layout from '../components/Layout.jsx'
@@ -170,13 +172,11 @@ function OnboardingForm({ days, saved, saveProfile, nutrition, restart, draftKey
   return (
     <Layout back={editing || restart ? '/settings' : '/'} backLabel={editing || restart ? 'Settings' : 'Today'}
       pageClass="training-setup-page">
-      <div className="page-header">
-        <h1>{nutrition ? (editing ? 'Nutrition preferences' : 'Build a meal plan') : (editing ? 'Training preferences' : 'Build your workout plan')}</h1>
-        <p className="muted">{nutrition ? 'Set your food preferences and get daily targets if eligible.' : 'Choose your goal and schedule to preview your first week.'}</p>
-        {nutrition && <Link className="btn-ghost" to="/nutrition?view=diary">Skip to food diary</Link>}
-      </div>
+      <PageHeader title={nutrition ? (editing ? 'Nutrition preferences' : 'Build a meal plan') : (editing ? 'Training preferences' : 'Build your workout plan')}
+        description={nutrition ? 'Set your food preferences and get daily targets if eligible.' : 'Choose your goal and schedule to preview your first week.'}
+        actions={nutrition && <Link className="btn-ghost" to="/nutrition?view=diary">Skip to food diary</Link>} />
 
-      <form ref={formElement} onSubmit={submit}>
+      <form className={preview ? "with-preview" : undefined} ref={formElement} onSubmit={submit}>
           {!nutrition && <div className="setup-step">
             <p className="eyebrow">Step {step + 1} of {TRAINING_STEPS.length}</p>
             <h2 key={step} ref={stepHeading} tabIndex={-1}>{TRAINING_STEPS[step].title}</h2>
@@ -206,19 +206,19 @@ function OnboardingForm({ days, saved, saveProfile, nutrition, restart, draftKey
           ))}
 
           {!nutrition && step === 1 && <div className="question">
-            <label className="setup-duration">Minutes per workout<input type="number" required min="15" max="180"
+            <Field label="Minutes per workout">{attrs => <input {...attrs} type="number" required min="15" max="180"
               aria-invalid={errors.sessionMinutes || undefined} aria-describedby={errors.sessionMinutes ? 'setup-duration-error' : undefined}
-              data-invalid-target={errors.sessionMinutes ? '' : undefined} value={form.sessionMinutes} onChange={e => set('sessionMinutes', e.target.value)} /></label>
+              data-invalid-target={errors.sessionMinutes ? '' : undefined} value={form.sessionMinutes} onChange={e => set('sessionMinutes', e.target.value)} />}</Field>
             {errors.sessionMinutes && <p id="setup-duration-error" className="error" role="alert">Enter 15 to 180 minutes.</p>}
           </div>}
 
           {(nutrition || step === LAST_STEP) && <div className="question">
-            {nutrition ? <h2>What's your current bodyweight?</h2> : <h3>What's your current bodyweight?</h3>}
-            <p className="hint">{nutrition ? 'Used to estimate your energy and protein targets.' : 'Saved to your profile for tracking and nutrition setup.'}</p>
-            <div className="input-row">
-              <input className="input-field" type="number" step="any" aria-label="Bodyweight" aria-invalid={Boolean(errors.bodyweight)}
+            <Field label="What's your current bodyweight?" hint={nutrition ? 'Used to estimate your energy and protein targets.' : 'Saved to your profile for tracking and nutrition setup.'}
+              error={errors.bodyweight ? 'Enter a bodyweight from 20 to 400 kg (44.1 to 882 lbs).' : undefined}>
+              {attrs => <div className="input-row">
+              <input {...attrs} className="input-field" type="number" step="any" aria-label="Bodyweight" aria-invalid={Boolean(errors.bodyweight)}
                 data-invalid-target={errors.bodyweight ? '' : undefined}
-                aria-describedby={errors.bodyweight ? 'setup-bodyweight-error' : undefined} inputMode="decimal" placeholder="75" value={form.bodyweight} onChange={e => {
+                inputMode="decimal" placeholder="75" value={form.bodyweight} onChange={e => {
                   setForm(f => ({ ...f, canonicalWeight: null, bodyweight: e.target.value }))
                   if (errors.bodyweight) setErrors(current => ({ ...current, bodyweight: false }))
                 }} />
@@ -229,8 +229,7 @@ function OnboardingForm({ days, saved, saveProfile, nutrition, restart, draftKey
                   }
                 }}>{u}</button>)}
               </div>
-            </div>
-            {errors.bodyweight && <p id="setup-bodyweight-error" className="error" role="alert">Enter a bodyweight from 20 to 400 kg (44.1 to 882 lbs).</p>}
+            </div>}</Field>
           </div>}
 
           {!nutrition && step === LAST_STEP && <div className="question">
@@ -254,24 +253,22 @@ function OnboardingForm({ days, saved, saveProfile, nutrition, restart, draftKey
             <h2 id="nutrition-profile-heading">Nutrition and preferences</h2>
             <p className="hint">LiftStreak uses these answers to estimate targets for eligible adults. For guidance specific to your health, speak with a qualified healthcare professional.</p>
             <div className="profile-fields">
-              <label>Nutrition goal<select required value={form.nutritionGoal} onChange={e => set('nutritionGoal',e.target.value)}>
+              <Field label="Nutrition goal">{attrs => <select {...attrs} required value={form.nutritionGoal} onChange={e => set('nutritionGoal',e.target.value)}>
                 <option value="">Choose one</option>
                 <option value="get_stronger">Maintain weight</option>
                 <option value="build_muscle">Build muscle</option>
                 <option value="lose_fat">Lose fat</option>
-              </select></label>
+              </select>}</Field>
               <HeightField required value={form.heightCm} onChange={v => set('heightCm',v)} error={errors.heightCm ? 'Enter a height between 80 and 250 cm.' : ''}/>
               {DETAILS.filter(([key]) => ['age', 'bodyFatPercent'].includes(key)).map(([key, label, min, max, step = '1']) => (
-                <label key={key}>{label}
-                  <input type="number" min={min} max={max} step={step}
-                    required={key !== 'bodyFatPercent'} value={form[key]} onChange={e => set(key, e.target.value)} />
-                </label>
+                <Field key={key} label={label}>{attrs => <input {...attrs} type="number" min={min} max={max} step={step}
+                    required={key !== 'bodyFatPercent'} value={form[key]} onChange={e => set(key, e.target.value)}  />}</Field>
               ))}
               {OPTIONS.map(([key, label, choices]) => (
-                <label key={key}>{label}<select required value={form[key]} onChange={e => set(key, e.target.value)}>
+                <Field key={key} label={label}>{attrs => <select {...attrs} required value={form[key]} onChange={e => set(key, e.target.value)}>
                   <option value="">Choose one</option>
                   {choices.map(([value, caption]) => <option key={value} value={value}>{caption}</option>)}
-                </select></label>
+                </select>}</Field>
               ))}
               {form.sex === 'skip' && <p className="hint">Choose a sex for calorie estimates or continue with the food diary.</p>}
             </div>
@@ -279,16 +276,14 @@ function OnboardingForm({ days, saved, saveProfile, nutrition, restart, draftKey
           {nutrition && <section className="question" aria-labelledby="nutrition-food-heading">
             <h2 id="nutrition-food-heading">Food preferences</h2>
             <div className="profile-fields">
-              <label>Diet preference<select required value={form.dietType} onChange={e => set('dietType',e.target.value)}>
+              <Field label="Diet preference">{attrs => <select {...attrs} required value={form.dietType} onChange={e => set('dietType',e.target.value)}>
                 <option value="">Choose one</option>
                 {DIET_OPTIONS.map(([value, caption]) => <option key={value} value={value}>{caption}</option>)}
-              </select></label>
-              <label>Meals per day<input type="number" min="1" max="8" required value={form.mealsPerDay}
-                onChange={e => set('mealsPerDay', e.target.value)} /></label>
+              </select>}</Field>
+              <Field label="Meals per day">{attrs => <input {...attrs} type="number" min="1" max="8" required value={form.mealsPerDay}
+                onChange={e => set('mealsPerDay', e.target.value)}  />}</Field>
               <ChoiceList searchable label="Food allergies" options={allergyOptions} value={form.allergies} onChange={v=>set('allergies',v)}/>
-              <label>Preferred cuisine (optional)
-                <input className="search-input" maxLength={100} value={form.cuisine} onChange={e => set('cuisine', e.target.value)} />
-              </label>
+              <Field label="Preferred cuisine (optional)">{attrs => <input {...attrs} className="search-input" maxLength={100} value={form.cuisine} onChange={e => set('cuisine', e.target.value)}  />}</Field>
             </div>
           </section>}
           {saveError && <p className="error" role="alert">{saveError}</p>}

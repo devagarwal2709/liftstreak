@@ -1,8 +1,10 @@
+import { Icon } from '../ui/Icon.jsx'
+import { PageHeader } from '../ui/Layout.jsx'
 import { useRef, useState } from 'react'
 import { useAccountData } from '../lib/accountData.jsx'
 import { Navigate, Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import Layout from '../components/Layout.jsx'
-import FormField from '../components/FormField.jsx'
+import { Field } from '../ui/Controls.jsx'
 import { useAuth } from '../lib/AuthProvider.jsx'
 import { api } from '../lib/api.js'
 import { returnDestination, routeWithReturn } from '../lib/routes.js'
@@ -39,6 +41,11 @@ export default function Auth({ mode }) {
   const [consent, setConsent] = useState(false)
   const [visible, setVisible] = useState(false)
   const [error, setError] = useState('')
+  const [issues, setIssues] = useState({})
+  function clearIssue(field) {
+    setIssues(current => ({ ...current, [field]: '' }))
+    setError('')
+  }
   const [notice, setNotice] = useState(location.state?.notice || '')
   const [busy, setBusy] = useState(false)
   const submitting = useRef(false)
@@ -69,7 +76,9 @@ export default function Auth({ mode }) {
       }
     } catch (err) {
       if (err.code === 'INVALID_TOKEN') setInvalid(true)
-      setError(err.message)
+      if (err.code === 'EMAIL_TAKEN') setIssues({ email: err.message })
+      else if (err.code === 'INVALID_CREDENTIALS') setIssues({ password: err.message })
+      else setError(err.message)
     } finally {
       submitting.current = false
       setBusy(false)
@@ -77,21 +86,21 @@ export default function Auth({ mode }) {
   }
 
   if (mode === 'reset' && (invalid || !/^[a-f0-9]{64}$/i.test(token))) {
-    return <Layout pageClass="auth-page"><h1>Invalid or expired reset link</h1>
+    return <Layout pageClass="auth-page"><PageHeader title="Invalid or expired reset link" />
       <Link className="btn-primary" to="/forgot-password">Request a new link</Link></Layout>
   }
   if (user && mode === 'register' && location.state?.registered) {
     if (ready && !pendingImport) return <Navigate replace to={returnDestination(params.get('returnTo'), profile ? '/' : '/onboarding')} />
-    return <Layout pageClass="auth-page"><h1>Account created</h1></Layout>
+    return <Layout pageClass="auth-page"><PageHeader title="Account created" /></Layout>
   }
   // Already logged in? Don't show the login or register form again.
   if (user && signingIn) {
     return (
       <Layout back="/home" backLabel="Homepage" pageClass="auth-page">
         <div className="card auth-panel">
-          <h1>You’re logged in</h1>
+          <PageHeader title="You’re logged in" />
           <p className="muted">Signed in as <strong>{user.email}</strong>.</p>
-          <Link to={destination} className="btn-primary">{destination === '/' ? 'Go to Today' : 'Continue to your page'} →</Link>
+          <Link to={destination} className="btn-primary">{destination === '/' ? 'Go to Today' : 'Continue to your page'} <Icon name="arrow" size={16} /></Link>
         </div>
       </Layout>
     )
@@ -99,32 +108,36 @@ export default function Auth({ mode }) {
 
   return (
     <Layout back="/home" backLabel="Homepage" pageClass="auth-page">
+      <div className="auth-layout">
       <section className="card auth-panel" aria-labelledby="account-title">
-        <header><h1 id="account-title">{m.title}</h1>{m.detail && <p className="muted">{m.detail}</p>}</header>
+        <PageHeader className="auth-heading" id="account-title" title={m.title} description={m.detail} />
 
-        <form className="auth-form" onSubmit={submit}>
+        <form className="auth-form" onSubmit={submit} onInvalid={event => {
+          const { name, validationMessage } = event.target
+          setIssues(current => ({ ...current, [name]: validationMessage }))
+        }}>
           {notice && <div className="notice" role="status">{notice}</div>}
 
           {m.email && (
-            <FormField id="account-email" label="Email">
-              <input id="account-email" className="field-control" name="email" type="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)} />
-            </FormField>
+            <Field id="account-email" label="Email" error={issues.email}>{attrs =>
+              <input {...attrs} className="field-control" name="email" type="email" autoComplete="email" required value={email} onChange={e => { clearIssue("email"); setEmail(e.target.value) }} />
+            }</Field>
           )}
           {m.password && (
             <>
-              <FormField id="account-password" label={mode === 'reset' ? 'New password' : 'Password'}>
+              <Field id="account-password" error={issues.password} label={mode === 'reset' ? 'New password' : 'Password'}>{attrs =>
                 <div className="password-field">
                   <input
-                    id="account-password" className="field-control" name="password" type={visible ? 'text' : 'password'}
-                    required value={password} onChange={e => setPassword(e.target.value)}
+                    {...attrs} className="field-control" name="password" type={visible ? 'text' : 'password'}
+                    required value={password} onChange={e => { clearIssue("password"); setPassword(e.target.value) }}
                     autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
-                    aria-describedby={needsStrongPassword ? 'password-rules' : undefined}
+                    aria-describedby={[attrs['aria-describedby'], needsStrongPassword && 'password-rules'].filter(Boolean).join(' ') || undefined}
                   />
-                  <button type="button" className="btn-ghost sm password-toggle" onClick={() => setVisible(value => !value)} aria-controls="account-password">
+                  <button type="button" className="btn-ghost sm password-toggle" onClick={() => setVisible(value => !value)} aria-pressed={visible} aria-controls="account-password">
                     {visible ? 'Hide' : 'Show'}<span className="count-accessible"> password</span>
                   </button>
                 </div>
-              </FormField>
+              }</Field>
               {needsStrongPassword && (
                 <ul className="pw-rules" id="password-rules">
                   {RULES.map(([label, test]) => (
@@ -140,7 +153,9 @@ export default function Auth({ mode }) {
           {mode === 'reset' && !token && <div className="error">This link is missing its token. Request a new one.</div>}
           {error && <div className="error" role="alert">{error}</div>}
 
-          {mode === 'register' && <label className="privacy-consent"><input type="checkbox" required checked={consent} onChange={e => setConsent(e.target.checked)} /> I agree to LiftStreak processing my workout and nutrition data as described in the <Link to="/privacy">privacy notice</Link>.</label>}
+          {mode === 'register' && <label className="privacy-consent"><input type="checkbox" name="consent" required checked={consent} aria-invalid={!!issues.consent}
+            aria-describedby={issues.consent ? 'consent-error' : undefined} onChange={e => { clearIssue('consent'); setConsent(e.target.checked) }} /> I agree to LiftStreak processing my workout and nutrition data as described in the <Link to="/privacy">privacy notice</Link>.</label>}
+          {issues.consent && <p id="consent-error" role="alert" className="error">{issues.consent}</p>}
           <button className="btn-primary" aria-busy={busy} disabled={busy || (signingIn && loading) || !passwordOk || (mode === 'reset' && !token)}>
             {busy ? m.pending : m.button}
           </button>
@@ -153,6 +168,12 @@ export default function Auth({ mode }) {
           </div>
         </form>
       </section>
+      <aside className="auth-benefits">
+        <div className="auth-emblem" aria-hidden="true"><i/><i/><i/></div>
+        {['Plans that adapt to you', 'History saved across devices', 'A coach that reads your logs'].map(line =>
+          <p key={line}><Icon name="check" />{line}</p>)}
+      </aside>
+      </div>
     </Layout>
   )
 }

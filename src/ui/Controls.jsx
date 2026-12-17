@@ -20,9 +20,10 @@ export function Button({ children, variant='secondary', size='md', loading, disa
 }
 
 /** @typedef {{id:string,'aria-describedby'?:string,'aria-invalid'?:boolean}} FieldAttributes */
-/** @param {{label:string,hint?:string,error?:string,optional?:boolean,children:(attrs:FieldAttributes)=>Node}} props */
-export function Field({label,hint,error,optional,children}) {
-  const id=useId()
+/** @param {{id?:string,label:string,hint?:string,error?:string,optional?:boolean,children:(attrs:FieldAttributes)=>Node}} props */
+export function Field({id:provided,label,hint,error,optional,children}) {
+  const generated=useId()
+  const id=provided || generated
   return <div className="ui-field"><label htmlFor={id}>{label}{optional && ' (Optional)'}</label>
     {hint && <small id={id+'-hint'}>{hint}</small>}
     {children({id,'aria-invalid':error ? true : undefined,'aria-describedby':[hint && id+'-hint',error && id+'-error'].filter(Boolean).join(' ') || undefined})}
@@ -42,8 +43,8 @@ export function PasswordInput(props){
 }
 /** @param {import('react').SelectHTMLAttributes<HTMLSelectElement>} props */
 export function Select(props){return <div className="ui-input-wrap"><select {...props} className="ui-control"/><Icon name="chevron"/></div>}
-/** @param {{label:string,children:Node}} props */
-export function ChoiceGroup({label,children}){return <fieldset className="ui-choice-group"><legend>{label}</legend><div>{children}</div></fieldset>}
+/** @param {{label:string,children:Node,className?:string,describedBy?:string}} props */
+export function ChoiceGroup({label,children,className='',describedBy}){return <fieldset className={'ui-choice-group '+className} aria-describedby={describedBy}><legend>{label}</legend><div>{children}</div></fieldset>}
 /** @param {InputProps & {label:string,description?:string,variant?:'card'|'chip'}} props */
 export function ChoiceOption({label,description,variant='chip',type='checkbox',...props}){
   return <label className="ui-choice" data-variant={variant}><input {...props} type={type}/><span><Icon name="check" size={16}/><span>{label}{description && <small>{description}</small>}</span></span></label>
