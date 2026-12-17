@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { useVisible } from './useMotionAllowed.js'
 import { read, write } from './storage.js'
 
 const alertsKey = 'gf_rest_alerts'
@@ -17,10 +18,11 @@ function ring() {
     tone.start()
     tone.stop(audio.currentTime + 0.5)
   } catch {}
-  navigator.vibrate?.([200, 100, 200])
+  navigator.vibrate?.(30)
 }
 
 export function useRestTimer(key, enabled = true) {
+  const visible = useVisible()
   const storageKey = 'gf-rest-timer-' + key
   const [now, setNow] = useState(Date.now)
   const [timer, setTimer] = useState(() => {
@@ -48,16 +50,12 @@ export function useRestTimer(key, enabled = true) {
   }, [enabled, storageKey, timer])
 
   useEffect(() => {
-    if (!running) return
+    if (!running || !visible) return
     const refresh = () => setNow(Date.now())
     refresh()
     const tick = setInterval(refresh, 250)
-    document.addEventListener('visibilitychange', refresh)
-    return () => {
-      clearInterval(tick)
-      document.removeEventListener('visibilitychange', refresh)
-    }
-  }, [running])
+    return () => clearInterval(tick)
+  }, [running, visible])
 
   useEffect(() => {
     if (!enabled || !timer || left > 0 || timer.notified) return

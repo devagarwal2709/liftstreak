@@ -1,5 +1,7 @@
+import { LoggedLabel } from '../ui/Progress.jsx'
 import { useState, useEffect, useRef } from 'react'
-import { Link, useLocation, useSearchParams } from 'react-router-dom'
+import { PageLink as Link } from '../components/MotionLink.jsx'
+import { useLocation, useSearchParams } from 'react-router-dom'
 import { currentWeekDays } from '../lib/makeup.js'
 import CustomWorkout from './CustomWorkout.jsx'
 import ExercisePreview from '../components/ExercisePreview.jsx'
@@ -15,6 +17,7 @@ import { alternativeReason, dayIndex, plannedExercises, workoutAlternatives, wor
 import { personalRecords } from '../lib/workoutProgress.js'
 import { useLocalDate } from '../lib/useLocalDate.js'
 import { useAuth } from '../lib/AuthProvider.jsx'
+import { useMotionAllowed } from '../lib/useMotionAllowed.js'
 import { useRestTimer } from '../lib/useRestTimer.js'
 import { adjustWorkout } from '../lib/workoutAdjustments.js'
 import { ExerciseNavigation, RecapHistoryLink, RestBar, WorkoutRecap, workoutVolume } from '../components/WorkoutTools.jsx'
@@ -54,12 +57,12 @@ function Card({ navigation, restTimer, ex, data, active, onTap, onEdit, onSwap, 
             data-just-logged={lastLog?.id === ex.id && lastLog.idx === i || undefined}>
             <th scope="row">{ex.label || i + 1}</th><td>{set.reps ?? ex.repRange}</td>
             {!ex.timed && <td>{set.weight != null ? loadFormat.format(set.weight) : '—'}</td>}
-            <td>{set.done ? <><span className="logged-label">✓ Logged</span>
+            <td>{set.done ? <><LoggedLabel />
               <button type="button" className="amber-link small" disabled={saving} aria-label={`${ex.timed ? 'Undo warm-up' : 'Edit'} ${ex.name}, set ${i + 1}`}
                 onClick={() => onEdit(ex.id, i)}>{ex.timed ? 'Undo warm-up' : 'Edit'}</button></>
               : <button type="button" className="amber-link small" disabled={saving} aria-label={`${i === nextIndex ? 'Up next · Log' : 'Log'} ${ex.name}, set ${i + 1}`}
                 onClick={() => onTap(ex.id, i)}>{i === nextIndex ? 'Up next' : 'Log'}</button>}
-              {set.rpe != null && <small>RPE {set.rpe}</small>}{records[i] && <small>{records[i]}</small>}
+              {set.rpe != null && <small>RPE {set.rpe}</small>}{records[i] && <small className="record-badge">{records[i]}</small>}
             </td>
           </tr>)}</tbody>
         </table>
@@ -141,6 +144,7 @@ function WorkoutDay({ historical, date, preview, data, onDayChange, profile, fav
   const [weight, setWeight] = useState('')
   const [reps, setReps] = useState('')
   const [rpe, setRpe] = useState('')
+  const motionAllowed = useMotionAllowed()
   const [adding, setAdding] = useState(false)
   const [adjustment, setAdjustment] = useState(null)
   const [progress, setProgress] = useState(null)
@@ -449,7 +453,7 @@ function WorkoutDay({ historical, date, preview, data, onDayChange, profile, fav
   function jumpToLift(id) {
     const card = document.getElementById(`lift-${id}`)
     card?.focus({ preventScroll: true })
-    card?.scrollIntoView({ block: 'start', behavior: document.documentElement.hasAttribute('data-reduce-motion') || window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })
+    card?.scrollIntoView({ block: 'start', behavior: motionAllowed ? 'smooth' : 'instant' })
   }
 
   if (recapOnly) {

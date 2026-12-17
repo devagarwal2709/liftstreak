@@ -1,3 +1,4 @@
+import { ProgressRing } from '../ui/Progress.jsx'
 import { Link } from 'react-router-dom'
 import ShareRecap from './ShareRecap.jsx'
 
@@ -9,11 +10,12 @@ export function RestBar({ rest }) {
 
     <div className="nav-inner">
       <div className="rest-clock">
-        <svg aria-hidden="true" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" />
-          <circle className="remaining" cx="24" cy="24" r="20" pathLength="100"
-            strokeDasharray={`${Math.min(100, 100 * left / timer.duration)} 100`} /></svg>
-        <div><div className="mono-label tight" role="status">{status}</div>
-        <div role="timer" className={'timer-value' + (left <= 10 && left > 0 ? ' urgent' : '')}>
+        <ProgressRing value={left / Math.max(1, timer.duration || left)} size={40} tone={left <= 10 ? 'warning' : 'accent'} />
+        <span className="count-accessible" role="status" aria-live="polite">
+          {!left ? status : left === 10 && !timer.pausedSeconds ? '10 seconds remaining' : ''}
+        </span>
+        <div><div className="mono-label tight">{status}</div>
+        <div role="timer" aria-live="off" data-paused={timer.pausedSeconds ? true : undefined} className={'timer-value' + (left <= 10 && left > 0 ? ' urgent' : '')}>
           {Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}
         </div>
       </div>

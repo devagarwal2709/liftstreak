@@ -1,5 +1,7 @@
+import { LoggedLabel } from '../ui/Progress.jsx'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { PageLink as Link } from '../components/MotionLink.jsx'
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import ExercisePreview from '../components/ExercisePreview.jsx'
 import Layout from '../components/Layout.jsx'
 import Modal from '../components/Modal.jsx'
@@ -11,6 +13,7 @@ import { dateKey } from '../lib/storage.js'
 import { appendWorkoutExercise, customDraftKey, readCustomDraft } from '../lib/customWorkoutData.js'
 import { hasTrainingProfile, scheduledWorkout } from '../lib/workoutPlan.js'
 import { shiftDate } from '../lib/bodyProgress.js'
+import { useVisible } from '../lib/useMotionAllowed.js'
 import { useRestTimer } from '../lib/useRestTimer.js'
 import { ExerciseNavigation, RecapHistoryLink, RestBar, WorkoutRecap, workoutVolume } from '../components/WorkoutTools.jsx'
 import { beginnerRoutines, previousExerciseResults } from '../lib/routinePresets.js'
@@ -586,11 +589,13 @@ function SetLogger({ navigation, exercise, session, data, saved, lastSession, on
   const [editing, setEditing] = useState(null)
   const [deleting, setDeleting] = useState(false)
   const last = [...saved].sort((a, b) => b.payload.loggedAt - a.payload.loggedAt)[0]?.payload ?? lastSession
+  const visible = useVisible()
   useEffect(()=>{
-    if(start===null) return
+    if(start===null || !visible) return
+    setNow(Date.now())
     const timer=setInterval(()=>setNow(Date.now()),250)
     return ()=>clearInterval(timer)
-  },[start])
+  },[start,visible])
   function changeValues(field, value) {
     const next = { ...values, [field]: value }
     setValues(next)
@@ -657,7 +662,7 @@ function SetLogger({ navigation, exercise, session, data, saved, lastSession, on
           <tbody>{[...saved].sort((a,b) => a.payload.loggedAt - b.payload.loggedAt).map((row,i) =>
             <tr key={row.id} className="done-set" data-just-logged={row.id === lastLogId || undefined}>
               <th scope="row">{i + 1}</th><td>{setText(row.payload)}</td>
-              <td><span className="logged-label">✓ Logged</span>
+              <td><LoggedLabel />
                 <button type="button" className="amber-link small" aria-label={`Edit ${exercise.name}, set ${i + 1}`}
                   disabled={busy || start !== null} onClick={() => { setError(''); setEditing({ row, index: i + 1, values: row.payload }) }}>Edit</button>
               </td>
