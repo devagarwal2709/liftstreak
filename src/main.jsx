@@ -9,6 +9,10 @@ import './styles.css'
 import './styles/touch-targets.css'
 import './styles/motion.css'
 
+try {
+  document.documentElement.toggleAttribute('data-reduce-motion', localStorage.getItem('ls_reduce_motion') === 'true')
+} catch {}
+
 // Keep direct page links and the back button consistent with HashRouter.
 if (location.pathname !== '/' && !location.hash.startsWith('#/')) {
   history.replaceState(null, '', '/#' + location.pathname + location.search)

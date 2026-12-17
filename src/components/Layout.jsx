@@ -1,22 +1,23 @@
 import { useEffect, useRef, useState } from 'react'
 import TrainingNotice from './TrainingNotice.jsx'
-import { Link, NavLink, useLocation, useNavigationType } from 'react-router-dom'
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../lib/AuthProvider.jsx'
 import { useAccountData } from '../lib/accountData.jsx'
 import { routeWithReturn } from '../lib/routes.js'
 import { navLinksFor, recallMode, rememberMode, visitorMode } from '../lib/guestActivity.js'
+import BackLink from '../ui/BackLink.jsx'
 import Modal from './Modal.jsx'
 
 
 export default function Layout({ back, backLabel, backState, right, pageClass = '', children }) {
   const { pathname, search } = useLocation()
-  const navigationType = useNavigationType()
+  const navigate = useNavigate()
   const content = useRef(null)
   useEffect(() => {
-    if (navigationType !== 'POP' && document.activeElement === document.body) {
+    if (document.activeElement === document.body || document.activeElement?.closest('.site-nav')) {
       content.current?.focus({ preventScroll: true })
     }
-  }, [pathname, navigationType])
+  }, [pathname])
   // Sticky side panels sit below the header, whatever height it has at this width.
   useEffect(() => {
     const nav = document.querySelector('.site-nav')
@@ -46,9 +47,18 @@ export default function Layout({ back, backLabel, backState, right, pageClass = 
   const [menuOpen, setMenuOpen] = useState(false)
   const menuButton = useRef(null)
   const accountMenu = useRef(null)
+  const bell = useRef(null)
+  function cancelLogout() {
+    setConfirming(false)
+    if (accountMenu.current) {
+      accountMenu.current.open = false
+      const summary = accountMenu.current.querySelector('summary')
+      requestAnimationFrame(() => summary?.focus())
+    }
+  }
   const [logoutError, setLogoutError] = useState('')
   const doLogout = async () => {
-    try { await logout(); setConfirming(false) }
+    try { await logout(); navigate('/home', { replace: true }) }
     catch { setLogoutError('Could not log out. Check your connection and try again.') }
   }
 
@@ -62,7 +72,10 @@ export default function Layout({ back, backLabel, backState, right, pageClass = 
       }}>Skip to content</a>
       <nav onKeyDown={event => {
         if (event.key !== 'Escape') return
-        if (accountMenu.current?.open) {
+        if (bell.current?.open) {
+          bell.current.open = false
+          bell.current.querySelector('summary').focus()
+        } else if (accountMenu.current?.open) {
           accountMenu.current.open = false
           accountMenu.current.querySelector('summary')?.focus()
         } else if (menuOpen) { setMenuOpen(false); menuButton.current?.focus() }
@@ -73,17 +86,17 @@ export default function Layout({ back, backLabel, backState, right, pageClass = 
             aria-controls="site-links" onClick={() => setMenuOpen(!menuOpen)}>Menu</button>
           <div id="site-links" className={'site-links' + (menuOpen ? ' menu-open' : '')}>
             {links.map(([to, label]) =>
-              to === setupSection || (pathname === '/muscles' && to === '/exercises')
+              to === setupSection || (pathname === '/' && to === '/home') || (pathname === '/muscles' && to === '/exercises')
                 ? <Link className="active" aria-current="location" to={to} key={to} onClick={() => setMenuOpen(false)}>{label}</Link>
                 : <NavLink end={to === '/'} onClick={() => setMenuOpen(false)} key={to} to={to}>{label}</NavLink>
             )}
           </div>
           <div className="site-account">
-            {pathname === '/muscles' && <Link to="/settings?reminders" className="account-link atlas-reminders" aria-label="Training reminders">
+            {pathname === '/muscles' && <details ref={bell} className="account-menu"><summary className="account-link atlas-reminders" aria-label="Training reminders">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
                 <path d="M18 8a6 6 0 0 0-12 0c0 6-2 6-2 8h16c0-2-2-2-2-8M10 20h4" />
               </svg>
-            </Link>}
+            </summary><div className="account-panel"><Link to="/settings?reminders=1">Reminder settings</Link></div></details>}
             {user
               ? <details ref={accountMenu} className="account-menu" onBlur={event => {
                   if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget) && !confirming) event.currentTarget.open = false
@@ -96,7 +109,7 @@ export default function Layout({ back, backLabel, backState, right, pageClass = 
                     <button type="button" onClick={() => { setLogoutError(''); setConfirming(true) }}>Log out</button>
                   </div>
                 </details>
-              : !loading && <Link to={routeWithReturn('/login', pathname + search)} className="account-link">
+              : !loading && <Link to={routeWithReturn('/login', pathname === '/home' ? '' : pathname + search)} className="account-link">
                   Log in <span aria-hidden="true">→</span>
                 </Link>}
           </div>
@@ -106,7 +119,7 @@ export default function Layout({ back, backLabel, backState, right, pageClass = 
       {!['/','/home','/plan','/privacy','/login','/register','/forgot-password','/reset-password','/onboarding'].includes(pathname) && <TrainingNotice/>}
       <main id="main-content" ref={content} tabIndex={-1} className={`page ${pageClass}`}>
         {(back || right) && <div className="page-tools">
-          {back && <Link to={back} state={backState} className="nav-back">← {backLabel}</Link>}
+          {back && <BackLink fallback={back} label={backLabel} state={backState} />}
           {right}
         </div>}
         {error && <p className="error" role="alert">{error} <button className="amber-link" onClick={reload}>Try again</button></p>}
@@ -129,13 +142,13 @@ export default function Layout({ back, backLabel, backState, right, pageClass = 
         </div>
       </footer>
 
-      <Modal open={confirming} titleId="logout-title" descriptionId="logout-copy" onClose={() => setConfirming(false)}>
+      <Modal open={confirming} titleId="logout-title" descriptionId="logout-copy" onClose={cancelLogout}>
         {logoutError && <p role="alert" className="error">{logoutError}</p>}
         <h3 className="lg" id="logout-title">Log out?</h3>
         <p id="logout-copy" className="muted small">You'll need to log in again to get back to your account.</p>
         <div className="btn-row">
           <button className="btn-primary is-destructive grow" onClick={doLogout}>Yes, log out</button>
-          <button className="btn-ghost" data-initial-focus onClick={() => setConfirming(false)}>Cancel</button>
+          <button className="btn-ghost" data-initial-focus onClick={cancelLogout}>Cancel</button>
         </div>
       </Modal>
 

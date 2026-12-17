@@ -2,6 +2,8 @@ import { Component, lazy, Suspense, useLayoutEffect } from 'react'
 import { Link, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { useAuth } from './lib/AuthProvider.jsx'
 import { returnDestination, routeWithReturn } from './lib/routes.js'
+import { rememberRoute } from './ui/BackLink.jsx'
+import { usePageTitle } from './lib/usePageTitle.js'
 import Settings from './pages/Settings.jsx'
 import Privacy from './pages/Privacy.jsx'
 import Layout from './components/Layout.jsx'
@@ -20,8 +22,8 @@ const BodyProgress = lazy(() => import('./pages/BodyProgress.jsx'))
 const History = lazy(() => import('./pages/History.jsx'))
 
 const pages = {
-  '/': ['Beginner workout and nutrition planner', 'Build a beginner training plan, log workouts and meals, and track progress.'],
-  '/home': ['LiftStreak workout and nutrition planner', 'Explore workout plans, the exercise library, and food tracking.'],
+  '/': ['Today', 'Build a beginner training plan, log workouts and meals, and track progress.'],
+  '/home': ['Home', 'Explore workout plans, the exercise library, and food tracking.'],
   '/plan': ['Training plan', 'See your training schedule and upcoming workouts.'],
   '/workout': ['Workout', 'Log sets, reps and weights for your current session.'],
   '/history': ['Workout history', 'Review past sessions and completed lifts.'],
@@ -43,17 +45,17 @@ function NotFound() {
   return <Layout><h1>Page not found</h1><p>This link does not lead to a LiftStreak page.</p>
     <div className="btn-row">
       <Link className="btn-primary" to="/">Go to Today</Link>
-      <Link className="btn-ghost" to="/home">Public homepage</Link>
     </div>
   </Layout>
 }
 function ScrollTop() {
-  const { pathname } = useLocation()
+  const { pathname, search } = useLocation()
+  const [title, description] = pages[pathname.replace(/\/$/, '') || '/'] ||
+    (/^\/exercises\/[^/]+\/?$/.test(pathname) ? ['Exercise guide', 'Learn the movement and muscles worked.'] :
+      ['Page not found', 'Return to LiftStreak to find your plan or browse exercises.'])
+  usePageTitle(title === 'Exercise guide' ? null : title)
+  useLayoutEffect(() => { rememberRoute(pathname, search) }, [pathname, search])
   useLayoutEffect(() => {
-    const [title, description] = pages[pathname.replace(/\/$/, '') || '/'] ||
-      (/^\/exercises\/[^/]+\/?$/.test(pathname) ? ['Exercise guide', 'Learn the movement and muscles worked.'] :
-        ['Page not found', 'Return to LiftStreak to find your plan or browse exercises.'])
-    document.title = title + ' | LiftStreak'
     document.querySelector('meta[name="description"]').content = description
     window.scrollTo(0, 0)
   }, [pathname])
@@ -94,6 +96,7 @@ export default function App() {
   }
   return (
     <>
+      <div id="page-announcement" className="count-accessible" aria-live="polite" aria-atomic="true" />
       <ScrollTop />
       <Boundary key={pathname}>
         <Routes>

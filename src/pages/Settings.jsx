@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { displayDate } from '../lib/displayDate.js'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { AccountControls } from './Privacy.jsx'
 import Layout from '../components/Layout.jsx'
 import { useAccountData } from '../lib/accountData.jsx'
 import { weekStart } from '../lib/dietPlan.js'
@@ -65,6 +66,7 @@ export default function Settings() {
   const [error,setError]=useState('')
   const [busy,setBusy]=useState(false)
   const [confirm, setConfirm] = useState(null)
+  const [reduced, setReduced] = useState(() => document.documentElement.hasAttribute('data-reduce-motion'))
   const [restAlerts, setRestAlerts] = useState(restAlertsEnabled)
   async function reset(){
     if (!confirm) return
@@ -88,7 +90,7 @@ export default function Settings() {
     } catch (err) { setError(err.message) }
     finally { setBusy(false) }
   }
-  return <Layout pageClass="settings-page"><div className="page-header progress-heading"><h1>Settings</h1>
+  return <Layout back="/" backLabel="Today" pageClass="settings-page"><div className="page-header progress-heading"><h1>Settings</h1>
     <p className="muted">Manage your training, nutrition, reminders and data.</p></div>
     {(message || (error && !confirm)) && <div className="settings-feedback">
       {message && <p className="notice" role="status">{message}</p>}
@@ -96,6 +98,12 @@ export default function Settings() {
     </div>}
     <div className="settings-grid">
     <section className="card"><h2>Training and units</h2>
+      <label className="meal-check"><input type="checkbox" checked={reduced} onChange={event => {
+        const enabled = event.target.checked
+        setReduced(enabled)
+        document.documentElement.toggleAttribute('data-reduce-motion', enabled)
+        try { localStorage.setItem('ls_reduce_motion', String(enabled)) } catch {}
+      }} />Reduce motion</label>
       <Link className="btn-ghost" to="/onboarding">Training preferences</Link>
       <label className="meal-check"><input type="checkbox" checked={restAlerts} aria-describedby="rest-alerts-help" onChange={event => {
         const enabled = event.target.checked
@@ -130,6 +138,7 @@ export default function Settings() {
     <section className="card"><h2>Privacy and account</h2>
       <p>Review how LiftStreak stores your data and manage your account records.</p>
       <Link className="btn-ghost" to="/privacy">Open privacy and account</Link></section>
+    <AccountControls />
   </div>
   <Modal open={Boolean(confirm)} titleId="settings-confirm-title" descriptionId="settings-confirm-copy" onClose={busy ? undefined : () => { setConfirm(null); setError('') }}>
     <h2 id="settings-confirm-title">{confirm?.title}</h2>

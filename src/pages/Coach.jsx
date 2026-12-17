@@ -248,7 +248,7 @@ function CoachChat({ context, clearContext }) {
   return (
     <div className="coach-grid">
       <aside className="coach-sidebar card" aria-label="Saved chats">
-        <button type="button" className="btn-primary" onClick={newChat} disabled={busy || deciding}><span aria-hidden="true">＋</span> New chat</button>
+        <button type="button" className="btn-ghost" onClick={newChat} disabled={busy || deciding}><span aria-hidden="true">＋</span> New chat</button>
         <h2>Saved chats</h2>
         {chatList === 'loading' && <p role="status" className="muted small">Loading saved chats…</p>}
         {chatList === 'error' && <ViewStatus kind="error" title="Couldn’t load saved chats" retry={() => setRetryList(n => n + 1)} />}
@@ -288,7 +288,7 @@ function CoachChat({ context, clearContext }) {
                     </dl>
                     <p className="small">{Math.abs(message.proposal.to - message.proposal.from)} minutes {message.proposal.to < message.proposal.from ? 'less' : 'more'} per future scheduled workout.</p>
                     <div className="coach-actions">
-                      <button className="btn-primary" disabled={deciding || busy} onClick={() => decide(message.id, true)}>Apply change</button>
+                      <button className="btn-ghost" disabled={deciding || busy} onClick={() => decide(message.id, true)}>Apply change</button>
                       <button className="btn-ghost" disabled={deciding || busy} onClick={() => decide(message.id, false)}>Keep current plan</button>
                     </div>
                   </div>

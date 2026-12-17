@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
-import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { useAccountData } from '../lib/accountData.jsx'
+import { Navigate, Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import Layout from '../components/Layout.jsx'
 import FormField from '../components/FormField.jsx'
 import { useAuth } from '../lib/AuthProvider.jsx'
@@ -27,6 +28,8 @@ export default function Auth({ mode }) {
   const navigate = useNavigate()
   const location = useLocation()
   const [params] = useSearchParams()
+  const { ready, pendingImport, profile } = useAccountData()
+  const [invalid, setInvalid] = useState(false)
   const token = params.get('token') || ''
   const destination = returnDestination(params.get('returnTo'))
   const signingIn = mode === 'login' || mode === 'register'
@@ -56,7 +59,7 @@ export default function Auth({ mode }) {
         navigate(destination, { replace: true })
       } else if (mode === 'register') {
         await register(email, password, consent)
-        navigate(destination, { replace: true })
+        navigate(location.pathname + location.search, { replace: true, state: { registered: true } })
       } else if (mode === 'forgot') {
         await api('POST', '/auth/forgot', { email })
         setNotice('If that email has an account, check your inbox for a reset link.')
@@ -65,6 +68,7 @@ export default function Auth({ mode }) {
         navigate('/login', { state: { notice: 'Password updated. Log in with your new password.' } })
       }
     } catch (err) {
+      if (err.code === 'INVALID_TOKEN') setInvalid(true)
       setError(err.message)
     } finally {
       submitting.current = false
@@ -72,6 +76,14 @@ export default function Auth({ mode }) {
     }
   }
 
+  if (mode === 'reset' && (invalid || !/^[a-f0-9]{64}$/i.test(token))) {
+    return <Layout pageClass="auth-page"><h1>Invalid or expired reset link</h1>
+      <Link className="btn-primary" to="/forgot-password">Request a new link</Link></Layout>
+  }
+  if (user && mode === 'register' && location.state?.registered) {
+    if (ready && !pendingImport) return <Navigate replace to={returnDestination(params.get('returnTo'), profile ? '/' : '/onboarding')} />
+    return <Layout pageClass="auth-page"><h1>Account created</h1></Layout>
+  }
   // Already logged in? Don't show the login or register form again.
   if (user && signingIn) {
     return (

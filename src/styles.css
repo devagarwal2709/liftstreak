@@ -1765,3 +1765,15 @@ html { scroll-padding-top: calc(var(--header-h) + var(--space-4)); }
 :focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
 h1, h2, h3 { text-wrap: balance; }
 p { text-wrap: pretty; }
+
+.exercise-name a, .custom-gym-lift h3 a { display:inline-flex; align-items:center; min-height:44px; color:inherit; }
+.training-week li > a { display:grid; gap:var(--space-1); color:inherit; text-decoration:none; min-height:44px; }
+.training-week li:focus-within { outline:2px solid var(--amber); scroll-margin-top:calc(var(--site-nav-h) + 16px); }
+.home-preview .btn-ghost { margin-top:var(--space-3); }
+.nutrition-page .nutrition-views { flex-wrap:wrap; }
+@media (min-width: 761px) {
+  .forge-hero:not(:has(.hero-session)) .training-carousel { grid-row:1 / -1; }
+}
+html[data-reduce-motion] *, html[data-reduce-motion] *::before, html[data-reduce-motion] *::after {
+  animation:none!important; transition:none!important; scroll-behavior:auto!important;
+}

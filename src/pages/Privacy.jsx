@@ -8,16 +8,11 @@ import { clearOffline } from '../lib/offlineWorkout.js'
 import { returnDestination } from '../lib/routes.js'
 
 export default function Privacy() {
-  const { user, forgetSession, acceptPrivacy } = useAuth()
+  const { user, acceptPrivacy } = useAuth()
   const navigate = useNavigate()
   const { state } = useLocation()
   const [params] = useSearchParams()
-  const [password,setPassword] = useState('')
-  const [message,setMessage] = useState('')
   const [error,setError] = useState('')
-  const [busy,setBusy] = useState(false)
-  const [deleting,setDeleting] = useState(false)
-  const [exporting,setExporting] = useState(false)
   const [accepting,setAccepting] = useState(false)
   async function consent() {
     setAccepting(true)
@@ -28,6 +23,27 @@ export default function Privacy() {
     } catch (err) { setError(err.message) }
     finally { setAccepting(false) }
   }
+  return <Layout back={user?.privacyConsentAt === null ? null : "/"} backLabel="Today" pageClass="privacy-page"><h1>Privacy and account</h1>
+    <p>LiftStreak stores your email for login and password recovery. Your profile, body measurements, meals, workouts and Coach chats support your plans and progress. Guest records stay in this browser.</p>
+    <p>Vercel hosts the app, Neon stores account records and Brevo delivers reset emails. When AI is enabled, Coach sends your question and relevant training or nutrition records to the configured AI provider.</p>
+    <p>Workout sets saved offline stay on this device until they sync. Use your own browser for private training. Account deletion removes live records. Encrypted backup copies expire under the backup retention schedule.</p>
+    {user?.privacyConsentAt === null && <button className="btn-primary" disabled={accepting} onClick={consent}>
+      {accepting ? 'Saving your preference…' : 'I agree to this use of my data'}
+    </button>}
+    {error && <p role="alert" className="error">{error}</p>}
+    {user ? <AccountControls /> : <p role="status">{state?.deletionNotice}</p>}
+  </Layout>
+}
+
+export function AccountControls() {
+  const { user, forgetSession } = useAuth()
+  const navigate = useNavigate()
+  const [password,setPassword] = useState('')
+  const [message,setMessage] = useState('')
+  const [error,setError] = useState('')
+  const [busy,setBusy] = useState(false)
+  const [deleting,setDeleting] = useState(false)
+  const [exporting,setExporting] = useState(false)
   async function remove(event) {
     event.preventDefault()
     if (busy) return
@@ -65,21 +81,16 @@ export default function Privacy() {
     } catch (err) { setError(err.message) }
     finally { setExporting(false) }
   }
-  return <Layout pageClass="privacy-page"><h1>Privacy and account</h1>
-    <p>LiftStreak stores your email for login and password recovery. Your profile, body measurements, meals, workouts and Coach chats support your plans and progress. Guest records stay in this browser.</p>
-    <p>Vercel hosts the app, Neon stores account records and Brevo delivers reset emails. When AI is enabled, Coach sends your question and relevant training or nutrition records to the configured AI provider.</p>
-    <p>Workout sets saved offline stay on this device until they sync. Use your own browser for private training. Account deletion removes live records. Encrypted backup copies expire under the backup retention schedule.</p>
-    {user?.privacyConsentAt === null && <button className="btn-primary" disabled={accepting} onClick={consent}>
-      {accepting ? 'Saving your preference…' : 'I agree to this use of my data'}
-    </button>}
-    {user && <section className="card stack"><h2>Your account data</h2>
+  if (!user) return null
+  return <>
+    <section className="card stack"><h2>Your account data</h2>
       <p>The JSON download includes your account profile, plans, logs, measurements, favourites, reminders and Coach chats.</p>
       <p className="muted small">Sync offline sets first to include them in your download.</p>
       <button className="btn-ghost" disabled={exporting} onClick={download}>{exporting ? 'Preparing download…' : 'Download my data'}</button>
       <button className="btn-ghost is-destructive" type="button" disabled={exporting} onClick={() => {
         setError(''); setDeleting(true)
       }}>Delete my account</button>
-    </section>}
+    </section>
     <Modal open={deleting} titleId="account-delete-title" descriptionId="account-delete-copy" onClose={busy ? undefined : () => {
       setPassword(''); setDeleting(false); setError('')
     }}>
@@ -98,5 +109,5 @@ export default function Privacy() {
       </form>
     </Modal>
     {!deleting && error && <p role="alert" className="error">{error}</p>}
-    <p role="status">{message || (!user && state?.deletionNotice)}</p></Layout>
+    <p role="status">{message}</p></>
 }
