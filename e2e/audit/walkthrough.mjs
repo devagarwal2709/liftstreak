@@ -225,9 +225,9 @@ try {
   await until("document.querySelector('main [role=status]')?.textContent.includes('Loading Today')",'startup loading')
   await snap('01-today-loading','Opening Today','The root route shows Loading Today… while LiftStreak checks login and available saved activity.|This screen advances automatically. A new guest sees the public homepage. A returning guest or signed-in user sees their Today view.')
   slow=false
-  await snap('02-public-home','Public homepage','Click the LiftStreak logo from any page to open this screen at /#/home.|Build a workout plan opens training setup. Log a workout opens the custom workout builder.|Build a meal plan opens nutrition setup. Log food opens the diary. Browse exercises opens the exercise library.',null,'/home','.forge-hero')
+  await snap('02-public-home','Public homepage','Click the LiftStreak logo from any page to open this screen at /#/home.|Build my plan opens training setup. Log a workout opens the custom workout builder.|Build a meal plan opens nutrition setup. Log food opens the diary. Browse exercises opens the exercise library.',null,'/home','.forge-hero')
   await click('6 days')
-  await snap('03-sample-week','Explore the sample training week','The 3, 4, 5 and 6 days buttons change the sample week in place.|The sample is a preview. Use Build a workout plan to save a plan.','.home-preview')
+  await snap('03-sample-week','Explore the sample training week','The 3, 4, 5 and 6 days buttons change the sample week in place.|The sample is a preview. Use Build my plan to save a plan.','.home-preview')
   await evaluate("document.querySelector('.training-carousel button[aria-label=\"Next feature\"]').click()")
   await snap('04-home-carousel','Homepage feature cards','The left and right arrows change the feature card. Click the large card to open the featured tool.|Train leads to custom workouts. Fuel opens the diary. Learn opens the library.','.training-carousel')
   await evaluate("localStorage.setItem('gf_profile',"+JSON.stringify(JSON.stringify(profileCard))+")")
@@ -238,7 +238,7 @@ try {
   await snap('06-account-today','Today for a signed-in user','Resume workout opens the saved session. View plan opens the weekly schedule.|Quick actions lead to custom logging, the food diary, meal plans, bodyweight, history and exercises. Account opens settings, privacy and logout.',null,'/','.today-dashboard')
   await sequence('Other Today states',async()=>{
     sessionState='complete';await setAccount('active')
-    await snap('07-today-complete','Today after logging a workout','View recap opens History for today’s saved session. Your weekly count reflects completed scheduled sessions or credited custom workouts.',null,'/','.today-dashboard')
+    await snap('07-today-complete','Today after logging a workout','View workout log opens History for today’s saved session. Your weekly count reflects completed scheduled sessions or credited custom workouts.',null,'/','.today-dashboard')
     sessionState='rest';await setAccount('active')
     await snap('08-today-rest','Today on a rest day','View weekly plan shows what comes next. You can still log a custom workout using Quick actions.',null,'/','.today-dashboard')
     sessionState='partial'
@@ -250,7 +250,7 @@ try {
     ['09-login','Log in','/login','.auth-form','Enter your email and password, then click Log in. Success opens Today or the page that requested login.|Create account opens registration. Forgot password? opens recovery.'],
     ['10-create-account','Create an account','/register','.auth-form','Add an email, meet the password rules and review the consent choice before creating the account. The account can sync saved data across devices.'],
     ['11-forgot-password','Request a password reset','/forgot-password','.auth-form','Send reset link accepts your account email and shows a generic confirmation. Open the link received in your email to choose a new password.'],
-    ['12-new-password','Choose a new password','/reset-password?token=sample-preview-only','.auth-form','Save password applies a valid, unused reset link and sends you back to Log in. This is a demo token.']
+    ['12-new-password','Choose a new password','/reset-password?token=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa','.auth-form','Save password applies a valid, unused reset link and sends you back to Log in. This is a demo token.']
   ]) await snap(id,title,info,null,path,ready)
   await sequence('Login and recovery feedback',async()=>{
     await route('/login','.auth-form'); await input('#account-email','sample.user@example.test');await input('#account-password','FixturePassword1');await click('Log in','button','.auth-form')
@@ -293,7 +293,7 @@ try {
     await snap('26-alias-search','Search by an alias','Searching for OHP can find overhead press movements. Click the exercise name for its guide, or click the star to save it without leaving the list.')
     await snap('27-favourites','Favourites view','The star names which exercise is saved. Open a guide and return to retain the filters and loaded results when those results are still valid.',null,'/exercises?favOnly=1','.library-card')
   })
-  await snap('28-plank-guide','Exercise guide: plank','At a glance shows equipment and how the exercise is logged. Hold and breathe shows the timed posture. Add to workout offers a routine or one-off session.',null,'/exercises/Plank','.stage-demo')
+  await snap('28-plank-guide','Exercise guide: plank','At a glance shows equipment and how the exercise is logged. Hold and breathe shows the timed posture. More workout options offers a routine or one-off session.',null,'/exercises/Plank','.stage-demo')
   await snap('29-squat-guide','Exercise guide: barbell squat','Read the numbered technique steps and scroll for coaching cues, mistakes and alternatives. Click a related exercise to open its own guide.',null,'/exercises/Barbell_Squat','.guide-steps')
 
   section='Plan and workout logging'
@@ -363,7 +363,7 @@ try {
     await click('Swap meal','button','.meal-transition[open]')
     await evaluate("const option=[...document.querySelectorAll('.diet-swap select')].at(-1);if(option.options.length>1){option.selectedIndex=1;option.dispatchEvent(new Event('change',{bubbles:true}))}")
     await snap('57-meal-swap','Compare a replacement meal','If a match is available, select it to compare the current meal, replacement and estimated changes. Save swap updates the plan. Cancel leaves the recipe as it was.','.diet-swap')
-    await open('Weekly shopping list')
+    await route('/nutrition?view=shopping','.diet-shopping')
     await snap('58-shopping-list','Weekly shopping checklist','Check off items as you shop. Edit quantity changes the checklist amount for this browser without changing the recipe. Servings per meal affects the planned quantities.','.diet-shopping')
   })
 
@@ -411,7 +411,7 @@ try {
     await snap('77-bench-stage','Bench press demonstration','Choose Set up, Lower or Press. Play stages runs the sequence once. Pause stages stops it, and Slower playback gives each frame more time.|The ACE link opens a technique guide. Written instructions and a common mistake appear farther down.','.stage-demo')
     await click('Secondary','button','.muscle-map'); await click('Triceps','button','.muscle-choices')
     await snap('78-bench-anatomy','Select a muscle on the back view','Desktop shows both figures. On mobile, Front and Back switch sides. Coral marks primary targets and the dashed outline identifies secondary muscles. Choose a muscle to show its related exercises link.','.muscle-map')
-    await click('Add to workout')
+    await click('More workout options')
     await snap('79-guide-to-workout','Choose where to use an exercise','Add to a routine opens the currently saved routines and the draft option. Start a one-off workout uses this exercise in a separate session. Cancel returns to this guide.','dialog[open]')
     await click('Cancel','button','dialog[open]')
   })
@@ -449,15 +449,15 @@ try {
   await until("location.hash.includes('biceps') && document.querySelector('.atlas-exercise')",'filtered explorer')
   await snap('90-explorer-group','Choose a muscle group','The map highlights the selected group. Open one of the three exercise suggestions to read its guide, or choose View all for the full filtered library.')
   await evaluate("document.querySelector('.atlas-exercise').click()")
-  await click('Add to workout')
-  await snap('91-explorer-add','Add an exercise from the explorer','The guide links back to the selected muscle. Add to workout opens this choice. Choose Add to a routine to pick a saved routine or draft, or start a one-off workout.','dialog[open]')
+  await click('More workout options')
+  await snap('91-explorer-add','Add an exercise from the explorer','The guide links back to the selected muscle. More workout options opens this choice. Choose Add to a routine to pick a saved routine or draft, or start a one-off workout.','dialog[open]')
   await click('Add to a routine','a','dialog')
   await snap('92-explorer-routine','Choose a routine destination','Choose a saved routine and confirm, or add this exercise to the current routine draft. The builder lets you reorder exercises before logging.','.guide-workout-choice')
   await viewport(390,844)
   await snap('93-mobile-explorer','Mobile muscle explorer','Switch between Front and Back, or scroll down to use the muscle selector and exercise links.',null,'/muscles?muscle=calves','.atlas-layout')
   section='Navigation and recovery'
   await viewport(1440,970)
-  await snap('94-missing-route','Unknown page','An unrecognised address opens this recovery page. Choose Go to Today or Public homepage.',null,'/page-not-found','main h1')
+  await snap('94-missing-route','Unknown page','An unrecognised address opens this recovery page. Choose Go to Today.',null,'/page-not-found','main h1')
   }
   if(batch==='extra'){
   account='active'
@@ -523,7 +523,7 @@ try {
   })
   await sequence('Shopping quantity',async()=>{
     await route('/nutrition?view=plan','.meal-transition')
-    await open('Weekly shopping list')
+    await route('/nutrition?view=shopping','.diet-shopping')
     await evaluate("document.querySelector('button[aria-label^=\"Edit quantity\"]').click()")
     await snap('111-shopping-edit','Edit a shopping quantity','Change the quantity for this shopping list and save it. The original meal recipe stays available when you reopen its ingredients.','details.shopping-list[open],button[aria-label^="Edit quantity"]')
   })
@@ -555,10 +555,10 @@ try {
   await page.goto(url+'/#/exercises?q=plank',{waitUntil:'domcontentloaded'})
   await pause(1200);await until(sel('.library-card-link'),'results')
   await evaluate("document.querySelector('.library-card-link').click()")
-  await click('Add to workout','button')
+  await click('More workout options','button')
   await click('Start a one-off workout','a','dialog')
   await click('Start one-off workout','button')
-  await snap('114-plank-log','Enter a plank hold','From the plank guide, choose Add to workout, Start a one-off workout, then confirm. Enter seconds or use Start timer. Log hold saves the duration.','.custom-set-form')
+  await snap('114-plank-log','Enter a plank hold','From the plank guide, choose More workout options, Start a one-off workout, then confirm. Enter seconds or use Start timer. Log hold saves the duration.','.custom-set-form')
   await input('.custom-set-form input[name=seconds]','37')
   await click('Log hold','button','.custom-set-form')
   await until("document.querySelector('.custom-set-records .done-set')?.textContent.includes('37')",'saved hold')
