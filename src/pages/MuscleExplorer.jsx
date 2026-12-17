@@ -1,9 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import Layout from '../components/Layout.jsx'
 import ExercisePreview from '../components/ExercisePreview.jsx'
 import { exerciseAnatomy, regions } from '../data/exerciseAnatomy.js'
-import { createAtlasRenderer } from '../lib/atlasRenderer.js'
 import { fetchExercise, fetchExercises, titleCase } from '../lib/library.js'
 import '../styles/muscle-map.css'
 
@@ -12,27 +11,11 @@ const groups = {
   Arms: ['biceps', 'triceps', 'forearms'], Core: ['abdominals'],
   Legs: ['quadriceps', 'hamstrings'], Glutes: ['glutes'], Calves: ['calves'],
 }
-const names = {
-  chest: 'Pectoralis major', shoulders: 'Deltoid group', biceps: 'Biceps brachii',
-  triceps: 'Triceps brachii', forearms: 'Forearm muscle group', lats: 'Latissimus dorsi',
-  traps: 'Trapezius', abdominals: 'Abdominal muscle group', glutes: 'Gluteus maximus',
-  quadriceps: 'Quadriceps femoris', hamstrings: 'Posterior thigh muscle group',
-  calves: 'Gastrocnemius and soleus',
-}
-const defaultView = yaw => ({ yaw, pitch: 0, zoom: 1 })
-const sides = [['Anterior (Front) View', 0], ['Posterior (Back) View', Math.PI]]
 const posterior = key => ['lats', 'traps', 'triceps', 'glutes', 'hamstrings', 'calves'].includes(key)
-const clamp = (n, low, high) => Math.max(low, Math.min(n, high))
 const featured = ['Barbell_Bench_Press_-_Medium_Grip', 'Barbell_Squat', 'Barbell_Deadlift', 'Pullups', 'Plank']
 const examples = [...new Set([...featured, ...Object.keys(exerciseAnatomy)])].map(slug => ({
   slug, roles: exerciseAnatomy[slug].map(list => [...new Set(list.map(key => regions[key][2]))]),
 }))
-
-async function loadAtlas(part, signal) {
-  const response = await fetch('/muscle-explorer/atlas.' + part, { signal })
-  if (!response.ok) throw new Error('Anatomy could not be loaded.')
-  return part === 'bin' ? response.arrayBuffer() : response.json()
-}
 
 // The flat muscle map uses the same artwork as the exercise guides (public/muscle-map.svg).
 // Each muscle in the explorer is made of one or more regions in that file, on the front or the back of the body.
@@ -84,121 +67,22 @@ function RegionThumb({ muscle, secondary }) {
   </svg>
 }
 
-function Figure({ model, side, skeleton, primary, secondary, focused, reset, select }) {
-  const canvas = useRef(null)
-  const renderer = useRef(null)
-  const drag = useRef(null)
-  const [caption, yaw] = sides[side]
-  const [view, setView] = useState(() => defaultView(yaw))
-  const [unavailable, setUnavailable] = useState(false)
-  const [generation, retry] = useState(0)
-
-  useEffect(() => {
-    if (!model) return
-    try {
-      renderer.current = createAtlasRenderer(canvas.current, model.meta, model.vertices)
-      setUnavailable(false)
-    } catch {
-      setUnavailable(true)
-    }
-    return () => { renderer.current?.dispose(); renderer.current = null }
-  }, [model, generation])
-
-  useEffect(() => { setView(defaultView(yaw)) }, [reset, yaw])
-  const display = { skeleton, primary, secondary, focused }
-  useEffect(() => {
-    if (!renderer.current || unavailable) return
-    const draw = () => renderer.current?.draw(view, display)
-    draw()
-    const observer = new ResizeObserver(draw)
-    observer.observe(canvas.current)
-    return () => observer.disconnect()
-  })
-
-  return <figure className={'atlas-figure atlas-figure-' + side}>
-    <canvas ref={canvas} tabIndex={0} aria-label={caption + ' of the anatomy model. Rotate with the left and right arrow keys.'}
-      onKeyDown={event => {
-        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
-        event.preventDefault()
-        const delta = event.key === 'ArrowLeft' ? -Math.PI / 6 : Math.PI / 6
-        setView(v => ({ ...v, yaw: v.yaw + delta }))
-      }}
-      onWebGLContextLost={event => { event.preventDefault(); setUnavailable(true) }}
-      onWebGLContextRestored={() => retry(n => n + 1)}
-      onPointerDown={event => {
-        if (drag.current || event.button !== 0) return
-        event.currentTarget.setPointerCapture(event.pointerId)
-        drag.current = { id: event.pointerId, x: event.clientX, y: event.clientY, view, moved: false }
-      }}
-      onPointerMove={event => {
-        const start = drag.current
-        if (start?.id !== event.pointerId) return
-        const dx = event.clientX - start.x, dy = event.clientY - start.y
-        if (Math.hypot(dx, dy) > 4) start.moved = true
-        if (start.moved) setView({ ...start.view, yaw: start.view.yaw + dx * .012, pitch: clamp(start.view.pitch - dy * .008, -1.2, 1.2) })
-      }}
-      onPointerUp={event => {
-        const start = drag.current
-        if (start?.id !== event.pointerId) return
-        drag.current = null
-        if (!start.moved && !skeleton && !unavailable) {
-          const group = renderer.current?.pick(event.clientX, event.clientY, view, display)
-          if (names[group]) select(group)
-        }
-      }}
-      onLostPointerCapture={event => { if (drag.current?.id === event.pointerId) drag.current = null }} />
-    {unavailable && <div className="atlas-status" role="status">3D graphics are unavailable.
-      <button type="button" className="btn-ghost" onClick={() => retry(n => n + 1)}>Retry view</button>
-    </div>}
-    <figcaption className="atlas-figure-actions">
-      <button type="button" onClick={() => setView(defaultView(yaw))} aria-label={'Reset ' + caption}>↺</button>
-      <button type="button" onClick={() => setView(v => ({ ...v, zoom: clamp(v.zoom / 1.25, .7, 2.7) }))} aria-label={'Zoom out, ' + caption}>−</button>
-      <button type="button" onClick={() => setView(v => ({ ...v, zoom: clamp(v.zoom * 1.25, .7, 2.7) }))} aria-label={'Zoom in, ' + caption}>+</button>
-    </figcaption>
-  </figure>
-}
-
-function MuscleThumbnail({ model, muscle, secondary }) {
-  const canvas = useRef(null)
-  const renderer = useRef(null)
-  const [unavailable, setUnavailable] = useState(false)
-  useEffect(() => {
-    try {
-      renderer.current = createAtlasRenderer(canvas.current, model.meta, model.vertices)
-    } catch {
-      setUnavailable(true)
-    }
-    return () => { renderer.current?.dispose(); renderer.current = null }
-  }, [model])
-  useEffect(() => {
-    renderer.current?.draw(defaultView(posterior(muscle) ? Math.PI : 0), {
-      isolated: muscle, primary: secondary ? [] : [muscle], secondary: secondary ? [muscle] : [],
-    })
-  }, [model, muscle, secondary])
-  return unavailable ? null : <canvas className="atlas-thumbnail" ref={canvas} aria-hidden="true" />
-}
-
 export default function MuscleExplorer() {
   const [params, setParams] = useSearchParams()
-  const muscle = Object.hasOwn(names, params.get('muscle')) ? params.get('muscle') : 'chest'
-  const [model, setModel] = useState(null)
+  const muscle = Object.hasOwn(mapParts, params.get('muscle')) ? params.get('muscle') : 'chest'
   const [meta, setMeta] = useState(null)
-  const [mode, setMode] = useState('map')
-  const [assetError, setAssetError] = useState(false)
-  const [loadAttempt, reload] = useState(0)
   const [result, setResult] = useState(null)
   const [attempt, retry] = useState(0)
-  const [skeleton, setSkeleton] = useState(false)
   const [side, setSide] = useState(() => Number(posterior(muscle)))
-  const [reset, setReset] = useState([0, 0])
   const [focus, setFocus] = useState('primary')
   const [assist, setAssist] = useState(null)
   const [mobile, setMobile] = useState(() => matchMedia('(max-width: 650px)').matches)
   const group = Object.keys(groups).find(key => groups[key].includes(muscle))
   const example = examples.find(item => item.roles[0].includes(muscle))
-  const primary = example?.roles[0].filter(key => names[key]) ?? [muscle]
-  const supporting = (example?.roles[1] ?? []).filter(key => names[key] && !primary.includes(key))
+  const primary = example?.roles[0].filter(key => Object.hasOwn(mapParts, key)) ?? [muscle]
+  const supporting = (example?.roles[1] ?? []).filter(key => Object.hasOwn(mapParts, key) && !primary.includes(key))
   const selected = focus === 'secondary' ? (supporting.includes(assist) ? assist : supporting[0]) : muscle
+  const name = meta?.names[selected] || titleCase(selected ?? muscle)
   const query = selected ?? muscle
 
   function showSecondary(key = supporting[0]) {
@@ -218,21 +102,13 @@ export default function MuscleExplorer() {
     return () => media.removeEventListener('change', change)
   }, [])
   useEffect(() => {
-    // The descriptions file is small, so it always loads. The 3D model (about 3 MB) loads only if you switch to 3D.
     const controller = new AbortController()
-    loadAtlas('json', controller.signal).then(data => { if (!controller.signal.aborted) setMeta(data) }).catch(() => {})
+    fetch('/muscle-explorer/descriptions.json', { signal: controller.signal })
+      .then(response => response.ok ? response.json() : null)
+      .then(data => { if (!controller.signal.aborted) setMeta(data) })
+      .catch(() => {})
     return () => controller.abort()
   }, [])
-  useEffect(() => {
-    if (mode !== '3d') return undefined
-    const controller = new AbortController()
-    setAssetError(false)
-    Promise.all([loadAtlas('json', controller.signal), loadAtlas('bin', controller.signal)])
-      .then(([meta, bytes]) => {
-        if (!controller.signal.aborted) setModel({ meta, vertices: new Int16Array(bytes) })
-      }).catch(() => { if (!controller.signal.aborted) setAssetError(true) })
-    return () => controller.abort()
-  }, [loadAttempt, mode])
   useEffect(() => {
     let active = true
     setResult(null)
@@ -274,38 +150,15 @@ export default function MuscleExplorer() {
       </header>
 
       <section className="atlas-stage card" aria-label="Muscle map">
-        <div className="atlas-stage-bar">
-          <div className="atlas-toggle" role="group" aria-label="Map type">
-            <button type="button" aria-pressed={mode === 'map'} onClick={() => setMode('map')}>Muscle map</button>
-            <button type="button" aria-pressed={mode === '3d'} onClick={() => setMode('3d')}>3D (experimental)</button>
-          </div>
-          {mode === '3d' && <div className="atlas-mode atlas-toggle" aria-label="Anatomy layer">
-            <button type="button" aria-pressed={!skeleton} onClick={() => setSkeleton(false)}>Muscles</button>
-            <button type="button" aria-pressed={skeleton} onClick={() => setSkeleton(true)}>Skeleton</button>
-          </div>}
+        <div className="atlas-map-pair">
+          {['front', 'back'].map((name, index) => (!mobile || side === index) &&
+            <MapFigure key={name} side={name} {...{ primary, select }} secondary={supporting} focused={selected} />)}
         </div>
-        {mode === 'map' ? <>
-          <div className="atlas-map-pair">
-            {['front', 'back'].map((name, index) => (!mobile || side === index) &&
-              <MapFigure key={name} side={name} {...{ primary, select }} secondary={supporting} focused={selected} />)}
-          </div>
-          <div className="anatomy-key"><span>Primary target</span><span>Secondary muscle</span></div>
-          <div className="atlas-map-views" role="group" aria-label="Body view">
-            {['Front', 'Back'].map((label, index) => <button type="button" key={label} aria-pressed={side === index}
-              onClick={() => setSide(index)}>{label}</button>)}
-          </div>
-        </> : <>
-          <div className="atlas-pair">
-            {sides.map(([label], index) => (!mobile || side === index) &&
-              <Figure key={label} {...{ model, skeleton, select, primary }} side={index} reset={reset[index]} secondary={supporting} focused={selected} />)}
-          </div>
-          {!model && <div className="atlas-status" role="status">{assetError ? <>Anatomy could not be loaded.
-            <button type="button" className="btn-ghost" onClick={() => reload(n => n + 1)}>Retry model</button></> : 'Loading anatomy…'}</div>}
-          <div className="atlas-views" aria-label="Anatomy view">
-            {sides.map(([label], index) => <button type="button" key={label} aria-pressed={side === index}
-              onClick={() => { setSide(index); setReset(counts => counts.map((count, i) => count + Number(i === index))) }}>{label}</button>)}
-          </div>
-        </>}
+        <div className="anatomy-key"><span>Primary target</span><span>Secondary muscle</span></div>
+        <div className="atlas-map-views" role="group" aria-label="Body view">
+          {['Front', 'Back'].map((label, index) => <button type="button" key={label} aria-pressed={side === index}
+            onClick={() => setSide(index)}>{label}</button>)}
+        </div>
       </section>
 
       <section className="atlas-information card" aria-label="Muscle details">
@@ -316,12 +169,11 @@ export default function MuscleExplorer() {
         <div className="atlas-detail" aria-live="polite">
           {selected ? <>
             <div className="atlas-detail-title">
-              {mode === '3d' ? model && <MuscleThumbnail model={model} muscle={selected} secondary={focus === 'secondary'} /> :
-                <RegionThumb muscle={selected} secondary={focus === 'secondary'} />}
-              <div><h2>{titleCase(selected)}</h2><p>{names[selected]}</p></div>
+              <RegionThumb muscle={selected} secondary={focus === 'secondary'} />
+              <div><h2>{titleCase(selected)}</h2><p>{name}</p></div>
               <span className={'atlas-role ' + focus}>{titleCase(focus)}</span>
             </div>
-            <h3>Function</h3><p>{(model?.meta ?? meta)?.descriptions[selected] || names[selected]}</p>
+            <h3>Function</h3><p>{meta?.descriptions[selected] || name}</p>
           </> : <p>No mapped assisting regions for this muscle. Select Primary Focus to return to its details.</p>}
         </div>
         <h3>{example ? 'Involved in this exercise' : 'Highlighted region'}</h3>
@@ -352,8 +204,6 @@ export default function MuscleExplorer() {
         </section>
       </section>
     </div>
-    <p className="atlas-credit">{mode === '3d' ?
-      <>BodyParts3D, © The Database Center for Life Science. <a href="/muscle-explorer/LICENSE.txt">Model credits and license</a></> :
-      <>Muscle map artwork adapted from react-native-body-highlighter (MIT). <a href="/anatomy-LICENSE.txt">Credits and license</a></>}</p>
+    <p className="atlas-credit">Muscle map artwork adapted from react-native-body-highlighter (MIT). <a href="/anatomy-LICENSE.txt">Credits and license</a></p>
   </Layout>
 }

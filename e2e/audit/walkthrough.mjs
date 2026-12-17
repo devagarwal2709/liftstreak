@@ -286,7 +286,7 @@ try {
 
   section='Exercise library'
   await sequence('Exercise discovery',async()=>{
-    await snap('24-library','Exercise library','Search by name or alias. Choose a muscle chip, sort by name, or open More filters for equipment, level and exercise type. The star saves a favourite. Explore muscles in 3D opens the interactive atlas.',null,'/exercises','.library-card')
+    await snap('24-library','Exercise library','Search by name or alias. Choose a muscle chip, sort by name, or open More filters for equipment, level and exercise type. The star saves a favourite. Explore muscles opens the interactive map.',null,'/exercises','.library-card')
     await click('More filters')
     await snap('25-library-filters','Filter and sort exercises','Choose an experience level or exercise type. Sort by changes the name order. Tap an active filter chip to remove it, or Clear all to reset the search.','#library-filters')
     await input('.library-search input','OHP');await until("document.querySelector('.library-card-link')?.textContent.toLowerCase().includes('press')",'alias')
@@ -443,18 +443,18 @@ try {
   section='Muscle explorer'
   await viewport(1440,970)
   await route('/muscles','.atlas-layout')
-  await until("!document.querySelector('.atlas-status') && document.querySelector('.atlas-exercise')",'3D model ready')
-  await snap('89-explorer','Explore the muscle map','Open Explore muscles from Home, Today actions or the Exercise Library. Tap a muscle on the map or select one from the list to see its role and matching exercises. Use the arrow keys to rotate, or the buttons to zoom and reset the view.')
+  await until("document.querySelector('.atlas-map-pair svg') && document.querySelector('.atlas-exercise')",'Muscle map ready')
+  await snap('89-explorer','Explore the muscle map','Open Explore muscles from Home, Today actions or the Exercise Library. Tap a muscle on the map or select one from the list to see its role and matching exercises.')
   await click('Arms','button','.atlas-group-list')
   await until("location.hash.includes('biceps') && document.querySelector('.atlas-exercise')",'filtered explorer')
-  await snap('90-explorer-group','Choose a muscle group','The model highlights the selected group. Open one of the three exercise suggestions to read its guide, or choose View all for the full filtered library.')
+  await snap('90-explorer-group','Choose a muscle group','The map highlights the selected group. Open one of the three exercise suggestions to read its guide, or choose View all for the full filtered library.')
   await evaluate("document.querySelector('.atlas-exercise').click()")
   await click('Add to workout')
   await snap('91-explorer-add','Add an exercise from the explorer','The guide links back to the selected muscle. Add to workout opens this choice. Choose Add to a routine to pick a saved routine or draft, or start a one-off workout.','dialog[open]')
   await click('Add to a routine','a','dialog')
   await snap('92-explorer-routine','Choose a routine destination','Choose a saved routine and confirm, or add this exercise to the current routine draft. The builder lets you reorder exercises before logging.','.guide-workout-choice')
   await viewport(390,844)
-  await snap('93-mobile-explorer','Mobile muscle explorer','Rotate the model by dragging, zoom with the buttons, or scroll down to use the muscle selector and exercise links.',null,'/muscles?muscle=calves','.atlas-layout')
+  await snap('93-mobile-explorer','Mobile muscle explorer','Switch between Front and Back, or scroll down to use the muscle selector and exercise links.',null,'/muscles?muscle=calves','.atlas-layout')
   section='Navigation and recovery'
   await viewport(1440,970)
   await snap('94-missing-route','Unknown page','An unrecognised address opens this recovery page. Choose Go to Today or Public homepage.',null,'/page-not-found','main h1')

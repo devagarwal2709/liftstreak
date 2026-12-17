@@ -1,0 +1,30 @@
+{
+  "names": {
+    "chest": "Pectoralis major",
+    "shoulders": "Deltoid group",
+    "biceps": "Biceps brachii",
+    "triceps": "Triceps brachii",
+    "forearms": "Forearm muscle group",
+    "lats": "Latissimus dorsi",
+    "traps": "Trapezius",
+    "abdominals": "Abdominal muscle group",
+    "glutes": "Gluteus maximus",
+    "quadriceps": "Quadriceps femoris",
+    "hamstrings": "Posterior thigh muscle group",
+    "calves": "Gastrocnemius and soleus"
+  },
+  "descriptions": {
+    "chest": "The pectoralis major moves the upper arm across the chest during pressing and fly movements.",
+    "shoulders": "The deltoid lifts the arm. Its front, middle and rear portions contribute to different directions of movement.",
+    "biceps": "The biceps bend the elbow and help turn the palm upwards.",
+    "triceps": "The triceps straighten the elbow during presses and extensions.",
+    "lats": "The latissimus dorsi draws the upper arm down and back during pulling movements.",
+    "traps": "The trapezius helps lift, draw back and rotate the shoulder blades.",
+    "abdominals": "The abdominal muscles brace the trunk. The rectus abdominis flexes it and the obliques help rotate it.",
+    "glutes": "The gluteus maximus extends the hip when you stand up from a squat or climb a step.",
+    "quadriceps": "The muscles at the front of the thigh straighten the knee. The rectus femoris also helps flex the hip.",
+    "hamstrings": "The hamstrings bend the knee and most also help extend the hip.",
+    "calves": "The gastrocnemius helps raise your heel and can assist knee flexion.",
+    "forearms": "The forearm muscles control the wrist and fingers. The brachioradialis also helps bend the elbow."
+  }
+}

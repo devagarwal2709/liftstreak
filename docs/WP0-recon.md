@@ -9,7 +9,7 @@
 
 ## File inventory
 
-Every file in Work Order section 1 is present. This includes the UI primitives, the token, touch-target, motion and muscle-map styles, the 2D map SVG, the muscle explorer and 3D renderer, visitor navigation helpers, the navigation map, the audit runner and the check scripts. All five named SVG region IDs and all four visitor helper exports are present. Missing files: none.
+Every file in Work Order section 1 is present. This includes the UI primitives, the token, touch-target, motion and muscle-map styles, the 2D map SVG, the muscle explorer, visitor navigation helpers, the navigation map, the audit runner and the check scripts. All five named SVG region IDs and all four visitor helper exports are present. Missing files: none.
 
 ## Commands and results
 

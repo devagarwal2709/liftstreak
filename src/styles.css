@@ -1688,22 +1688,9 @@ html:has(.timer-bar.visible) { scroll-padding-bottom:155px; }
 .atlas-sidebar button[aria-pressed=true] { border-color:#667e2e;background:var(--amber-dim);color:var(--amber); }
 .atlas-subgroups { margin-top:8px;display:grid;gap:3px; }
 .atlas-stage { grid-area:stage;position:relative;display:flex;flex-direction:column;background:#0c1010!important; }
-.atlas-pair { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));flex:1;align-items:center; }
-.atlas-figure { margin:0;min-width:0;position:relative; }
-.atlas-stage canvas { display:block;width:100%;height:clamp(345px,57vh,570px);touch-action:pan-y;cursor:grab; }
-.atlas-stage canvas:active { cursor:grabbing; }
-.atlas-stage canvas:focus-visible { outline-offset:-2px; }
-.atlas-status { position:absolute;z-index:1;top:43%;inset-inline:8px;text-align:center;background:var(--bg);padding:8px; }
-.atlas-status button { display:block;margin:6px auto 0; }
-.atlas-mode { align-self:flex-end; }
 .atlas-toggle { display:flex;gap:3px;padding:3px;background:#1c2223;border:1px solid var(--border);border-radius:9px; }
-.atlas-toggle button,.atlas-views button,.atlas-figure-actions button { border:1px solid transparent;border-radius:6px;background:transparent;color:var(--text);font:inherit;font-size:0.875rem;font-weight:600;padding:6px 10px;min-height:36px; }
+.atlas-toggle button { border:1px solid transparent;border-radius:6px;background:transparent;color:var(--text);font:inherit;font-size:0.875rem;font-weight:600;padding:6px 10px;min-height:36px; }
 .atlas-toggle button[aria-pressed=true] { background:var(--amber);color:#101407; }
-.atlas-views,.atlas-figure-actions { display:flex;justify-content:center;gap:4px; }
-.atlas-views button { flex:1;border-color:var(--border); }
-.atlas-views button[aria-pressed=true] { color:var(--amber);border-color:#667e2e;background:var(--amber-dim); }
-.atlas-figure-actions button { min-width:34px;color:var(--text-2); }
-.atlas-figure-actions button:hover { background:var(--surface-2); }
 .atlas-information { grid-area:details;font-size:0.875rem;line-height:1.5; }
 .atlas-information .atlas-toggle button { flex:1; }
 .atlas-detail { margin:15px 0; }
@@ -1736,7 +1723,6 @@ html:has(.timer-bar.visible) { scroll-padding-bottom:155px; }
 @media(max-width:1080px) {
   .atlas-layout { grid-template-columns:minmax(136px,.8fr) minmax(0,2.2fr) minmax(270px,1.6fr);gap:10px; }
   .atlas-layout .card { padding:10px; }
-  .atlas-stage canvas { height:clamp(300px,48vh,540px); }
 }
 @media(max-width:860px) {
   .atlas-layout { grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);grid-template-areas:"heading heading" "side side" "stage details"; }
@@ -1753,9 +1739,7 @@ html:has(.timer-bar.visible) { scroll-padding-bottom:155px; }
   .atlas-sidebar a,.atlas-sidebar button { font-size:0.875rem;padding-inline:6px; }
   .muscle-map-page { padding-inline:12px; }
   .atlas-layout { grid-template-columns:minmax(0,1fr);grid-template-areas:"heading" "side" "stage" "details"; }
-  .atlas-pair { display:block; }
-  .atlas-stage canvas { height:clamp(350px,55vh,500px); }
-  .atlas-views button,.atlas-toggle button,.atlas-figure-actions button { min-height:44px; }
+  .atlas-toggle button { min-height:44px; }
 }
 
 /* Startup and written exercise guides */

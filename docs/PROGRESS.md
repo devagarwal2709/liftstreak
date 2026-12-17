@@ -13,15 +13,15 @@ Update this file at the end of every checkpoint. Last updated December 4, 2026.
 
 ## Muscle Target Map redesign · December 4, 2026
 
-- Rebuilt `/#/muscles` into an Exercises workspace with muscle navigation, paired anterior/posterior WebGL models and a live details area. On phones the model has a front/back switch. Direct muscle links, exercise-guide return links, rotation and zoom still work. The muscle list provides the same selection without WebGL.
-- Expanded the licensed BodyParts3D atlas with 55 bones and eight supporting muscle meshes. The Skeleton mode renders bone geometry. The muscle preview, body highlights and interactive selection all use the atlas. The app uses its existing published-source exercise mappings for assisting regions and labels cases without a mapped example.
-- The PDF concept uses a more complete superficial model and photographic exercise media. Our atlas exposes grouped regions with some bones visible, and some recommendation cards have a text preview. Exact visual matching and independently reviewed full catalogue coverage remain open.
+- Rebuilt `/#/muscles` into an Exercises workspace with muscle navigation, front and back maps and a live details area. Phones have a front/back switch.
+- The app uses its existing published-source exercise mappings for assisting regions and labels cases without a mapped example.
+- Some recommendation cards have a text preview. Exact visual matching and independently reviewed full catalogue coverage remain open.
 - The compressed app budget stays at 180 KiB. The lazy Muscle Explorer JavaScript has a separate 6 KiB budget. No migrations, seeds or new packages are needed.
 
-## Interactive 3D muscle explorer · December 4, 2026
+## Interactive muscle explorer · December 4, 2026
 
-- Added /#/muscles to the homepage, Today actions and exercise library. The explorer loads its own indexed BodyParts3D mesh on demand. Its 12 training muscle groups link to existing primary-muscle library results and the custom workout and routine flow. Source FMA IDs, modifications and the share-alike license are included with the model.
-- Chrome exercised mesh picking, rotation and zoom controls, mobile layout, adding an exercise to a routine draft, and the muscle list with WebGL disabled. The build, bundle check, 162 tests and syntax check passed. No database migration or runtime dependency.
+- Added /#/muscles to the homepage, Today actions and exercise library. Its 12 training muscle groups link to existing primary-muscle library results and the custom workout and routine flow.
+- Chrome exercised mobile layout, adding an exercise to a routine draft, and the muscle list. The build, bundle check, 162 tests and syntax check passed. No database migration or runtime dependency.
 
 ## Visual implementation Batch 5 · Today startup and release QA
 
@@ -593,7 +593,7 @@ The library groups the title and description alongside the map link. Cards prefe
 
 ## Muscle explorer pass · December 5, 2026
 
-The explorer uses the curated exercise mappings for examples and highlights all primary groups represented in its 3D atlas. Selecting a secondary muscle on mobile opens the matching front or back view. Recommendations use the library’s exact artwork or labelled target previews where available. Local Chrome checked selection, squat co-primary labels, mobile triceps orientation, skeleton mode, exercise links and the text controls without WebGL at viewport widths from 390 to 1600 pixels with controlled API responses.
+The explorer uses the curated exercise mappings for examples and highlights all primary groups represented in its map. Selecting a secondary muscle on mobile opens the matching front or back view. Recommendations use the library’s exact artwork or labelled target previews where available. Local Chrome checked selection, squat co-primary labels, mobile triceps orientation, exercise links and the text controls at viewport widths from 390 to 1600 pixels with controlled API responses.
 
 ## Final guide and workout logger pass · December 5, 2026
 

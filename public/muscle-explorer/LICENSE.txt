@@ -1,8 +1,0 @@
-Selected and reduced BodyParts3D meshes, © The Database Center for Life Science.
-Source: https://github.com/Kevin-Mattheus-Moerman/BodyParts3D
-Based on the 20110915 BodyParts3D release, https://doi.org/10.18908/lsdba.nbdc00837-000
-Mitsuhashi et al., BodyParts3D: 3D structure database for anatomical concepts, https://doi.org/10.1093/nar/gkn613
-The original geometry and this simplified, grouped and quantized adaptation are licensed under Creative Commons Attribution-Share Alike 2.1 Japan:
-https://creativecommons.org/licenses/by-sa/2.1/jp/
-The atlas.json sourceIds list identifies the FMA mesh files in each displayed group.
-The paired map adds reduced meshes for the ribs, vertebrae, scapulae and other bones, and neutral supporting lower-leg and shoulder muscles from the same source.
