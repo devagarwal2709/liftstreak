@@ -38,7 +38,7 @@ The trial uses the already migrated Neon database. After retiring Render, apply 
 
 ## Render deployment
 
-Render runs the Vite build and Express API on one HTTPS origin. Neon hosts PostgreSQL, and Brevo delivers password-reset email. App links continue to use the existing hash routes.
+Render runs the Vite build and Express API on one HTTPS origin. Neon hosts PostgreSQL, and Brevo delivers password-reset email. App links use direct paths such as /plan. Serve index.html for client routes after resolving API and static files. Old hash bookmarks and reset links are converted on first load.
 
 ## First deployment
 

@@ -4,7 +4,7 @@ Baseline commit `99b9653`. This inventory measures source occurrences, so a cont
 
 ## Runtime and verification
 
-React 18, Vite 7, React Router 7 with HashRouter, and npm with package-lock.json. Local Node v26.13.0 and npm 11.20.0. GitHub Actions uses Node 22. Auth and account data providers wrap the app. The production entry registers a service worker. Existing CI runs syntax checks, Vitest, the Vite build, bundle checks and disposable PostgreSQL integration checks. Vercel serves the frontend and API.
+React 18, Vite 7, React Router 7 with BrowserRouter, and npm with package-lock.json. Local Node v26.13.0 and npm 11.20.0. GitHub Actions uses Node 22. Auth and account data providers wrap the app. The production entry registers a service worker. Existing CI runs syntax checks, Vitest, the Vite build, bundle checks and disposable PostgreSQL integration checks. Vercel serves the frontend and API.
 
 ## Styling and typography
 

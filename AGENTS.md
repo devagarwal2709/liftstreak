@@ -35,7 +35,7 @@ The owner is based in India: Indian foods and veg / non-veg / eggetarian diets a
 
 | Layer | Choice |
 |---|---|
-| Frontend | React 18, Vite 7, React Router 7 with **HashRouter** (URLs look like `/#/plan`), plain JavaScript (no TypeScript yet) |
+| Frontend | React 18, Vite 7, React Router 7 with **BrowserRouter** (URLs look like `/plan`), plain JavaScript (no TypeScript yet) |
 | Styling | One global stylesheet `src/styles.css` using CSS variables. No Tailwind, no CSS-in-JS |
 | Backend | Node (ESM), **Express 4** (not 5), Zod **4** for validation |
 | Database | PostgreSQL + **Prisma 6** (`prisma` and `@prisma/client` pinned to `^6`; Prisma 7 changed config and is deliberately NOT used) |
@@ -100,7 +100,7 @@ GymForge/
     routes/plans.js    current workout plans and plan generation
     workout-plans.js   saves generated plans and reuses matching versions
   src/
-    main.jsx            HashRouter > AuthProvider > App
+    main.jsx            BrowserRouter > AuthProvider > App
     App.jsx             ScrollTop, error Boundary, all routes
     styles.css          the whole design system
     data.js             static demo data: SPLITS, WORKOUT, EXERCISES (hand-written guides), FOODS, DAYS, MAIN

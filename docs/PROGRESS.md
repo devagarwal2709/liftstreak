@@ -2,7 +2,7 @@
 
 Update this file at the end of every checkpoint. Last updated December 4, 2026.
 
-- Homepage follow-up. The LiftStreak logo opens the public homepage at `/#/home` for any visitor. Today at `/#/` shows a loading status while saved activity is checked, then opens the correct view.
+- Homepage follow-up. The LiftStreak logo opens the public homepage at `/home` for any visitor. Today at `/` shows a loading status while saved activity is checked, then opens the correct view.
 
 ## Plan eligibility and exercise logging · December 4, 2026
 
@@ -13,14 +13,14 @@ Update this file at the end of every checkpoint. Last updated December 4, 2026.
 
 ## Muscle Target Map redesign · December 4, 2026
 
-- Rebuilt `/#/muscles` into an Exercises workspace with muscle navigation, front and back maps and a live details area. Phones have a front/back switch.
+- Rebuilt `/muscles` into an Exercises workspace with muscle navigation, front and back maps and a live details area. Phones have a front/back switch.
 - The app uses its existing published-source exercise mappings for assisting regions and labels cases without a mapped example.
 - Some recommendation cards have a text preview. Exact visual matching and independently reviewed full catalogue coverage remain open.
 - The compressed app budget stays at 180 KiB. The lazy Muscle Explorer JavaScript has a separate 6 KiB budget. No migrations, seeds or new packages are needed.
 
 ## Interactive muscle explorer · December 4, 2026
 
-- Added /#/muscles to the homepage, Today actions and exercise library. Its 12 training muscle groups link to existing primary-muscle library results and the custom workout and routine flow.
+- Added /muscles to the homepage, Today actions and exercise library. Its 12 training muscle groups link to existing primary-muscle library results and the custom workout and routine flow.
 - Chrome exercised mobile layout, adding an exercise to a routine draft, and the muscle list. The build, bundle check, 162 tests and syntax check passed. No database migration or runtime dependency.
 
 ## Visual implementation Batch 5 · Today startup and release QA
@@ -424,7 +424,7 @@ History pages through four calendar weeks at a time. Exercise charts show the he
 
 - The home page retains the sample split preview. The current Workout screen offers progression and adjustments. A cross-day workout history and charts arrive at **#11**.
 - Production exercise photos are omitted pending individual rights verification.
-- Deployed URLs retain HashRouter links such as `/#/plan`.
+- Deployed URLs use clean paths such as `/plan`.
 - Brevo replaced the Resend test sender. The owner confirmed reset email delivery from the live app.
 - No rate limiting, helmet, CSRF hardening beyond SameSite=Lax + JSON-only bodies → **#20**.
 - Vitest covers nutrition, Coach and workout rules. A persistent browser suite is still planned.
@@ -436,7 +436,7 @@ History pages through four calendar weeks at a time. Exercise charts show the he
 - Own auth (argon2id + JWT access + rotating refresh in httpOnly cookies) instead of a managed service (TRD open decision #2 → decided).
 - PostgreSQL + Prisma 6; exercise muscles stored as string arrays for now (TRD suggests join tables; revisit if filtering needs it).
 - Exercise search uses case-insensitive `contains` per word (876 rows is small); `pg_trgm` later if search quality or scale needs it.
-- Frontend uses JavaScript, HashRouter, and React state with a small shared data layer.
+- Frontend uses JavaScript, BrowserRouter, and React state with a small shared data layer.
 - Express 4, Zod 3, Prisma 6 pinned deliberately.
 - Passwords require upper + lower + number + 8 chars (owner's preference over NIST-style length-only).
 - Logout asks for confirmation (owner's preference).
@@ -609,6 +609,6 @@ Batch A is in progress. The repo uses JavaScript and currently has no typecheck 
 
 ### A2 shared controls and development gallery
 
-The UI kit in src/ui uses JavaScript/JSX with strict JSDoc checking through npm run typecheck:ui. Components are grouped by controls, feedback and layout, with a common entry point. Icons use Lucide. The development-only /#/dev/ui route demonstrates the components and the production bundle excludes it.
+The UI kit in src/ui uses JavaScript/JSX with strict JSDoc checking through npm run typecheck:ui. Components are grouped by controls, feedback and layout, with a common entry point. Icons use Lucide. The development-only /dev/ui route demonstrates the components and the production bundle excludes it.
 
 Local Chrome checked gallery layout and axe accessibility at 375 and 1440 pixels, safe initial focus in confirmations, Escape dismissal, persistent error feedback and the mobile menu sheet. The next dependency is B1 and its baseline before A3 changes existing screens.

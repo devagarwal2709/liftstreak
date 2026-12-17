@@ -70,7 +70,7 @@ Background jobs (reminders, weekly reviews) via `node-cron` first, a queue (Bull
 
 | Layer | TRD choice | Actual / note |
 |---|---|---|
-| Frontend | React, TypeScript, Vite, React Router, TanStack Query | React 18, **JavaScript**, Vite 7, React Router 7 (HashRouter); TanStack Query optional |
+| Frontend | React, TypeScript, Vite, React Router, TanStack Query | React 18, **JavaScript**, Vite 7, React Router 7 (BrowserRouter); TanStack Query optional |
 | Styling | Keep the CSS-variable design system | done, `src/styles.css` |
 | Backend | Node, Express, TypeScript, Zod | Node ESM, **Express 4**, Zod 4, JavaScript |
 | Database | PostgreSQL + Prisma | Prisma **6** |
@@ -229,7 +229,7 @@ Exit: BMR matches known worked examples; floor and under-18 rules proven by test
 
 ## 7. Go live (TRD phase 2 hosting, CI)
 Scope: deploy static frontend + API + managed Postgres on a low-friction platform (choose with the owner; check current free-tier terms). Env/secrets, CORS/cookie strategy (same-site or reverse proxy; `secure` cookies),
-clean URLs with SPA fallback (or keep hash), production build config, Prisma `migrate deploy` + seed, GitHub Actions (lint/build/test), real password-reset emails via an email service (verified sender), `npm audit` review,
+clean URLs with SPA fallback, production build config, Prisma `migrate deploy` + seed, GitHub Actions (lint/build/test), real password-reset emails via an email service (verified sender), `npm audit` review,
 exercise image rights check or self-hosting, health checks. Exit: a public URL where a stranger can register, log in, and use the library; reset emails arrive.
 
 ## 8. AI coach (lite) (TRD phase 8 lite, ~45h full)
