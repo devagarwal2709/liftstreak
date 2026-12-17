@@ -71,7 +71,7 @@ export default function Nutrition() {
   }
   const [diaryVisited, setDiaryVisited] = useState(!planning)
   useEffect(() => { if (!planning) setDiaryVisited(true) }, [planning])
-  if (!ready) return <Layout back="/" backLabel="Today">{!error && <Skeleton shape="card" label="Loading nutrition…" />}</Layout>
+  if (!ready) return <Layout back="/" backLabel="Today"><h1 className="count-accessible">Nutrition</h1>{!error && <Skeleton shape="card" label="Loading nutrition…" />}</Layout>
   const restricted = nutritionStatus(profile) === 'restricted'
   const targets = restricted ? null : profile?.nutrition
 

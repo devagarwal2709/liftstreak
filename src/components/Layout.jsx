@@ -1,3 +1,4 @@
+import { useFormFeedback } from '../lib/useFormFeedback.js'
 import { Icon } from '../ui/Icon.jsx'
 import { PageContainer } from '../ui/Layout.jsx'
 import { useEffect, useRef, useState } from 'react'
@@ -13,10 +14,12 @@ import Modal from './Modal.jsx'
 
 
 export default function Layout({ onStreak, back, backLabel, backState, right, pageClass = '', children }) {
-  const { pathname, search } = useLocation()
+  useFormFeedback()
+  const { pathname, search, key } = useLocation()
   const navigate = useNavigate()
   const content = useRef(null)
   useEffect(() => {
+    if (key === "default" && document.activeElement === document.body) return
     if (document.activeElement === document.body || document.activeElement?.closest('.site-nav')) {
       content.current?.focus({ preventScroll: true })
     }
@@ -82,7 +85,7 @@ export default function Layout({ onStreak, back, backLabel, backState, right, pa
           accountMenu.current.open = false
           accountMenu.current.querySelector('summary')?.focus()
         } else if (menuOpen) { setMenuOpen(false); menuButton.current?.focus() }
-      }} className={'site-nav' + (pathname === '/muscles' ? ' atlas-navigation' : '')} aria-label="Main navigation">
+      }} className={'site-nav' + (pathname === '/muscles' ? ' atlas-navigation' : '')} aria-label="Primary">
         <div className="site-bar">
           <Link to={mode === 'new' ? '/home' : '/'} className="logo site-brand" aria-label={mode === 'new' ? 'LiftStreak homepage' : 'LiftStreak, go to Today'}><i className="brand-mark" aria-hidden="true" />LIFT<span>STREAK</span></Link>
           <button type="button" ref={menuButton} className="account-link menu-toggle" aria-expanded={menuOpen}
@@ -90,7 +93,7 @@ export default function Layout({ onStreak, back, backLabel, backState, right, pa
           <div id="site-links" className={'site-links' + (menuOpen ? ' menu-open' : '')}>
             {links.map(([to, label]) =>
               to === setupSection || (pathname === '/' && to === '/home') || (pathname === '/muscles' && to === '/exercises')
-                ? <Link className="active" aria-current="location" to={to} key={to} onClick={() => setMenuOpen(false)}>{label}</Link>
+                ? <Link className="active" aria-current="page" to={to} key={to} onClick={() => setMenuOpen(false)}>{label}</Link>
                 : <NavLink end={to === '/'} onClick={() => setMenuOpen(false)} key={to} to={to}>{label}</NavLink>
             )}
           </div>
@@ -151,7 +154,7 @@ export default function Layout({ onStreak, back, backLabel, backState, right, pa
 
       <Modal open={confirming} titleId="logout-title" descriptionId="logout-copy" onClose={cancelLogout}>
         {logoutError && <p role="alert" className="error">{logoutError}</p>}
-        <h3 className="lg" id="logout-title">Log out?</h3>
+        <h2 className="lg" id="logout-title">Log out?</h2>
         <p id="logout-copy" className="muted small">You'll need to log in again to get back to your account.</p>
         <div className="btn-row">
           <button className="btn-primary is-destructive grow" onClick={doLogout}>Yes, log out</button>
@@ -160,7 +163,7 @@ export default function Layout({ onStreak, back, backLabel, backState, right, pa
       </Modal>
 
       <Modal open={Boolean(pendingImport && user?.privacyConsentAt !== null)} titleId="local-import-title" descriptionId="local-import-description">
-        <h3 className="lg" id="local-import-title">Copy your browser data to this account?</h3>
+        <h2 className="lg" id="local-import-title">Copy your browser data to this account?</h2>
         <p id="local-import-description" className="muted small">Bring your saved profile, workouts, meals, measurements, favourites and training preferences into this empty account. You can then access them on other devices.</p>
         {importCounts?.length > 0 && <p className="muted small">Ready to copy · {importCounts.map(([count, label]) =>
           count + ' ' + label + (count === 1 ? '' : 's')).join(' · ')}</p>}

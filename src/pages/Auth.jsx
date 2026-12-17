@@ -1,6 +1,6 @@
 import { Icon } from '../ui/Icon.jsx'
 import { PageHeader } from '../ui/Layout.jsx'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useAccountData } from '../lib/accountData.jsx'
 import { Navigate, Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import Layout from '../components/Layout.jsx'
@@ -49,6 +49,12 @@ export default function Auth({ mode }) {
   const [notice, setNotice] = useState(location.state?.notice || '')
   const [busy, setBusy] = useState(false)
   const submitting = useRef(false)
+  const form = useRef(null)
+  useEffect(() => {
+    if (!busy && (error || Object.values(issues).some(Boolean)) && !form.current?.matches(":invalid")) {
+      form.current?.querySelector('[aria-invalid="true"], .error[role="alert"]')?.focus()
+    }
+  }, [busy, error, issues])
 
   const needsStrongPassword = m.password && mode !== 'login'
   const passwordOk = !needsStrongPassword || RULES.every(([, test]) => test(password))
@@ -112,7 +118,7 @@ export default function Auth({ mode }) {
       <section className="card auth-panel" aria-labelledby="account-title">
         <PageHeader className="auth-heading" id="account-title" title={m.title} description={m.detail} />
 
-        <form className="auth-form" onSubmit={submit} onInvalid={event => {
+        <form ref={form} className="auth-form" onSubmit={submit} onInvalid={event => {
           const { name, validationMessage } = event.target
           setIssues(current => ({ ...current, [name]: validationMessage }))
         }}>
@@ -151,7 +157,7 @@ export default function Auth({ mode }) {
             </>
           )}
           {mode === 'reset' && !token && <div className="error">This link is missing its token. Request a new one.</div>}
-          {error && <div className="error" role="alert">{error}</div>}
+          {error && <div className="error" tabIndex={-1} role="alert">{error}</div>}
 
           {mode === 'register' && <label className="privacy-consent"><input type="checkbox" name="consent" required checked={consent} aria-invalid={!!issues.consent}
             aria-describedby={issues.consent ? 'consent-error' : undefined} onChange={e => { clearIssue('consent'); setConsent(e.target.checked) }} /> I agree to LiftStreak processing my workout and nutrition data as described in the <Link to="/privacy">privacy notice</Link>.</label>}

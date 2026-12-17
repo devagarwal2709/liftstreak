@@ -53,7 +53,7 @@ export default function Onboarding() {
   const nutrition = params.get('setup') === 'nutrition'
   const restart = params.get('restart') === 'training'
   const draftKey = 'gf-setup-draft-' + JSON.stringify([user?.id ?? 'guest', nutrition ? 'nutrition' : 'training', restart])
-  if (!ready) return <Layout back="/" backLabel="Today">{!error && <p className="muted">Loading your profile…</p>}</Layout>
+  if (!ready) return <Layout back="/" backLabel="Today"><h1 className="count-accessible">Loading your profile…</h1>{!error && <p className="muted">Loading your profile…</p>}</Layout>
   return <OnboardingForm key={draftKey + params.get('days')} days={params.get('days')} draftKey={draftKey} saved={profile} saveProfile={saveProfile} nutrition={nutrition} restart={restart} favourites={favourites} />
 }
 
@@ -100,6 +100,9 @@ function OnboardingForm({ days, saved, saveProfile, nutrition, restart, draftKey
     formElement.current?.querySelector('[data-invalid-target]')?.focus()
   }, [errors, step])
   const [saveError, setSaveError] = useState('')
+  useEffect(() => {
+    if (saveError) formElement.current?.querySelector('[data-save-error]')?.focus()
+  }, [saveError])
   const [saving, setSaving] = useState(false)
   const set = (k, v) => {
     setForm(f => ({ ...f, [k]: v }))
@@ -194,7 +197,8 @@ function OnboardingForm({ days, saved, saveProfile, nutrition, restart, draftKey
               <div className="radio-group" role="group" aria-labelledby={'setup-' + q.key}
                 aria-describedby={'setup-hint-' + q.key + (errors[q.key] ? ' setup-error-' + q.key : '')}>
                 {q.opts.map(([v, t, d], index) => (
-                  <button type="button" key={v} aria-pressed={form[q.key] === v}
+                  <button type="button" key={v} aria-invalid={errors[q.key] || undefined}
+                    aria-describedby={errors[q.key] ? 'setup-error-' + q.key : undefined} aria-pressed={form[q.key] === v}
                     data-invalid-target={errors[q.key] && index === 0 ? '' : undefined}
                     className={'radio-card' + (form[q.key] === v ? ' selected' : '')} onClick={() => set(q.key, v)}>
                     <span className="radio-title">{t}</span><span className="radio-desc">{d}</span>
@@ -286,7 +290,7 @@ function OnboardingForm({ days, saved, saveProfile, nutrition, restart, draftKey
               <Field label="Preferred cuisine (optional)">{attrs => <input {...attrs} className="search-input" maxLength={100} value={form.cuisine} onChange={e => set('cuisine', e.target.value)}  />}</Field>
             </div>
           </section>}
-          {saveError && <p className="error" role="alert">{saveError}</p>}
+          {saveError && <p tabIndex={-1} data-save-error className="error" role="alert">{saveError}</p>}
           <div className="btn-row">
             {!nutrition && step > 0 && <button className="btn-ghost" disabled={saving} type="button" onClick={() => {
               setErrors({}); setSaveError(''); setStep(step - 1)

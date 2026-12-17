@@ -156,6 +156,7 @@ function WorkoutDay({ historical, date, preview, data, onDayChange, profile, fav
   const savingLock = useRef(false)
   const [focusAfterLog, setFocusAfterLog] = useState(null)
   const [saveError, setSaveError] = useState('')
+  const [invalidField, setInvalidField] = useState(null)
   const lifts = session?.prescription?.exercises.filter(exercise => !exercise.timed).map(exercise => exercise.id).join(',')
 
   useEffect(() => {
@@ -378,30 +379,45 @@ function WorkoutDay({ historical, date, preview, data, onDayChange, profile, fav
     return true
   }
 
+  function invalidSet(field, message) {
+    setInvalidField(field)
+    setSaveError(message)
+    const input = document.getElementById('set-' + field)
+    const details = input?.closest('details')
+    if (details) details.open = true
+    input?.focus()
+  }
+  function setValidation(field, hint) {
+    const invalid = Boolean(saveError && invalidField === field)
+    return { 'aria-invalid': invalid, 'aria-describedby': [hint, invalid && 'set-error'].filter(Boolean).join(' ') || undefined }
+  }
+
   async function finishSet(skip) {
     if (!pending || saving) return
     const { id, idx } = pending
     const completedReps = Number(reps)
     if (!Number.isInteger(completedReps) || completedReps < 1 || completedReps > 999) {
-      setSaveError('Enter the reps you completed, from 1 to 999.')
+      invalidSet('reps', 'Enter the reps you completed, from 1 to 999.')
       return
     }
     const w = skip || weight === '' ? null : Number(weight)
     if (w !== null && (!Number.isFinite(w) || w < 0)) {
-      setSaveError('Enter a weight of zero or more, or skip the weight.')
+      invalidSet('weight', 'Enter a weight of zero or more, or skip the weight.')
       return
     }
     const effort = rpe === '' ? null : Number(rpe)
     if (effort !== null && (!Number.isInteger(effort) || effort < 1 || effort > 10)) {
-      setSaveError('Enter an effort from 1 to 10, or leave it blank.')
+      invalidSet('rpe', 'Enter an effort from 1 to 10, or leave it blank.')
       return
     }
+    setInvalidField(null)
     if (!await logWorkingSet(id, idx, { weight: w, reps: completedReps, rpe: effort }, pending.editing)) return
     setPending(null)
   }
 
   function changeDetailed(field, value) {
     const setters = { weight: setWeight, reps: setReps, rpe: setRpe }
+    if (invalidField === field) { setInvalidField(null); setSaveError('') }
     setters[field](value)
     if (pending && !pending.editing) writeSetFields(draftFor(pending.id, pending.idx), { weight, reps, rpe, [field]: value })
   }
@@ -575,26 +591,26 @@ function WorkoutDay({ historical, date, preview, data, onDayChange, profile, fav
           <p className="muted small">Record the reps you completed. Weight is optional.</p>
           <label className="mono-label tight" htmlFor="set-reps">Reps completed</label>
           <div className="input-row">
-            <input id="set-reps" className="input-field" type="number" inputMode="numeric" min="1" max="999" step="1"
+            <input id="set-reps" {...setValidation("reps")} className="input-field" type="number" inputMode="numeric" min="1" max="999" step="1"
               value={reps} disabled={saving} onChange={e => changeDetailed('reps', e.target.value)} onKeyDown={e => e.key === 'Enter' && finishSet(false)} />
           </div>
           <label className="mono-label tight" htmlFor="set-weight">Weight lifted</label>
           <div className="input-row">
-            <input id="set-weight" className="input-field" type="number" inputMode="decimal" min="0" placeholder="0" value={weight}
+            <input id="set-weight" {...setValidation("weight")} className="input-field" type="number" inputMode="decimal" min="0" placeholder="0" value={weight}
               disabled={saving} onChange={e => changeDetailed('weight', e.target.value)} onKeyDown={e => e.key === 'Enter' && finishSet(false)} />
             <div className="unit-badge">kg</div>
           </div>
           <details className="set-effort" key={pending?.id + ':' + pending?.idx + ':' + pending?.editing}
             open={pending?.editing && entries[pending.id].sets[pending.idx].rpe != null}>
             <summary>Effort rating (optional)</summary>
-            <label className="mono-label tight" htmlFor="set-rpe">Effort (RPE)</label>
             <p className="muted small" id="set-rpe-help">Rate the set from 1 to 10. A 10 means you couldn’t do another rep.</p>
+            <label className="mono-label tight" htmlFor="set-rpe">Effort (RPE)</label>
             <div className="input-row">
-              <input id="set-rpe" aria-describedby="set-rpe-help" className="input-field" type="number" inputMode="numeric" min="1" max="10" step="1"
+              <input id="set-rpe" {...setValidation("rpe", "set-rpe-help")} className="input-field" type="number" inputMode="numeric" min="1" max="10" step="1"
                 value={rpe} placeholder="1–10" disabled={saving} onChange={e => changeDetailed('rpe', e.target.value)} />
             </div>
           </details>
-          {pending && saveError && <p className="error" role="alert">{saveError}</p>}
+          {pending && saveError && <p id="set-error" className="error" role="alert">{saveError}</p>}
           <div className="btn-row">
             <button className="btn-primary grow" disabled={saving} onClick={() => finishSet(false)}>{saving ? 'Saving…' : pending?.editing ? 'Save changes' : 'Done'}</button>
             {pending?.editing ? <button className="btn-ghost is-destructive" disabled={saving}

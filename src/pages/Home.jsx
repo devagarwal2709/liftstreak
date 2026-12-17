@@ -203,6 +203,8 @@ export default function Home() {
   }
   return (
     <Layout onStreak={setStreak} pageClass="home-page">
+      {(authError || !ready || !current || (current.failed && !customDraft?.sessionId)) &&
+        <h1 className="count-accessible">Today</h1>}
       {content}
     </Layout>
   )

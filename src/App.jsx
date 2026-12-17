@@ -72,11 +72,11 @@ class Boundary extends Component {
   render() {
     if (this.state.error) {
       return (
-        <div style={{ padding: 24, color: '#F0EFED', fontFamily: 'monospace' }}>
-          <h2>Something broke on this page</h2>
+        <main style={{ padding: 24, color: '#F0EFED', fontFamily: 'monospace' }}>
+          <h1>Something broke on this page</h1>
           <p>Reload the page to try again.</p>
           <a href="#/" onClick={() => window.location.reload()} style={{ color: '#F5A623' }}>Reload</a>
-        </div>
+        </main>
       )
     }
     return this.props.children
@@ -110,10 +110,10 @@ export default function App() {
           <Route path="/home" element={<PublicHome />} />
           <Route path="/onboarding" element={<Onboarding />} />
           <Route path="/plan" element={<Plan />} />
-          <Route path="/body-progress" element={<Suspense fallback={<main className="page"><Skeleton label="Loading progress…" shape="list" rows={6} /></main>}><BodyProgress /></Suspense>} />
-          <Route path="/history" element={<Suspense fallback={<main className="page"><Skeleton label="Loading history…" shape="list" rows={6} /></main>}><History /></Suspense>} />
+          <Route path="/body-progress" element={<Suspense fallback={<main className="page"><h1 className="count-accessible">Loading progress…</h1><Skeleton label="Loading progress…" shape="list" rows={6} /></main>}><BodyProgress /></Suspense>} />
+          <Route path="/history" element={<Suspense fallback={<main className="page"><h1 className="count-accessible">Loading history…</h1><Skeleton label="Loading history…" shape="list" rows={6} /></main>}><History /></Suspense>} />
           <Route path="/workout" element={<Workout />} />
-          <Route path="/muscles" element={<Suspense fallback={<main className="page"><Skeleton label="Opening muscle explorer…" shape="list" rows={6} /></main>}><MuscleExplorer /></Suspense>} />
+          <Route path="/muscles" element={<Suspense fallback={<main className="page"><h1 className="count-accessible">Opening muscle explorer…</h1><Skeleton label="Opening muscle explorer…" shape="list" rows={6} /></main>}><MuscleExplorer /></Suspense>} />
           <Route path="/exercises" element={<Exercises />} />
           <Route path="/exercises/:slug" element={<Exercise />} />
           <Route path="/nutrition" element={<Nutrition />} />
