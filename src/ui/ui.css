@@ -15,7 +15,8 @@
 .ui-button:active{transform:translateY(1px)}
 .ui-button:disabled{cursor:default;background:var(--color-surface-raised);color:var(--color-text-muted);border:1px dashed var(--color-border-strong)}
 .ui-button[aria-busy=true] .ui-button-content{opacity:0}
-.ui-spinner{position:absolute;animation:ui-spin 1s linear infinite}
+.ui-spinner{position:absolute}
+@media(prefers-reduced-motion:no-preference){html:not([data-motion="reduced"]) .ui-spinner{animation:ui-spin 1s linear infinite}}
 @keyframes ui-spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.ui-spinner{animation:none}}
 .ui-control{font-family:var(--font-ui);appearance:none}
@@ -61,8 +62,6 @@ html:has(.ui-dialog[open]){overflow:hidden;scrollbar-gutter:stable}
 .ui-container{max-width:var(--container-app);padding:var(--space-6) var(--gutter);margin:auto;width:100%}
 .ui-container[data-width=reading]{max-width:var(--container-reading)}
 .ui-container[data-width=narrow]{max-width:var(--container-narrow)}
-.ui-skeleton span{display:block;min-height:var(--space-4);border-radius:var(--radius-sm);background:var(--color-surface-raised)}
-.ui-skeleton[data-shape=card] span{min-height:var(--space-20)}
 .ui-gallery section{margin-block:var(--space-8)}
 .ui-header{position:sticky;top:0;z-index:var(--z-header);min-height:var(--header-h);background:var(--color-bg);border-bottom:1px solid var(--color-border);display:flex;align-items:center;justify-content:space-between;padding-inline:var(--gutter)}
 .ui-header nav a{display:inline-flex;align-items:center;min-height:var(--control-h-md);padding-inline:var(--space-2)}

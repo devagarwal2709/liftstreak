@@ -1,5 +1,7 @@
+import { Skeleton } from '../ui/Feedback.jsx'
 import { useEffect, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { PageLink as Link } from '../components/MotionLink.jsx'
+import { useSearchParams } from 'react-router-dom'
 import DietPlan from '../components/DietPlan.jsx'
 import MealDiary from '../components/MealDiary.jsx'
 import Layout from '../components/Layout.jsx'
@@ -67,7 +69,7 @@ export default function Nutrition() {
   }
   const [diaryVisited, setDiaryVisited] = useState(!planning)
   useEffect(() => { if (!planning) setDiaryVisited(true) }, [planning])
-  if (!ready) return <Layout back="/" backLabel="Today">{!error && <p className="muted" role="status">Loading nutrition…</p>}</Layout>
+  if (!ready) return <Layout back="/" backLabel="Today">{!error && <Skeleton shape="card" label="Loading nutrition…" />}</Layout>
   const restricted = nutritionStatus(profile) === 'restricted'
   const targets = restricted ? null : profile?.nutrition
 

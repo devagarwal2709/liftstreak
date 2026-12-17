@@ -1,3 +1,4 @@
+import { Skeleton } from './ui/Feedback.jsx'
 import { Component, lazy, Suspense, useLayoutEffect } from 'react'
 import { Link, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { useAuth } from './lib/AuthProvider.jsx'
@@ -108,10 +109,10 @@ export default function App() {
           <Route path="/home" element={<PublicHome />} />
           <Route path="/onboarding" element={<Onboarding />} />
           <Route path="/plan" element={<Plan />} />
-          <Route path="/body-progress" element={<Suspense fallback={<p role="status">Loading progress…</p>}><BodyProgress /></Suspense>} />
-          <Route path="/history" element={<Suspense fallback={<p role="status">Loading history…</p>}><History /></Suspense>} />
+          <Route path="/body-progress" element={<Suspense fallback={<main className="page"><Skeleton label="Loading progress…" shape="list" rows={6} /></main>}><BodyProgress /></Suspense>} />
+          <Route path="/history" element={<Suspense fallback={<main className="page"><Skeleton label="Loading history…" shape="list" rows={6} /></main>}><History /></Suspense>} />
           <Route path="/workout" element={<Workout />} />
-          <Route path="/muscles" element={<Suspense fallback={<p role="status">Opening muscle explorer…</p>}><MuscleExplorer /></Suspense>} />
+          <Route path="/muscles" element={<Suspense fallback={<main className="page"><Skeleton label="Opening muscle explorer…" shape="list" rows={6} /></main>}><MuscleExplorer /></Suspense>} />
           <Route path="/exercises" element={<Exercises />} />
           <Route path="/exercises/:slug" element={<Exercise />} />
           <Route path="/nutrition" element={<Nutrition />} />

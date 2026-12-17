@@ -1,3 +1,5 @@
+import { Count } from '../ui/Progress.jsx'
+import { Skeleton } from '../ui/Feedback.jsx'
 import { useEffect, useState } from 'react'
 import { displayDate, validDateKey } from '../lib/displayDate.js'
 import { customSessions } from '../lib/customSessions.js'
@@ -25,8 +27,8 @@ const views = [['log', 'Workout log'], ['calendar', 'Calendar'], ['exercise', 'E
 
 function Bars({ rows, unit }) {
   const max = Math.max(1, ...rows.map(row => row.value))
-  return <ul className="history-bars">{rows.map(({ name, value }) => <li key={name}>
-    <span>{name}</span><span className="history-track" aria-hidden="true"><i style={{ width: (100 * value / max) + '%' }} /></span><strong>{value}{unit && ' ' + unit}</strong>
+  return <ul className="history-bars">{rows.map(({ name, value }, index) => <li key={name}>
+    <span>{name}</span><span className="history-track" aria-hidden="true"><i style={{ width: (100 * value / max) + '%' }} /></span><strong>{index < 12 ? <Count target={value} /> : value}{unit && ' ' + unit}</strong>
   </li>)}</ul>
 }
 
@@ -79,7 +81,7 @@ function Results({ days, trends, weeks, refresh, selectedDate, selectedSession, 
   const workingSets = days.flatMap(day=>day.lifts).reduce((count,lift)=>count+lift.sets.length,0)
   const workouts = days.filter(day=>day.lifts.length).length
   return <>
-    {view !== 'calendar' && <p>{workouts} {workouts===1?'workout':'workouts'} · {workingSets} working {workingSets===1?'set':'sets'} in this period</p>}
+    {view !== 'calendar' && <p><Count target={workouts} /> {workouts===1?'workout':'workouts'} · <Count target={workingSets} /> working {workingSets===1?'set':'sets'} in this period</p>}
     {view === 'exercise' && !trends.size && <ViewStatus title="No exercise results in this period">Log a working set to see progress here.</ViewStatus>}
     {view === 'exercise' && !!trends.size && <section className="card"><h2>Exercise progress</h2>
       <div className="history-filters"><label>Exercise<select value={slug} onChange={e => updateParams({ exercise: e.target.value })}>
@@ -264,7 +266,7 @@ export default function History() {
         {d.changes.map(c=><p key={c.date}>{label(c.date)} · {c.details.join(' · ')}</p>)}
         <CoachLink kind="change" date={d.source}>Why did my plan change?</CoachLink>
       </details>)}</section>}
-    {view !== 'body' && (!current ? <ViewStatus kind="loading" title="Loading history…" /> : current.error ?
+    {view !== 'body' && (!current ? <Skeleton shape="list" label="Loading history…" /> : current.error ?
       <ViewStatus kind="error" title="Couldn’t load workout history" retry={() => { setResult(null); setRetry(n => n + 1) }}>{current.error}</ViewStatus>
       : (view !== 'calendar' || (openDay && calendarDays.some(day => day.date === openDay))) &&
         <Results {...history} days={view === 'calendar' ? calendarDays : history.days} view={view} today={today} revision={retry} focusDate={openDay}
@@ -275,7 +277,7 @@ export default function History() {
         onMetric={measurement => updateParams({ measurement })}
         edit={date => navigate('/body-progress?' + historyParams(new URLSearchParams(), { date, measurement: params.get('measurement') }),
           { state: { historyReturn: '/history?' + params } })} />
-        : <ViewStatus kind="loading" title="Loading measurements…" />}
+        : <Skeleton shape="list" label="Loading measurements…" />}
     <Link className="btn-ghost sm" to="/body-progress">Log a body measurement</Link></>}
   </Layout>
 }

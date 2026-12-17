@@ -1,3 +1,5 @@
+import { Count } from '../ui/Progress.jsx'
+import { Skeleton } from '../ui/Feedback.jsx'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import DailyNutrients from './DailyNutrients.jsx'
@@ -147,7 +149,7 @@ function DailyIntake({ entries, targets, date, today, canSetTargets }) {
     </header>
     <div className="daily-energy">
       <div><span className="muted small">Calories logged</span>
-        <p><strong>{entries.length > 0 && energy.missing === entries.length ? 'Unknown' : formatAmount(energy.total, 'kcal')}</strong>
+        <p><strong>{entries.length > 0 && energy.missing === entries.length ? 'Unknown' : <Count target={energy.total} format={n => formatAmount(n, 'kcal')} />}</strong>
           {!knownEnergy && energy.missing < entries.length && <span className="muted small"> · Partial total</span>}</p>
         {!knownEnergy && <p className="muted small">{energy.missing} {energy.missing === 1 ? 'item has' : 'items have'} no calorie data.</p>}
       </div>
@@ -162,7 +164,7 @@ function DailyIntake({ entries, targets, date, today, canSetTargets }) {
         const target = targets?.[label.toLowerCase()]
         const known = !entries.length || missing < entries.length
         return <div key={label}><dt>{label}</dt><dd>
-          <strong>{known ? formatAmount(total, 'g') : 'Unknown'}</strong>{target > 0 && <span className="muted small"> / {formatAmount(target, 'g')}</span>}
+          <strong>{known ? <Count target={total} format={n => formatAmount(n, 'g')} /> : 'Unknown'}</strong>{target > 0 && <span className="muted small"> / {formatAmount(target, 'g')}</span>}
           {target > 0 && missing === 0 && <progress aria-label={label + ' target progress'} value={Math.min(total, target)} max={target} />}
           {missing > 0 && known && <small className="muted">Partial total</small>}
         </dd></div>
@@ -234,7 +236,7 @@ function Day({ date, today, targets, canSetTargets, draft, updateDraft, busy, se
   const save = (kind, name, items) => mutate(JSON.stringify([kind, name, items]), id =>
     data.saveMealPreset({ id: id(0), kind, name, items }), kind === 'food' ? 'Custom food saved.' : 'Meal saved for reuse.')
   if (!diary) return error ? <ViewStatus kind="error" title="Couldn’t load your food diary" retry={() => { setError(''); setRetry(n => n + 1) }}>{error}</ViewStatus> :
-    <ViewStatus kind="loading" title="Loading meals…" />
+    <Skeleton shape="list" label="Loading meals…" />
   return <>
     <DailyIntake entries={diary.entries} date={date} today={today} targets={targets} canSetTargets={canSetTargets} />
     {refreshFailed && <p className="notice" role="status">Your change is saved. <button type="button" className="amber-link" disabled={busy} onClick={async () => {

@@ -1,7 +1,9 @@
+import { Skeleton } from '../ui/Feedback.jsx'
 import { useEffect, useState } from 'react'
 import { usePageTitle } from '../lib/usePageTitle.js'
 import { visitorMode } from '../lib/guestActivity.js'
-import { Link, useSearchParams } from 'react-router-dom'
+import { PageLink as Link } from '../components/MotionLink.jsx'
+import { useSearchParams } from 'react-router-dom'
 import { DAYS, SPLITS } from '../data.js'
 import Layout from '../components/Layout.jsx'
 import TrainingCarousel from '../components/TrainingCarousel.jsx'
@@ -56,7 +58,7 @@ function todayAction({ session, plan, today, customDraft, hasWorkoutRecords, has
   return null
 }
 
-function Today({ action, plan, today, history, retryHistory, historyPending, start }) {
+function Today({ streak, action, plan, today, history, retryHistory, historyPending, start }) {
   const rest = action.title === 'Rest day'
   const quickLinks = [[customWorkout, rest || !plan ? 'Log a workout' : 'Log a custom workout'],
     ['/nutrition?view=diary', 'Log food'], ['/history', 'Training history']].filter(([to]) => to !== action.to)
@@ -82,9 +84,9 @@ function Today({ action, plan, today, history, retryHistory, historyPending, sta
       <div className="between"><h2 id="today-week-title">This week</h2>
         {action.to !== '/plan' && <Link className="nav-link" to="/plan">View plan <span aria-hidden="true">→</span></Link>}
       </div>
-      {historyPending ? <ViewStatus kind="loading" title="Loading weekly activity…" /> : retryHistory
+      {historyPending ? <Skeleton shape="list" label="Loading weekly activity…" /> : retryHistory
         ? <ViewStatus kind="error" title="Weekly activity couldn’t load" retry={retryHistory} />
-        : <TrainingWeek days={currentWeekDays(plan, today)} today={today} history={history} start={start} />}
+        : <TrainingWeek streak={streak} days={currentWeekDays(plan, today)} today={today} history={history} start={start} />}
     </section>}
     <nav className="today-links" aria-label="Quick actions">
       <h2>Quick actions</h2>
@@ -109,11 +111,13 @@ function StartupStatus({ accountReady, activityReady }) {
     <ol>{checks.map(([name, done], i) => <li key={name} aria-current={!done && (i === 0 || checks[i-1][1]) ? 'step' : undefined}>
       <span aria-hidden="true">{done ? '✓' : '○'}</span> {name}<span className="count-accessible">{done ? ' complete' : ' pending'}</span>
     </li>)}</ol>
-    <ViewStatus kind={slow ? 'error' : 'loading'}
+    {!slow ? <><Skeleton label="Loading Today…" shape="card" />
+      Checking your saved activity. <Link to="/home" className="amber-link">Open the public homepage</Link>
+    </> : <ViewStatus kind={slow ? 'error' : 'loading'}
     title={slow ? 'Today is taking longer than usual' : 'Loading Today…'}
     retry={slow ? () => window.location.reload() : undefined}>
     Checking your saved activity. <Link to="/home" className="amber-link">Open the public homepage</Link>
-  </ViewStatus></section>
+  </ViewStatus>}</section>
 }
 
 export default function Home() {
@@ -121,6 +125,7 @@ export default function Home() {
   const { user, loading: authLoading, error: authError } = useAuth()
   const [today] = useLocalDate()
   const [snapshot, setSnapshot] = useState(null)
+  const [streak, setStreak] = useState(null)
   const [weekly, setWeekly] = useState(null)
   const [weekAttempt, setWeekAttempt] = useState(0)
   const [attempt, setAttempt] = useState(0)
@@ -187,7 +192,7 @@ export default function Home() {
       Try again to check your saved activity, or open the <Link to="/home" className="amber-link">public homepage</Link>.
     </ViewStatus>
   } else if (action) {
-    content = <Today action={action}
+    content = <Today streak={streak} action={action}
       plan={current.plan} today={today} history={week?.records} historyPending={trained && !week} start={profile?.planStartDate}
       retryHistory={week?.error ? () => setWeekAttempt(value => value + 1) : undefined}
       />
@@ -195,7 +200,7 @@ export default function Home() {
     content = <Landing />
   }
   return (
-    <Layout pageClass="home-page">
+    <Layout onStreak={setStreak} pageClass="home-page">
       {content}
     </Layout>
   )

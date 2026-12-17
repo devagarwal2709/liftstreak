@@ -10,8 +10,6 @@ export function Tag({children,tone='neutral'}){return <span className="ui-tag" d
 export function EmptyState({title,children,action,icon}){return <section className="ui-card">{icon}<h2>{title}</h2><p>{children}</p>{action}</section>}
 /** @param {{message:string,retry:Node}} props */
 export function ErrorState({message,retry}){return <section className="ui-card"><p role="alert">{message}</p>{retry}</section>}
-/** @param {{shape?:'text'|'list'|'card',label:string}} props */
-export function Skeleton({shape='text',label}){return <div role="group" className="ui-skeleton" data-shape={shape} aria-busy="true" aria-label={label}>{Array.from({length:shape==='list'?3:1},(_,i)=><span key={i}/>)}</div>}
 /** @param {{children:Node,variant?:'app'|'reading'|'narrow'}} props */
 export function PageContainer({variant='app',children}){return <div className="ui-container" data-width={variant}>{children}</div>}
 /** @param {{title:string,back?:Node,eyebrow?:string,description?:string,actions?:Node}} props */

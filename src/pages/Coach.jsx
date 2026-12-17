@@ -1,3 +1,4 @@
+import { Skeleton } from '../ui/Feedback.jsx'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { displayDate, validDateKey } from '../lib/displayDate.js'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
@@ -250,7 +251,7 @@ function CoachChat({ context, clearContext }) {
       <aside className="coach-sidebar card" aria-label="Saved chats">
         <button type="button" className="btn-ghost" onClick={newChat} disabled={busy || deciding}><span aria-hidden="true">＋</span> New chat</button>
         <h2>Saved chats</h2>
-        {chatList === 'loading' && <p role="status" className="muted small">Loading saved chats…</p>}
+        {chatList === 'loading' && <Skeleton shape="list" label="Loading saved chats…" />}
         {chatList === 'error' && <ViewStatus kind="error" title="Couldn’t load saved chats" retry={() => setRetryList(n => n + 1)} />}
         {chatList === 'ready' && !chats.length && <p className="muted small">Your chats will appear here.</p>}
         {chats.map(chat => (

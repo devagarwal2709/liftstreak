@@ -1,3 +1,4 @@
+import { Skeleton } from '../ui/Feedback.jsx'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigationType, useSearchParams } from 'react-router-dom'
 import Layout from '../components/Layout.jsx'
@@ -261,8 +262,9 @@ export default function Exercises() {
       {error && <ViewStatus kind="error" title="Couldn’t load exercises" retry={() => setRetry(n => n + 1)}>{error}</ViewStatus>}
 
       <div className="library-results-bar">
-        <p role="status" aria-busy={busy}>{busy && !items.length ? 'Loading exercises…' : error ? '' : `${items.length} of ${total} ${total === 1 ? 'exercise' : 'exercises'}`}</p>
+        {!busy && <p role="status">{error ? '' : items.length + ' of ' + total + (total === 1 ? ' exercise' : ' exercises')}</p>}
       </div>
+      {busy && (!items.length || waitingForQuery) && <Skeleton shape="card" rows={8} label="Loading exercises…" />}
       {!error && !waitingForQuery && <div className="library-grid" aria-busy={busy}>
         {items.map(e => {
           const saved = favourites?.includes(e.slug) ?? false

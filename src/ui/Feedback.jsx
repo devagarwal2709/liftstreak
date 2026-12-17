@@ -1,5 +1,14 @@
 import { useId, useRef, useEffect, useState, createContext, useContext } from 'react'
+import { useMotionAllowed, useVisible } from '../lib/useMotionAllowed.js'
 import { Button, Field, TextInput, ChoiceOption, ChoiceGroup } from './Controls.jsx'
+
+/** @param {{shape?:'text'|'row'|'list'|'card',label:string,rows?:number}} props */
+export function Skeleton({ shape = 'text', label, rows = shape === 'list' ? 4 : 1 }) {
+  return <div className="ui-skeleton" data-shape={shape} aria-busy="true">
+    <span className="count-accessible" role="status">{label}</span>
+    {Array.from({ length: Math.min(rows, 12) }, (_, i) => <i key={i} aria-hidden="true" />)}
+  </div>
+}
 
 /** @typedef {import('react').ReactNode} Node */
 /** @param {{open:boolean,title:string,description?:string,onClose:()=>void,children:Node,dismissible?:boolean,size?:'sm'|'md'|'lg'}} props */
@@ -30,17 +39,27 @@ export function useToast(){
 /** @param {{notice:Notice,close:()=>void}} props */
 function Toast({notice,close}){
   const [hover,setHover]=useState(false),[focus,setFocus]=useState(false)
+  const allowed = useMotionAllowed()
+  const visible = useVisible()
+  const [leaving, setLeaving] = useState(false)
+  const dismiss = () => setLeaving(true)
   const remaining=useRef(6000)
   const finish=useRef(close)
   finish.current=close
   useEffect(()=>{
+    if (!visible) return
+    if (leaving) {
+      if (!allowed) return finish.current()
+      const timeout = setTimeout(() => finish.current(), 150)
+      return () => clearTimeout(timeout)
+    }
     if(hover || focus || notice.error)return
     const start=Date.now()
-    const timer=setTimeout(()=>finish.current(),remaining.current)
+    const timer=setTimeout(dismiss,remaining.current)
     return ()=>{clearTimeout(timer);remaining.current-=Date.now()-start}
-  },[hover,focus,notice.error])
-  return <div className="ui-card" role={notice.error?'alert':undefined} onMouseEnter={()=>setHover(true)} onMouseLeave={()=>setHover(false)} onFocus={()=>setFocus(true)} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setFocus(false)}}>
-    {notice.text} {notice.action && <Button onClick={()=>{notice.action?.run();close()}}>{notice.action.label}</Button>} <Button variant="link" onClick={close}>Dismiss</Button></div>
+  },[hover,focus,notice.error,visible,allowed,leaving])
+  return <div className="ui-card motion-toast" data-leaving={leaving || undefined} role={notice.error?'alert':undefined} onMouseEnter={()=>setHover(true)} onMouseLeave={()=>setHover(false)} onFocus={()=>setFocus(true)} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setFocus(false)}}>
+    {notice.text} {notice.action && <Button onClick={()=>{notice.action?.run();dismiss()}}>{notice.action.label}</Button>} <Button variant="link" onClick={dismiss}>Dismiss</Button></div>
 }
 /** @param {{children:Node}} props */
 export function ToastProvider({children}){

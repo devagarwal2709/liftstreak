@@ -1,3 +1,4 @@
+import { Count, ProgressRing } from '../ui/Progress.jsx'
 import { useEffect } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { DAYS } from '../data.js'
@@ -5,7 +6,7 @@ import { mondayOf } from '../lib/behaviour.js'
 import { shiftDate } from '../lib/bodyProgress.js'
 import { scheduledSessionStatus } from '../lib/workoutPlan.js'
 
-export default function TrainingWeek({ days, today, history, start }) {
+export default function TrainingWeek({ streak, days, today, history, start }) {
   const { pathname } = useLocation()
   const [params] = useSearchParams()
   const focus = pathname === '/plan' ? params.get('day') : null
@@ -28,7 +29,10 @@ export default function TrainingWeek({ days, today, history, start }) {
   const completed = planned.filter(day => day.status === 'Completed').length
   return <>
     {history && planned.length > 0 && <p className="training-week-summary">
-      <strong>{completed} of {planned.length}</strong> planned workouts complete
+      {pathname === '/' && <ProgressRing value={completed / planned.length} />}
+      <span><strong><Count target={completed} /> of {planned.length}</strong> planned workouts complete
+        {streak != null && <span className="week-streak">Training streak · <Count target={streak} /> sessions</span>}
+      </span>
     </p>}
     <ol className="training-week">
       {week.map(day => <li key={day.date} aria-current={day.date === today ? 'date' : undefined}
