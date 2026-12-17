@@ -21,6 +21,8 @@
     "lint": "node scripts/check-syntax.js",
     "typecheck:ui": "tsc -p jsconfig.ui.json",
     "docs:nav": "node scripts/nav-map.mjs",
+    "check:routes": "node e2e/routes-check.mjs",
+    "check:motion": "node e2e/motion-check.mjs",
     "audit": "node e2e/audit/run.mjs smoke",
     "audit:full": "node e2e/audit/run.mjs full",
     "audit:stress": "node e2e/audit/run.mjs stress"

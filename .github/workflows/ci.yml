@@ -41,6 +41,14 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: node scripts/check-bundle.js
+      - name: Locate runner Chrome
+        run: |
+          chrome="$(command -v google-chrome)"
+          "$chrome" --version
+          echo "AUDIT_CHROME=$chrome" >> "$GITHUB_ENV"
+      - run: npm run check:routes
+      - run: npm run check:motion
+      - run: npm run audit
       - run: npm run db:deploy
       - run: npm run db:bootstrap
       - name: Check account controls on the disposable database
@@ -68,3 +76,10 @@ jobs:
           app_pid=$!
           trap 'kill "$app_pid" 2>/dev/null || true' EXIT
           node scripts/check-deployment.js
+      - name: Upload audit evidence on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: liftstreak-smoke-report
+          path: e2e/audit/report/
+          if-no-files-found: ignore
