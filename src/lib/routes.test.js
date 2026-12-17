@@ -9,6 +9,13 @@ describe('account navigation', () => {
     expect(returnDestination('/exercises/Barbell_Bench_Press')).toBe('/exercises/Barbell_Bench_Press')
   })
 
+  it('uses the supplied fallback only when the return path is invalid', () => {
+    expect(returnDestination('/workout?mode=custom', '/onboarding')).toBe('/workout?mode=custom')
+    for (const value of [null, undefined, 42, '/plan?x=%0A', '/register']) {
+      expect(returnDestination(value, '/onboarding')).toBe('/onboarding')
+    }
+  })
+
   it('preserves a selected muscle', () => expect(returnDestination('/muscles?muscle=biceps')).toBe('/muscles?muscle=biceps'))
 
   it.each([
