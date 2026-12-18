@@ -8,7 +8,7 @@ import DatedChart from './DatedChart.jsx'
 export const asShown=(value,key,pounds)=>key==='weightKg' && pounds && value!=null ? Number((value*2.20462262185).toFixed(2)) : value
 export const unitFor=(key,pounds)=>key==='weightKg' && pounds ? 'lb' : measures[key].unit
 
-export default function MeasurementTrend({ rows, edit, pounds, today, metric: preference, onMetric }) {
+export default function MeasurementTrend({ savedDate, rows, edit, pounds, today, metric: preference, onMetric }) {
   const [range, setRange] = useState('all')
   const metric = Object.hasOwn(measures, preference) ? preference : 'weightKg'
   const { label } = measures[metric]
@@ -24,8 +24,8 @@ export default function MeasurementTrend({ rows, edit, pounds, today, metric: pr
       </select></label>}
     </div>
     {points.length ? <>
-      <p className="measurement-latest"><span className="muted small">Latest in this range</span><strong>{points.at(-1).value} {unit}</strong><span>{displayDate(points.at(-1).date)}</span></p>
-      <DatedChart key={metric + range} points={points} label={label} unit={unit} />
+      {(!today || metric !== 'weightKg' || range !== 'all') && <p className="measurement-latest"><span className="muted small">Latest in this range</span><strong>{points.at(-1).value} {unit}</strong><span>{displayDate(points.at(-1).date)}</span></p>}
+      <DatedChart measurement savedDate={savedDate} key={metric + range} points={points} label={label} unit={unit} />
       <details className="progress-data" open={edit ? true : undefined}>
         <summary>{edit ? 'Measurement entries' : 'Weight entries by date'}</summary>
         <table className="progress-table">

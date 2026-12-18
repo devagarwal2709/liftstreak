@@ -9,6 +9,7 @@ import { useSearchParams } from 'react-router-dom'
 import { DAYS, SPLITS } from '../data.js'
 import Layout from '../components/Layout.jsx'
 import PlateStack from '../components/PlateStack.jsx'
+import TrainingNotice from '../components/TrainingNotice.jsx'
 import TrainingWeek from '../components/TrainingWeek.jsx'
 import ViewStatus from '../components/ViewStatus.jsx'
 import { useAccountData } from '../lib/accountData.jsx'
@@ -56,11 +57,12 @@ function todayAction({ session, plan, today, customDraft, hasWorkoutRecords, has
     }
     return { title: 'No workout scheduled', label: 'View weekly plan', to: '/plan', detail: 'Open your plan to see your training schedule.' }
   }
-  if (hasWorkoutRecords || hasBrowserActivity) return { title: 'Pick up where you left off', label: 'Set up your training', to: '/onboarding', detail: 'Your activity is still saved on this device.' }
+  if (hasWorkoutRecords || hasBrowserActivity) return { title: 'Pick up where you left off', label: 'Set up your training', to: '/onboarding', detail: 'Your previous activity is saved.' }
   return null
 }
 
-function Today({ streak, action, plan, today, history, retryHistory, historyPending, start }) {
+function Today({ action, plan, today, history, retryHistory, historyPending, start }) {
+  const [streak, setStreak] = useState(null)
   const rest = action.title === 'Rest day'
   const quickLinks = [[customWorkout, rest || !plan ? 'Log a workout' : 'Log a custom workout'],
     ['/nutrition?view=diary', 'Log food'], ['/history', 'Training history']].filter(([to]) => to !== action.to)
@@ -76,11 +78,11 @@ function Today({ streak, action, plan, today, history, retryHistory, historyPend
   }
   return <section className="today-dashboard" aria-labelledby="today-title">
     <div className="today-feature">
-      <p className="eyebrow">Today</p>
+      <p className="eyebrow">Today · {new Date(today + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'short' })}</p>
       <PageHeader id="today-title" title={action.title} />
       <p className="muted">{action.detail}</p>
       {upcoming && <p>Up next · {upcoming}</p>}
-      <Link to={action.to} className={rest ? 'btn-ghost' : 'btn-primary'}>{action.label} <span aria-hidden="true"><Icon name="arrow" size={16} /></span></Link>
+      <Link to={action.to} className="btn-primary">{action.label} <span aria-hidden="true"><Icon name="arrow" size={16} /></span></Link>
     </div>
     {plan && <section className="today-week" aria-labelledby="today-week-title">
       <div className="between"><h2 id="today-week-title">This week</h2>
@@ -90,6 +92,7 @@ function Today({ streak, action, plan, today, history, retryHistory, historyPend
         ? <ViewStatus kind="error" title="Weekly activity couldn’t load" retry={retryHistory} />
         : <TrainingWeek streak={streak} days={currentWeekDays(plan, today)} today={today} history={history} start={start} />}
     </section>}
+    <TrainingNotice onStreak={setStreak} />
     <nav className="today-links" aria-label="Quick actions">
       <h2>Quick actions</h2>
       {quickLinks.map(([to, label]) => <Link key={to} to={to}>{label} <span aria-hidden="true"><Icon name="arrow" size={16} /></span></Link>)}
@@ -101,25 +104,20 @@ function Today({ streak, action, plan, today, history, retryHistory, historyPend
   </section>
 }
 
-function StartupStatus({ accountReady, activityReady }) {
+function StartupStatus() {
   const [slow, setSlow] = useState(false)
   useEffect(() => {
     const timer = setTimeout(() => setSlow(true), 8000)
     return () => clearTimeout(timer)
   }, [])
-  const checks = [['Account', accountReady], ['Saved activity', activityReady], ['Preparing Today', false]]
   return <section className="today-startup" aria-label="Opening LiftStreak">
-    <strong className="logo" aria-label="LiftStreak">LIFT<span>STREAK</span></strong>
-    <ol>{checks.map(([name, done], i) => <li key={name} aria-current={!done && (i === 0 || checks[i-1][1]) ? 'step' : undefined}>
-      <span aria-hidden="true">{done ? '✓' : '○'}</span> {name}<span className="count-accessible">{done ? ' complete' : ' pending'}</span>
-    </li>)}</ol>
-    {!slow ? <><Skeleton label="Loading Today…" shape="card" />
-      Checking your saved activity. <Link to="/home" className="amber-link">Open the public homepage</Link>
-    </> : <ViewStatus kind={slow ? 'error' : 'loading'}
-    title={slow ? 'Today is taking longer than usual' : 'Loading Today…'}
-    retry={slow ? () => window.location.reload() : undefined}>
-    Checking your saved activity. <Link to="/home" className="amber-link">Open the public homepage</Link>
-  </ViewStatus>}</section>
+    {slow ? <ViewStatus kind="error" title="Today is taking longer than usual" retry={() => window.location.reload()}>
+      <Link to="/home" className="amber-link">Open the public homepage</Link>
+    </ViewStatus> : <>
+      <p role="status">Loading Today…</p>
+      <div className="ui-skeleton" data-shape="card" aria-hidden="true"><i /></div>
+    </>}
+  </section>
 }
 
 export default function Home() {
@@ -127,7 +125,6 @@ export default function Home() {
   const { user, loading: authLoading, error: authError } = useAuth()
   const [today] = useLocalDate()
   const [snapshot, setSnapshot] = useState(null)
-  const [streak, setStreak] = useState(null)
   const [weekly, setWeekly] = useState(null)
   const [weekAttempt, setWeekAttempt] = useState(0)
   const [attempt, setAttempt] = useState(0)
@@ -187,22 +184,22 @@ export default function Home() {
     </ViewStatus>
   } else if (error && !ready) {
     content = <Link to="/home" className="amber-link">Open the public homepage</Link>
-  } else if (!ready || !current) {
-    content = <StartupStatus accountReady={!authLoading} activityReady={ready} />
+  } else if (authLoading || !ready || !current) {
+    content = <StartupStatus />
   } else if (current.failed && !customDraft?.sessionId) {
     content = <ViewStatus kind="error" title="Today couldn’t load" retry={retryToday}>
       Try again to check your saved activity, or open the <Link to="/home" className="amber-link">public homepage</Link>.
     </ViewStatus>
   } else if (action) {
-    content = <Today streak={streak} action={action}
+    content = <Today key={user?.id ?? 'guest'} action={action}
       plan={current.plan} today={today} history={week?.records} historyPending={trained && !week} start={profile?.planStartDate}
       retryHistory={week?.error ? () => setWeekAttempt(value => value + 1) : undefined}
       />
   } else {
-    content = <Landing />
+    content = <><Landing /><TrainingNotice /></>
   }
   return (
-    <Layout onStreak={setStreak} pageClass="home-page">
+    <Layout pageClass="home-page">
       {(authError || !ready || !current || (current.failed && !customDraft?.sessionId)) &&
         <h1 className="count-accessible">Today</h1>}
       {content}

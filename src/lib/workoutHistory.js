@@ -77,3 +77,6 @@ export function summarizeHistory(sessions) {
   }
   return { days, trends, weeks }
 }
+
+export const calendarMarks = { Completed: '✓', 'In progress': 'I', 'Finished early': 'F', Planned: '●', Missed: '!', Rest: '–',
+  Logged: 'L', Skipped: 'S', Adjusted: 'A', 'No record': '·' }

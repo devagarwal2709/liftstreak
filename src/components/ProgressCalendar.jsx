@@ -1,12 +1,9 @@
 import { DAYS } from '../data.js'
 import { displayDate } from '../lib/displayDate.js'
 import { shiftDate } from '../lib/bodyProgress.js'
-import { calendarStatus, monday } from '../lib/workoutHistory.js'
+import { calendarStatus, monday, calendarMarks as symbols } from '../lib/workoutHistory.js'
 
 const shortDate = date => displayDate(date, 'short')
-
-const symbols = { Completed: '✓', 'In progress': 'I', 'Finished early': 'F', Planned: 'P', Missed: '!', Rest: 'R',
-  Logged: 'L', Skipped: 'S', Adjusted: 'A', 'No record': '–' }
 
 export default function ProgressCalendar({ from, to, days, upcoming, selected, onSelect, today, start, schedules = [], changes = [], currentPlan }) {
   const byDate = new Map()

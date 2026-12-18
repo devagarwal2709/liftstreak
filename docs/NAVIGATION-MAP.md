@@ -71,7 +71,8 @@ The active tab also appears when opened directly.
 | components/TrainingReview.jsx | See what worked last week | "/history" |
 | components/TrainingReview.jsx | Open your next session | "/workout" |
 | components/TrainingReview.jsx | Open workout | {reminderPath} |
-| components/TrainingWeek.jsx | {DAYS[day.index]}{day.date === today && Today} {day.scheduled ? day.name : day.status === 'Completed' ? 'Workout' : day.status} {(day.scheduled &#124;&#124; day.status === 'Completed') && {day.status}} | {pathname === '/plan' ? day.date === today ? '/workout' : day.date &lt; today && day.scheduled ? '/workout?date=' + day.date : '/workout?day=' + day.index : '/plan?day=' + day.index} |
+| components/TrainingWeek.jsx | {DAYS[day.index][0]} {day.date.slice(-2)} {calendarMarks[day.mark]} {DAYS[day.index]} {day.date} · {day.scheduled && day.name + ' · '}{day.status} | {'/plan?day=' + day.index} |
+| components/TrainingWeek.jsx | {selected.date === today ? 'Open today’s schedule' : 'View ' + DAYS[selected.index] + ' schedule'} | {selected.date === today ? '/workout' : selected.date &lt; today && selected.scheduled ? '/workout?date=' + selected.date : '/workout?day=' + selected.index} |
 | components/WorkoutTools.jsx | View in History | {'/history?' + params} |
 | pages/Auth.jsx | navigate | destination |
 | pages/Auth.jsx | navigate | location.pathname + location.search |
@@ -130,7 +131,6 @@ The active tab also appears when opened directly.
 | pages/Home.jsx | View plan | "/plan" |
 | pages/Home.jsx | {label} | {to} |
 | pages/Home.jsx | {label} | {to} |
-| pages/Home.jsx | Open the public homepage | "/home" |
 | pages/Home.jsx | Open the public homepage | "/home" |
 | pages/Home.jsx | public homepage | "/home" |
 | pages/Home.jsx | Open the public homepage | "/home" |

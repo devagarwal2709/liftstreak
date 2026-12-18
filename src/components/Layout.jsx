@@ -13,7 +13,7 @@ import BackLink from '../ui/BackLink.jsx'
 import Modal from './Modal.jsx'
 
 
-export default function Layout({ onStreak, back, backLabel, backState, right, pageClass = '', children }) {
+export default function Layout({ back, backLabel, backState, right, pageClass = '', children }) {
   useFormFeedback()
   const { pathname, search, key } = useLocation()
   const navigate = useNavigate()
@@ -139,7 +139,6 @@ export default function Layout({ onStreak, back, backLabel, backState, right, pa
           }
         }}>Discard unsynced sets</button>}
         {children}
-        {pathname === '/' && <TrainingNotice onStreak={onStreak} />}
       </PageContainer>
       <footer className="site-footer">
         <div className="site-bar">

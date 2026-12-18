@@ -85,6 +85,7 @@ function response(path,query,method) {
       sessionState==='complete'?{...s,completed:true,sets:sessionPlan.exercises.flatMap(ex=>Array.from({length:ex.sets},(_,i)=>({id:'done'+ex.id+i,exerciseSlug:ex.id,setNumber:i+1,done:true,reps:10,weightKg:39})))}:
       sessionState==='skipped'?{...s,skippedAt:today,skipped:true}:sessionState==='fresh'?{...s,sets:[]}:sessionState==='early'?{...s,endedEarlyAt:today}:s):[]
     if(sessionState==='rest') rows=rows.filter(s=>s.date!==today)
+    rows=rows.map(row=>({...row,started:Boolean(row.startedAt || row.sets.some(set=>set.done))}))
     return ok({sessions:rows})
   }
   if(p==='/behaviour') return ok({...review,offer:account==='active' && behaviourActions.at(-1)!=='apply'?review.offer:null, active:behaviourActions.at(-1)==='apply'?[{...review.active[0],source:review.offer.source}]:review.active,...(method==='POST'?{notification:null}:{})})
@@ -226,6 +227,7 @@ try {
   slow=true
   await page.goto(url+'/',{waitUntil:'domcontentloaded'})
   await until("document.querySelector('main [role=status]')?.textContent.includes('Loading Today')",'startup loading')
+  if (await page.locator('.today-dashboard, .forge-hero, .home-missed-notice').count()) throw new Error('Home rendered before identity resolved')
   await snap('01-today-loading','Opening Today','The root route shows Loading Today… while LiftStreak checks login and available saved activity.|This screen advances automatically. A new guest sees the public homepage. A returning guest or signed-in user sees their Today view.')
   slow=false
   await snap('02-public-home','Public homepage','Click the LiftStreak logo from any page to open this screen at /home.|Build my plan opens training setup. Log a workout opens the custom workout builder.|Build a meal plan opens nutrition setup. Log food opens the diary. Browse exercises opens the exercise library.',null,'/home','.forge-hero')
@@ -239,11 +241,13 @@ try {
   await evaluate('localStorage.clear(); sessionStorage.clear()')
   await setAccount('active')
   await snap('06-account-today','Today for a signed-in user','Resume workout opens the saved session. View plan opens the weekly schedule.|Quick actions lead to custom logging, the food diary, meal plans, bodyweight, history and exercises. Account opens settings, privacy and logout.',null,'/','.today-dashboard')
+  await page.locator('.today-feature a').filter({hasText:'Resume'}).waitFor()
   await sequence('Other Today states',async()=>{
     sessionState='complete';await setAccount('active')
     await snap('07-today-complete','Today after logging a workout','View workout log opens History for today’s saved session. Your weekly count reflects completed scheduled sessions or credited custom workouts.',null,'/','.today-dashboard')
     sessionState='rest';await setAccount('active')
     await snap('08-today-rest','Today on a rest day','View weekly plan shows what comes next. You can still log a custom workout using Quick actions.',null,'/','.today-dashboard')
+    await page.locator('.today-feature h1').filter({hasText:/rest day/i}).waitFor()
     sessionState='partial'
   })
 
@@ -300,10 +304,13 @@ try {
   await snap('29-squat-guide','Exercise guide: barbell squat','Read the numbered technique steps and scroll for coaching cues, mistakes and alternatives. Click a related exercise to open its own guide.',null,'/exercises/Barbell_Squat','.guide-steps')
 
   section='Plan and workout logging'
-  await snap('30-weekly-plan','Training plan','Start today’s workout opens the scheduled logger. Settings opens training preferences. View session exercises expands the schedule details. Set up my meals or View meal plan opens nutrition.',null,'/plan','.training-week')
+  await snap('30-weekly-plan','Training plan','Choose a date to see its exercises below the week. Start or Resume opens the scheduled logger. Settings opens training preferences. View session exercises expands the schedule details. Set up my meals or View meal plan opens nutrition.',null,'/plan','.training-week')
+  await page.locator('#week-day-1').press('Enter')
+  await page.locator('#week-day-1[aria-current]').waitFor()
+  await page.locator('.selected-session h3').filter({hasText:/tue/i}).waitFor()
   await sequence('Missed workout and check-in',async()=>{
     await route('/plan?review=missed','.makeup-offer')
-    await snap('31-check-in','Training check-in and missed workout','From the Today prompt, Review workout jumps here. Preview change shows the affected date or sets. Choose the option that fits before confirming.','.makeup-offer')
+    await snap('31-check-in','Training check-in and missed workout','Review workout on Today opens these options in a dialog. Preview change shows the affected date or sets. Choose the option that fits before confirming.','.makeup-offer')
     await click('Preview change','button','.makeup-offer')
     await snap('32-missed-preview','Preview a missed-workout change','Confirm move or Confirm skip applies the option shown. Close preview backs out. Undo change restores the previous schedule when the action is still eligible.','.makeup-option-open')
     await open('Usual training days')

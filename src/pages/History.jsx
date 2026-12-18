@@ -1,6 +1,5 @@
 import { Icon } from '../ui/Icon.jsx'
 import { EmptyState, PageHeader } from '../ui/Layout.jsx'
-import { Count } from '../ui/Progress.jsx'
 import { Skeleton } from '../ui/Feedback.jsx'
 import { useEffect, useState } from 'react'
 import { displayDate, validDateKey } from '../lib/displayDate.js'
@@ -29,8 +28,8 @@ const views = [['log', 'Workout log'], ['calendar', 'Calendar'], ['exercise', 'E
 
 function Bars({ rows, unit }) {
   const max = Math.max(1, ...rows.map(row => row.value))
-  return <ul className="history-bars">{rows.map(({ name, value }, index) => <li key={name}>
-    <span>{name}</span><span className="history-track" aria-hidden="true"><i style={{ width: (100 * value / max) + '%' }} /></span><strong>{index < 12 ? <Count target={value} /> : value}{unit && ' ' + unit}</strong>
+  return <ul className="history-bars">{rows.map(({ name, value }) => <li key={name}>
+    <span>{name}</span><span className="history-track" aria-hidden="true"><i style={{ width: (100 * value / max) + '%' }} /></span><strong>{value}{unit && ' ' + unit}</strong>
   </li>)}</ul>
 }
 
@@ -78,12 +77,13 @@ function Results({ days, trends, weeks, refresh, selectedDate, selectedSession, 
     .filter(([key])=>points.some(p=>Number.isFinite(p[key])))
   const selected = metrics.some(([key])=>key===metric) ? metric : metrics[0]?.[0]
   const rows = points.filter(p => Number.isFinite(p[selected])).map(p => ({ date: p.date, name: label(p.date), value: p[selected] }))
+  rows.sort((a,b) => a.date.localeCompare(b.date))
   const best = rows.reduce((result, row) => !result || row.value >= result.value ? row : result, null)
   const unit = { weight: 'kg', reps: 'reps', seconds: 's', distance: 'km' }[selected]
   const workingSets = days.flatMap(day=>day.lifts).reduce((count,lift)=>count+lift.sets.length,0)
   const workouts = days.filter(day=>day.lifts.length).length
   return <>
-    {view !== 'calendar' && <p><Count target={workouts} /> {workouts===1?'workout':'workouts'} · <Count target={workingSets} /> working {workingSets===1?'set':'sets'} in this period</p>}
+    {view !== 'calendar' && <p>{workouts} {workouts===1?'workout':'workouts'} · {workingSets} working {workingSets===1?'set':'sets'} in this period</p>}
     {view === 'exercise' && !trends.size && <ViewStatus title="No exercise results in this period">Log a working set to see progress here.</ViewStatus>}
     {view === 'exercise' && !!trends.size && <section className="card"><h2>Exercise progress</h2>
       <div className="history-filters"><label>Exercise<select value={slug} onChange={e => updateParams({ exercise: e.target.value })}>
@@ -91,6 +91,7 @@ function Results({ days, trends, weeks, refresh, selectedDate, selectedSession, 
         <label>Show<select value={selected ?? ''} onChange={e => updateParams({ metric: e.target.value })}>
           {metrics.map(([key,title])=><option key={key} value={key}>{title}</option>)}</select></label></div>
       {rows.length ? <>
+        {rows.length > 1 && <p>Last two dates · {rows.at(-2).value} {unit} → <strong>{rows.at(-1).value} {unit}</strong></p>}
         <p className="progress-best"><strong>Best this period · {best.value} {unit}</strong><span className="muted small">{best.name}</span></p>
         {records?.slug === slug && Number.isFinite(records.bests?.[selected]) &&
           <p className="muted small">All-time best across workouts · {records.bests[selected]} {unit}</p>}

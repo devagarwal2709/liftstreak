@@ -2,6 +2,12 @@
 
 Update this file at the end of every checkpoint. Last updated December 18, 2026.
 
+## Premium UI / Batch D - Today and progress
+
+- Today uses one pending status with recovery after eight seconds. Keep the active session first, followed by the week and any missed-workout prompt. Plan selects today or the linked day, with the corresponding workout action below the week. No automatic changes to training.
+- History shares calendar symbols and compares the last two recorded dates. Body progress shows the last dated weight above entry, breaks the line across gaps and highlights a saved measurement. Updated the navigation map and walkthrough checks.
+- Local Chrome with simulated accounts and fallback fonts at 320, 375, 768 and 1440px. Checked guest save/reload, history query retention, keyboard day selection, rest, startup, resume and offline sync. Build, syntax, UI types, contrast, routes, motion and 196 tests passed. Smoke passed on retry after a local fixture timeout. 69 measurements, zero errors, 13 warnings, zero axe findings. Main bundle 183,056 of 184,320 bytes compressed. Vite still flags a chunk over 500 kB.
+
 ## Premium UI / Batch C - public homepage
 
 - Replaced the carousel with original SVG weight plates. The entrance runs once per page load and respects reduced motion. Both training choices and all four tool shortcuts stay in place. Today is unchanged.

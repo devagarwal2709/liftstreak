@@ -80,22 +80,6 @@ export default function Plan() {
         {historyError} <button className="amber-link" onClick={() => { setHistoryError(''); setRetry(value => value + 1) }}>Try again</button>
       </p>}
 
-      <section className="plan-card" aria-labelledby="plan-overview-title">
-        <div className="between">
-          <div><h2 id="plan-overview-title">Plan overview</h2><p className="muted">{sessions.map(day => DAYS[day.index]).join(' · ') || 'No training days scheduled'}</p></div>
-          <span className="badge amber">{p?.experience === 'over_6mo' ? 'Intermediate' : 'Beginner'}</span>
-        </div>
-        <div className="hairline-grid three">
-          {[[sessions.length, 'Days / week'], [plan.minutes, 'Min / session'], [12, 'Week program']].map(([v, l]) => (
-            <div key={l}><div className="cell-num">{v}</div><div className="cell-label">{l}</div></div>
-          ))}
-        </div>
-        {plan.reasons.length > 0 && <details className="plan-reasons">
-          <summary>Why this plan?</summary>
-          {plan.reasons.map(reason => <p className="muted" key={reason}>{reason}</p>)}
-        </details>}
-      </section>
-
       <section className="plan-schedule" aria-labelledby="plan-schedule-title">
         <h2 className="section-heading" id="plan-schedule-title">Weekly schedule</h2>
         <TrainingWeek days={displayedDays} today={today} history={historyError ? null : history} start={p.planStartDate} />
@@ -109,6 +93,22 @@ export default function Plan() {
               </Link>
             ))}
           </div>
+        </details>}
+      </section>
+
+      <section className="plan-card" aria-labelledby="plan-overview-title">
+        <div className="between">
+          <div><h2 id="plan-overview-title">Plan overview</h2><p className="muted">{sessions.map(day => DAYS[day.index]).join(' · ') || 'No training days scheduled'}</p></div>
+          <span className="badge amber">{p?.experience === 'over_6mo' ? 'Intermediate' : 'Beginner'}</span>
+        </div>
+        <div className="hairline-grid three">
+          {[[sessions.length, 'Days / week'], [plan.minutes, 'Min / session'], [12, 'Week program']].map(([v, l]) => (
+            <div key={l}><div className="cell-num">{v}</div><div className="cell-label">{l}</div></div>
+          ))}
+        </div>
+        {plan.reasons.length > 0 && <details className="plan-reasons">
+          <summary>Why this plan?</summary>
+          {plan.reasons.map(reason => <p className="muted" key={reason}>{reason}</p>)}
         </details>}
       </section>
 

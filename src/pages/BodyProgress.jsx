@@ -64,6 +64,8 @@ function Tracker({ today, returnState }) {
     catch (err) { setError(err.message); return false }
     finally { setBusy(false) }
   }
+  const latest = result?.rows.reduce((last, r) => r.weightKg != null && (!last || r.date > last.date) ? r : last, null)
+  const pounds = profile?.unit === 'lbs'
   const estimate = result?.estimate
   const row = result?.rows.find(r => r.date === date)
   const loaded = Boolean(result)
@@ -75,14 +77,15 @@ function Tracker({ today, returnState }) {
     {error && <ViewStatus kind="error" title={notice ? 'Couldn’t refresh measurements' : result ? 'Couldn’t update progress' : 'Couldn’t load measurements'}
       retry={() => { setError(''); setRetry(n => n + 1) }}>{error}</ViewStatus>}
     {!result ? !error && <Skeleton shape="list" label="Loading measurements…" /> : <div className="body-progress-layout">
-      <MeasurementTrend today={today} pounds={profile?.unit==='lbs'} rows={result.rows}
-        metric={params.get('measurement')} onMetric={measurement => setField('measurement', measurement)}
-        edit={selected=>{setDate(selected);setNotice('');document.getElementById('entry-date')?.focus()}} />
       <div className="body-progress-controls meal-diary">
+      {latest && <div className="measurement-latest"><span className="muted small">Last weight</span>
+        <strong>{asShown(latest.weightKg,'weightKg',pounds)} {unitFor('weightKg',pounds)}</strong>
+        <span>{displayDate(latest.date)}</span></div>}
       <section className="card meal-fields"><h2>{row?'Edit daily entry':'Daily entry'}</h2>
         <p className="muted small">{date === today ? 'Today · ' : 'Past entry · '}{displayDate(date)}</p>
         <label>Date<input id="entry-date" type="date" max={today} disabled={busy} value={date} onChange={e => { if (e.target.value && e.target.value <= today) { setDate(e.target.value); setNotice('') } }} /></label>
         <Entry pounds={profile?.unit==='lbs'} key={JSON.stringify([date,row])} row={row} busy={busy} date={date} save={r => update(() => data.saveMetric(r), 'Entry saved.')} />
+        <p role="status">{notice}</p>
         {row && <button className="btn-ghost is-destructive" disabled={busy} onClick={() => { setError(''); setConfirmDelete(true) }}>Delete this entry</button>}
       </section>
       <details className="card meal-fields adaptive-target"><summary>Adaptive calorie target</summary>
@@ -96,7 +99,6 @@ function Tracker({ today, returnState }) {
         </>}
         {profile?.adaptiveMaintenance != null && <button className="btn-ghost" disabled={busy} onClick={() => update(() => changeTarget(today, true), 'Profile target restored.')}>Restore profile target</button>}
       </details>
-      <p role="status">{notice}</p>
       <Modal open={confirmDelete} titleId="body-delete-title" descriptionId="body-delete-copy" onClose={busy ? undefined : () => setConfirmDelete(false)}>
         <h2 id="body-delete-title">Delete this entry?</h2>
         <p id="body-delete-copy">Clear measurements and the intake-complete mark for {displayDate(date)}.</p>
@@ -109,6 +111,9 @@ function Tracker({ today, returnState }) {
         }}>Delete entry</button><button className="btn-ghost" disabled={busy} data-initial-focus onClick={() => setConfirmDelete(false)}>Cancel</button></div>
       </Modal>
       </div>
+      <MeasurementTrend savedDate={notice === 'Entry saved.' && !busy && !error ? date : null} today={today} pounds={profile?.unit==='lbs'} rows={result.rows}
+        metric={params.get('measurement')} onMetric={measurement => setField('measurement', measurement)}
+        edit={selected=>{setDate(selected);setNotice('');document.getElementById('entry-date')?.focus()}} />
     </div>}
   </>
 }

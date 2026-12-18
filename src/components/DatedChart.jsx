@@ -4,11 +4,12 @@ import { displayDate } from '../lib/displayDate.js'
 
 const number = new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 })
 
-export default function DatedChart({ points, label, unit }) {
+export default function DatedChart({ points, label, unit, measurement = false, savedDate }) {
   const [active, setActive] = useState(null)
   if (!points.length) return null
   const first = points[0], last = points.at(-1)
   const start = dayNumber(first.date), span = dayNumber(last.date) - start
+  const gaps = measurement ? span + 1 - points.length : 0
   const low = Math.min(...points.map(point => point.value))
   const high = Math.max(...points.map(point => point.value))
   const coords = points.map(point => ({
@@ -19,7 +20,9 @@ export default function DatedChart({ points, label, unit }) {
   const selected = index == null ? null : points[index]
   return <figure className="dated-chart">
     <figcaption>{label} ({unit}) by date <span className="muted small">· {displayDate(first.date, 'short')}{span > 0 && '–' + displayDate(last.date, 'short')}
-      {' · '}{points.length} {points.length === 1 ? 'entry' : 'entries'}</span></figcaption>
+      {' · '}{points.length} {points.length === 1 ? 'entry' : 'entries'}</span>
+      {gaps > 0 && <div className="small muted">{gaps} {gaps === 1 ? 'day' : 'days'} without entries between measurements.</div>}
+    </figcaption>
     <div tabIndex={0} className="dated-plot" role="group" aria-label={label + ' chart. Use the left and right arrow keys to review logged points.'}
       onFocus={() => setActive(current => current ?? 0)} onBlur={() => setActive(null)} onKeyDown={event => {
         if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
@@ -34,10 +37,13 @@ export default function DatedChart({ points, label, unit }) {
         </g>)}
         <text x={span ? 77 : 239} y="139" textAnchor={span ? 'start' : 'middle'}>{displayDate(first.date, 'short')}</text>
         {span > 0 && <text x="401" y="139" textAnchor="end">{displayDate(last.date, 'short')}</text>}
-        {points.length > 1 && <polyline points={coords.map(point => point.x + ',' + point.y).join(' ')}
+        {points.length > 1 && <path d={coords.map((point, i) => {
+          const gap = i && measurement && dayNumber(points[i].date) - dayNumber(points[i-1].date) > 1
+          return (i && !gap ? 'L' : 'M') + point.x + ',' + point.y
+        }).join(' ')}
           fill="none" stroke="var(--amber)" strokeWidth="2" vectorEffect="non-scaling-stroke" />}
         {coords.map((point, i) => <g key={points[i].date}>
-          <circle cx={point.x} cy={point.y} r={i === index ? 6 : 4} fill="var(--amber)" />
+          <circle className={points[i].date === savedDate ? "saved-point" : undefined} cx={point.x} cy={point.y} r={i === index ? 6 : 4} fill="var(--amber)" />
           <circle cx={point.x} cy={point.y} r="13" fill="transparent" onPointerEnter={() => setActive(i)}
             onPointerLeave={event => { if (document.activeElement !== event.currentTarget.closest('.dated-plot')) setActive(null) }}
             onPointerDown={() => setActive(i)} />

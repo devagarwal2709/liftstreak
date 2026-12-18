@@ -2,6 +2,8 @@
 @media (prefers-reduced-motion: no-preference) {
   html:not([data-motion="reduced"]) { scroll-behavior: smooth; }
 
+  @keyframes daily-fade { from { opacity:0; } }
+  @keyframes saved-point { from { stroke:var(--amber); stroke-width:10; stroke-opacity:.65; } to { stroke:var(--amber); stroke-width:0; stroke-opacity:0; } }
   @keyframes rise-in { from { opacity: 0; transform: translateY(16px); } }
   @keyframes seat-plate { from { opacity:0; transform:translateX(64px); } }
   @keyframes log-pop {
@@ -11,13 +13,16 @@
   }
 
   html:where(:not([data-motion="reduced"])) {
+    main.page.home-page > .today-dashboard, .selected-session { animation:daily-fade var(--dur-fade) var(--ease-out); }
+    .saved-point { animation:saved-point var(--dur-base) var(--ease-out); }
+    .history-page .nutrition-views a::after { transition-duration:var(--dur-fade); }
     .link-arrow { transition:transform var(--dur-fast) var(--ease-out); }
     .preview-switch::before, .nutrition-views a::after, details > summary::after, .timer-bar {
       transition:transform var(--dur-base) var(--ease-out);
     }
     .timer-track > div { transition:transform var(--dur-tick) linear; }
     /* Pages: each block rises into place, one after another. */
-    main.page > :not(.forge-hero,.home-quick-links,.home-preview):not(dialog):not(script):nth-child(-n+12) { animation: rise-in var(--dur-slow) var(--ease-out) backwards; }
+    main.page:not(.home-page,.training-plan-page,.body-progress-page,.history-page) > :not(.forge-hero,.home-quick-links,.home-preview):not(dialog):not(script):nth-child(-n+12) { animation: rise-in var(--dur-slow) var(--ease-out) backwards; }
     main.page > :nth-child(2) { animation-delay: 70ms; }
     main.page > :nth-child(3) { animation-delay: 140ms; }
     main.page > :nth-child(4) { animation-delay: 210ms; }
@@ -73,7 +78,6 @@ html[data-hidden] *, html[data-hidden] *::before, html[data-hidden] *::after {
 @media (prefers-reduced-motion:no-preference) {
   @keyframes fade-out { to { opacity:0; } }
   @keyframes shimmer { from { transform:translateX(-100%); } to { transform:translateX(100%); } }
-  @keyframes progress-in { from { stroke-dashoffset:276.46; } }
   @keyframes confirm { 32% { transform:scale(1.08); } }
   @keyframes check { from { stroke-dashoffset:1; } }
   @keyframes sweep {
@@ -97,7 +101,6 @@ html[data-hidden] *, html[data-hidden] *::before, html[data-hidden] *::after {
       background:linear-gradient(90deg,transparent,#ffffff10,transparent);
       animation:shimmer calc(5 * var(--dur-slow)) var(--ease-in-out) infinite;
     }
-    .training-week-summary .remaining { animation:progress-in var(--dur-sweep) var(--ease-out); }
     .rest-clock .remaining { transition:stroke-dashoffset var(--dur-tick) linear; }
     .timer-value.urgent:not([data-paused]) { animation:confirm var(--dur-tick) var(--ease-out) infinite; }
     .timer-bar[data-complete] .progress-ring { animation:region var(--dur-slow) var(--ease-out); }
