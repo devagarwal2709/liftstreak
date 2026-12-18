@@ -239,7 +239,7 @@ export default function History() {
     </details></>}
     <div className="history-pager"><button className="btn-ghost" disabled={page >= 9999} onClick={() => updateParams({ page: page + 1, date: null, session: null })}>Earlier</button>
       <strong>{label(from)} – {label(to)}</strong><button disabled={!page} className="btn-ghost" onClick={() => updateParams({ page: page - 1, date: null, session: null })}>Later</button></div>
-    <div className="history-filters progress-filters">{(view === 'log' || view === 'exercise') && <label>Workouts shown<select value={type} onChange={e => updateParams({ type: e.target.value })}>
+    <div className="history-filters progress-filters" role="group" aria-label="Workout filters and export">{(view === 'log' || view === 'exercise') && <label>Workouts shown<select value={type} onChange={e => updateParams({ type: e.target.value })}>
       <option value="all">All workouts</option><option value="scheduled">Scheduled only</option><option value="custom">Custom only</option>
     </select></label>}
       <button type="button" className="btn-ghost" disabled={!history || !bodyResult || bodyResult.error || (!history.days.length && !body.length)}

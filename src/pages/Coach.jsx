@@ -12,12 +12,14 @@ import { routeWithReturn } from '../lib/routes.js'
 
 import { useAccountData } from '../lib/accountData.jsx'
 const STARTERS = [
-  ['Next workout', [['My training plan', 'Show my current workout plan.']]],
-  ['Exercise technique', [['Find squat exercises', 'Find squat exercises in the library.']]],
-  ['Plan changes', [['Shorter workout', 'Propose a shorter workout.']]],
-  ['Progress review', [['Recent workouts', 'Summarise my workout logs from the last two weeks.']]],
-  ['Nutrition', [['Food diary', 'What meals did I log today?'], ['Meal plan', 'Show my meal plan for today.'],
-    ['Food search', 'Find food rajma.'], ['Nutrition targets', 'What are my saved calorie and macro targets?']]],
+  ['My training plan', 'Show my current workout plan.'],
+  ['Find squat exercises', 'Find squat exercises in the library.'],
+  ['Shorter workout', 'Propose a shorter workout.'],
+  ['Recent workouts', 'Summarise my workout logs from the last two weeks.'],
+  ['Food diary', 'What meals did I log today?'],
+  ['Meal plan', 'Show my meal plan for today.'],
+  ['Food search', 'Find food rajma.'],
+  ['Nutrition targets', 'What are my saved calorie and macro targets?'],
 ]
 const LIMIT = 600
 const contextualQuestions = {
@@ -87,14 +89,12 @@ export default function Coach() {
   return (
     <Layout pageClass="coach-page">
       <header className="coach-heading">
-        <div className="eyebrow">LiftStreak</div>
-        <PageHeader title={<>Your training <em>coach.</em></>} />
-        <p className="muted">Ask about your plan, see what you’ve logged, or find an exercise.</p>
+        <PageHeader title="Training coach" />
       </header>
       {loading ? <ViewStatus kind="loading" title="Loading your account…" /> : user
         ? <CoachChat key={user.id} context={context} clearContext={clearContext} />
         : <div className="card coach-gate">
-            <h2>Bring your training history</h2>
+            <h2>Coach requires an account</h2>
             <p>Log in to ask about your saved plan and workouts.</p>
             <Link to={routeWithReturn('/login', '/coach' + (context ? search : ''))} className="btn-primary">Log in to use Coach</Link>
           </div>}
@@ -133,6 +133,7 @@ function CoachChat({ context, clearContext }) {
   const [loadingChat, setLoadingChat] = useState(false)
   const controller = useRef(null)
   const thread = useRef(null)
+  const follow = useRef(true)
   const input = useRef(null)
   const opening = useRef(0)
   useEffect(() => {
@@ -159,13 +160,14 @@ function CoachChat({ context, clearContext }) {
   useEffect(() => () => { opening.current++; controller.current?.abort() }, [])
 
   useEffect(() => {
-    if (thread.current) thread.current.scrollTop = messages.length ? thread.current.scrollHeight : 0
+    if (follow.current && thread.current) thread.current.scrollTop = thread.current.scrollHeight
   }, [messages])
 
   function newChat() {
     opening.current++
     setLoadingChat(false)
     setChatId(null)
+    follow.current = true
     setMessages([])
     setMatches([])
     setDraft('')
@@ -186,6 +188,7 @@ function CoachChat({ context, clearContext }) {
       const chat = await api('GET', '/coach/conversations/' + encodeURIComponent(id))
       if (request !== opening.current) return
       setChatId(id)
+      follow.current = true
       setMessages(chat.messages)
       setMatches([])
       setDraft('')
@@ -248,34 +251,43 @@ function CoachChat({ context, clearContext }) {
     }
   }
 
+  const prompts = STARTERS.map(([label, question]) => <button key={label} type="button" disabled={busy} onClick={() => {
+    setDraft(question); setRetrySend(null); input.current?.focus()
+  }}>{label}<Icon name="arrow" size={16} /></button>)
   return (
     <div className="coach-grid">
-      <aside className="coach-sidebar card" aria-label="Saved chats">
-        <button type="button" className="btn-ghost" onClick={newChat} disabled={busy || deciding}><span aria-hidden="true">＋</span> New chat</button>
-        <h2>Saved chats</h2>
-        {chatList === 'loading' && <Skeleton shape="list" label="Loading saved chats…" />}
-        {chatList === 'error' && <ViewStatus kind="error" title="Couldn’t load saved chats" retry={() => setRetryList(n => n + 1)} />}
-        {chatList === 'ready' && !chats.length && <p className="muted small">Your chats will appear here.</p>}
-        {chats.map(chat => (
-          <button key={chat.id} type="button" className="coach-history" disabled={busy || deciding}
-            aria-current={chat.id === chatId ? 'true' : undefined} onClick={() => openChat(chat.id)}>
-            {chat.title}
-          </button>
-        ))}
-      </aside>
-      <section className="coach-panel card" aria-label="Training conversation">
+      <section className={messages.length ? "coach-panel card chatting" : "coach-panel card"} aria-label="Training conversation">
         <div className="coach-mode"><span aria-hidden="true" />{aiEnabled ? 'AI coach enabled' : 'LiftStreak guide'}</div>
-        <div className="coach-thread" ref={thread} role="log" aria-label="Messages" aria-busy={loadingChat}>
+        <form className="coach-compose" onSubmit={event => { event.preventDefault(); send(draft, context) }}>
+          {context && <div className="coach-context-preview">
+            <Link className="amber-link small" to={'/history?' + new URLSearchParams({ date: context.date,
+              ...(context.kind === 'change' ? { view: 'calendar' } : {}) })}>
+              {context.kind === 'change' ? 'Schedule change' : context.slug.replaceAll('_', ' ')} · {displayDate(context.date)}
+            </Link>
+            <button type="button" className="amber-link small" disabled={busy} onClick={() => {
+              clearContext(); setRetrySend(null); input.current?.focus()
+            }}>Clear context</button>
+          </div>}
+          {failedChat && <ViewStatus kind="error" title="Reload the saved chat" retry={() => openChat(failedChat)} />}
+          {error && <p className="error" role="alert">{error}{retrySend && <> <button type="button" className="amber-link"
+            onClick={() => send(retrySend.question, retrySend.context)}>Retry question</button></>}</p>}
+          <label className="mono-label" htmlFor="coach-question">Your question</label>
+          <textarea ref={input} id="coach-question" rows={2} maxLength={LIMIT} value={draft} disabled={busy}
+            placeholder="Ask about your training…" onChange={event => { setDraft(event.target.value); setRetrySend(null) }} />
+          <div className="coach-actions">
+            <span className="muted small">{draft.length}/{LIMIT}</span>
+            <button className="btn-primary" disabled={busy || loadingChat || !draft.trim()}>Send <span aria-hidden="true">↑</span></button>
+          </div>
+          <p className="muted small">Chats are saved. When AI is enabled, relevant training and nutrition data and your question go to the AI provider. For medical advice, speak with a qualified professional.</p>
+        </form>
+        <div className="coach-thread" ref={thread} onScroll={({ currentTarget: el }) => {
+          follow.current = el.scrollHeight - el.scrollTop - el.clientHeight < 32
+        }} role="log" aria-label="Messages" aria-busy={loadingChat}>
           {loadingChat ? <p className="muted" role="status">Opening chat…</p> : !messages.length ? (
             <div className="coach-starters">
-              <h2>What would you like to check?</h2>
               <div className="coach-prompts">
-                {STARTERS.map(([group, options]) => <section className="coach-prompt-group" key={group}>
-                  <h3>{group}</h3>
-                  {options.map(([label, question]) => <button key={label} type="button" disabled={busy} onClick={() => {
-                    setDraft(question); setRetrySend(null); input.current?.focus()
-                  }}><span>{label}</span><span aria-hidden="true"><Icon name="arrow" size={16} /></span></button>)}
-                </section>)}
+                {prompts.slice(0, 2)}
+                <details><summary>More questions</summary><div className="coach-prompts">{prompts.slice(2)}</div></details>
               </div>
             </div>
           ) : messages.map(message => (
@@ -306,29 +318,21 @@ function CoachChat({ context, clearContext }) {
           </div>}
           {busy && <p className="coach-wait muted" role="status">Preparing your reply…</p>}
         </div>
-        <form className="coach-compose" onSubmit={event => { event.preventDefault(); send(draft, context) }}>
-          {context && <div className="coach-context-preview">
-            <Link className="amber-link small" to={'/history?' + new URLSearchParams({ date: context.date,
-              ...(context.kind === 'change' ? { view: 'calendar' } : {}) })}>
-              {context.kind === 'change' ? 'Schedule change' : context.slug.replaceAll('_', ' ')} · {displayDate(context.date)}
-            </Link>
-            <button type="button" className="amber-link small" disabled={busy} onClick={() => {
-              clearContext(); setRetrySend(null); input.current?.focus()
-            }}>Clear context</button>
-          </div>}
-          {failedChat && <ViewStatus kind="error" title="Reload the saved chat" retry={() => openChat(failedChat)} />}
-          {error && <p className="error" role="alert">{error}{retrySend && <> <button type="button" className="amber-link"
-            onClick={() => send(retrySend.question, retrySend.context)}>Retry question</button></>}</p>}
-          <label className="mono-label" htmlFor="coach-question">Your question</label>
-          <textarea ref={input} id="coach-question" rows={2} maxLength={LIMIT} value={draft} disabled={busy}
-            placeholder="Ask about your training…" onChange={event => { setDraft(event.target.value); setRetrySend(null) }} />
-          <div className="coach-actions">
-            <span className="muted small">{draft.length}/{LIMIT}</span>
-            <button className="btn-primary" disabled={busy || loadingChat || !draft.trim()}>Send <span aria-hidden="true">↑</span></button>
-          </div>
-          <p className="muted small">Chats are saved. When AI is enabled, relevant training and nutrition data and your question go to the AI provider. For medical advice, speak with a qualified professional.</p>
-        </form>
+
       </section>
+      <aside className="coach-sidebar card" aria-label="Saved chats">
+        <button type="button" className="btn-ghost" onClick={newChat} disabled={busy || deciding}><span aria-hidden="true">＋</span> New chat</button>
+        <h2>Saved chats</h2>
+        {chatList === 'loading' && <Skeleton shape="list" label="Loading saved chats…" />}
+        {chatList === 'error' && <ViewStatus kind="error" title="Couldn’t load saved chats" retry={() => setRetryList(n => n + 1)} />}
+        {chatList === 'ready' && !chats.length && <p className="muted small">Your chats will appear here.</p>}
+        {chats.map(chat => (
+          <button key={chat.id} type="button" className="coach-history" disabled={busy || deciding}
+            aria-current={chat.id === chatId ? 'true' : undefined} onClick={() => openChat(chat.id)}>
+            {chat.title}
+          </button>
+        ))}
+      </aside>
     </div>
   )
 }

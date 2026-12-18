@@ -1,6 +1,12 @@
 # LiftStreak — progress, decisions, backlog
 
-Update this file at the end of every checkpoint. Last updated December 18, 2026.
+Update this file at the end of every checkpoint. Last updated December 19, 2026.
+
+## Premium UI / Batch F - setup, nutrition and accounts
+
+- Group goal, days and equipment before experience and duration. Keep restrictions and a plain review on the final step. Diary shows logged amounts independently from missing targets. Add food focuses search or the open portion. Mobile nutrition tabs and history filters share the available width.
+- Coach opens with the question field, two shortcuts and six additional prompts. Preserve scroll position while reading. Settings labels device preferences and separates resets. Privacy separates consent, export and deletion. Auth explains optional import, login destination and recovery.
+- Updated route checks, walkthrough and navigation map. Build, lint, UI types, contrast, route and motion checks and 196 tests passed. Local Chrome with simulated accounts and fallback fonts at 320, 375, 768 and 1440px. Verified consent return and recovery with mocked endpoints. No live email or production data changes. Smoke passed after retrying a suspended Chrome connection. 69 measurements, zero errors, zero axe findings and 14 warnings unchanged from E (nine simulated failures and five small muscle regions). Main bundle 183,537 of 184,320 bytes compressed. Vite still warns about a chunk above 500 kB.
 
 ## Premium UI / Batch E - training and exercise discovery
 

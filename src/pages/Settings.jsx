@@ -100,26 +100,43 @@ export default function Settings() {
     </div>}
     <div className="settings-grid">
     <section className="card"><h2>Training and units</h2>
+      <Link className="btn-ghost" to="/onboarding">Training preferences</Link>
+      {profile && <FormField id="settings-unit" label="Bodyweight unit"><select id="settings-unit" className="field-control" value={profile.unit} disabled={busy} onChange={event => changeUnits(event.target.value)}>
+        <option value="kg">Kilograms (kg)</option><option value="lbs">Pounds (lb)</option>
+      </select></FormField>}
+    </section>
+    <section className="card stack"><h2>Nutrition</h2>
+      <p>Change food preferences, allergies and daily targets.</p>
+      <Link className="btn-ghost" to="/onboarding?setup=nutrition">Nutrition preferences</Link>
+    </section>
+    <ReminderPreferences today={today} />
+    <section className="card"><h2>Accessibility</h2>
+      <p className="muted small">These preferences apply only in this browser.</p>
       <label>Reduce motion<select className="field-control" value={motion} onChange={event => setMotion(event.target.value)}>
         <option value="system">System</option><option value="reduced">Reduced</option>
       </select></label>
-      <Link className="btn-ghost" to="/onboarding">Training preferences</Link>
       <label className="meal-check"><input type="checkbox" checked={restAlerts} aria-describedby="rest-alerts-help" onChange={event => {
         const enabled = event.target.checked
         saveRestAlerts(enabled)
         setRestAlerts(enabled)
       }} />Rest timer sound and vibration</label>
       <p id="rest-alerts-help" className="muted small">Applies to this browser when its device supports alerts.</p>
-      {profile && <FormField id="settings-unit" label="Bodyweight unit"><select id="settings-unit" className="field-control" value={profile.unit} disabled={busy} onChange={event => changeUnits(event.target.value)}>
-        <option value="kg">Kilograms (kg)</option><option value="lbs">Pounds (lb)</option>
-      </select></FormField>}
+    </section>
+    <section className="card stack"><h2>Workouts and measurements</h2>
+      <Link className="btn-ghost" to="/history">Edit or reset a dated workout</Link>
+      <Link className="btn-ghost" to="/body-progress">Edit or delete a dated body entry</Link></section>
+    <section className="card"><h2>Privacy and account</h2>
+      <p>Review how LiftStreak stores your data and manage your account records.</p>
+      <Link className="btn-ghost" to="/privacy">Open privacy and account</Link></section>
+    <details className="card settings-resets">
+      <summary>Reset preferences</summary>
+      <div className="stack">
+        <p>Review what will change before confirming. Your workout history and diary stay saved.</p>
       {hasTrainingProfile(profile) && <button className="btn-ghost" onClick={() => setConfirm({
         title: 'Redo training answers?',
         text: 'You’ll open a fresh training form. Your existing plan stays active until you save the new answers.',
         label: 'Redo training answers', action: () => navigate('/onboarding?restart=training'), destructive: false,
-      })}>Redo training answers</button>}</section>
-    <section className="card stack"><h2>Nutrition</h2>
-      <Link className="btn-ghost" to="/onboarding?setup=nutrition">Nutrition preferences</Link>
+      })}>Redo training answers</button>}
       <button className="btn-ghost is-destructive" disabled={!ready || busy} onClick={() => setConfirm({
         title: 'Reset this week’s meal plan?',
         text: 'Clear meal suggestions and swaps for the week of ' + displayDate(weekStart(today)) + '. Your food diary entries stay saved.',
@@ -129,14 +146,9 @@ export default function Settings() {
         title: 'Reset nutrition setup?',
         text: 'Clear nutrition targets, meal preferences and activity answers. Your food diary, measurements, allergies and health restrictions stay saved.',
         label: 'Clear nutrition setup', action: resetNutrition, success: 'Nutrition setup reset. Choose Nutrition preferences to start again.',
-      })}>Reset nutrition setup</button></section>
-    <ReminderPreferences today={today} />
-    <section className="card stack"><h2>Workouts and measurements</h2>
-      <Link className="btn-ghost" to="/history">Edit or reset a dated workout</Link>
-      <Link className="btn-ghost" to="/body-progress">Edit or delete a dated body entry</Link></section>
-    <section className="card"><h2>Privacy and account</h2>
-      <p>Review how LiftStreak stores your data and manage your account records.</p>
-      <Link className="btn-ghost" to="/privacy">Open privacy and account</Link></section>
+      })}>Reset nutrition setup</button>
+      </div>
+    </details>
     <AccountControls />
   </div>
   <Modal open={Boolean(confirm)} titleId="settings-confirm-title" descriptionId="settings-confirm-copy" onClose={busy ? undefined : () => { setConfirm(null); setError('') }}>

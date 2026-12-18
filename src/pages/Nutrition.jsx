@@ -99,7 +99,7 @@ export default function Nutrition() {
         </>}
       </div>}
       {planning && <section className="nutrition-content" aria-labelledby="meal-plan-title">
-        <div className="meal-card-heading">
+        <div key={shopping ? "shopping" : "plan"} className="meal-card-heading">
           <h2 id="meal-plan-title">{shopping ? 'Shopping list' : 'Weekly meal plan'}</h2>
           {targets && <Link className="nav-link" to="/onboarding?setup=nutrition">Nutrition preferences</Link>}
         </div>

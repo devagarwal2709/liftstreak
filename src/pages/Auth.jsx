@@ -56,6 +56,9 @@ export default function Auth({ mode }) {
     }
   }, [busy, error, issues])
 
+  useEffect(() => {
+    if (notice) form.current?.querySelector('.notice')?.focus()
+  }, [notice])
   const needsStrongPassword = m.password && mode !== 'login'
   const passwordOk = !needsStrongPassword || RULES.every(([, test]) => test(password))
 
@@ -78,7 +81,7 @@ export default function Auth({ mode }) {
         setNotice('If that email has an account, check your inbox for a reset link.')
       } else {
         await api('POST', '/auth/reset', { token, password })
-        navigate('/login', { state: { notice: 'Password updated. Log in with your new password.' } })
+        navigate('/login', { replace: true, state: { notice: 'Password updated. Log in with your new password.' } })
       }
     } catch (err) {
       if (err.code === 'INVALID_TOKEN') setInvalid(true)
@@ -93,7 +96,7 @@ export default function Auth({ mode }) {
 
   if (mode === 'reset' && (invalid || !/^[a-f0-9]{64}$/i.test(token))) {
     return <Layout pageClass="auth-page"><PageHeader title="Invalid or expired reset link" />
-      <Link className="btn-primary" to="/forgot-password">Request a new link</Link></Layout>
+      <Link className="btn-primary" to="/forgot-password">Request a new link</Link> <Link className="btn-ghost" to="/login">Back to log in</Link></Layout>
   }
   if (user && mode === 'register' && location.state?.registered) {
     if (ready && !pendingImport) return <Navigate replace to={returnDestination(params.get('returnTo'), profile ? '/' : '/onboarding')} />
@@ -116,13 +119,13 @@ export default function Auth({ mode }) {
     <Layout back="/home" backLabel="Homepage" pageClass="auth-page">
       <div className="auth-layout">
       <section className="card auth-panel" aria-labelledby="account-title">
-        <PageHeader className="auth-heading" id="account-title" title={m.title} description={m.detail} />
+        <PageHeader className="auth-heading" id="account-title" title={m.title} description={mode === 'login' ? 'After login, return to ' + (destination === '/' ? 'Today' : destination.startsWith('/exercises/') ? 'your exercise' : destination.split('?')[0].slice(1).replaceAll('-', ' ')) + '.' : m.detail} />
 
         <form ref={form} className="auth-form" onSubmit={submit} onInvalid={event => {
           const { name, validationMessage } = event.target
           setIssues(current => ({ ...current, [name]: validationMessage }))
         }}>
-          {notice && <div className="notice" role="status">{notice}</div>}
+          {notice && <div className="notice" tabIndex={-1} role="status">{notice}</div>}
 
           {m.email && (
             <Field id="account-email" label="Email" error={issues.email}>{attrs =>
@@ -157,8 +160,9 @@ export default function Auth({ mode }) {
             </>
           )}
           {mode === 'reset' && !token && <div className="error">This link is missing its token. Request a new one.</div>}
-          {error && <div className="error" tabIndex={-1} role="alert">{error}</div>}
+          <div className="auth-feedback">{error && <div className="error" tabIndex={-1} role="alert">{error}</div>}</div>
 
+          {mode === 'register' && <p className="small">If this browser has records and your account is empty, you can choose to import them or skip.</p>}
           {mode === 'register' && <label className="privacy-consent"><input type="checkbox" name="consent" required checked={consent} aria-invalid={!!issues.consent}
             aria-describedby={issues.consent ? 'consent-error' : undefined} onChange={e => { clearIssue('consent'); setConsent(e.target.checked) }} /> I agree to LiftStreak processing my workout and nutrition data as described in the <Link to="/privacy">privacy notice</Link>.</label>}
           {issues.consent && <p id="consent-error" role="alert" className="error">{issues.consent}</p>}
@@ -174,11 +178,14 @@ export default function Auth({ mode }) {
           </div>
         </form>
       </section>
-      <aside className="auth-benefits">
+      {mode === 'forgot' ? <aside className="card"><h2>Check your inbox</h2>
+        <p>For a registered address, open the email and follow the link to choose a password. Check spam if it’s missing.</p>
+        <p>Reset links expire in one hour.</p>
+      </aside> : <aside className="auth-benefits">
         <div className="auth-emblem" aria-hidden="true"><i/><i/><i/></div>
         {['Plans that adapt to you', 'History saved across devices', 'A coach that reads your logs'].map(line =>
           <p key={line}><Icon name="check" />{line}</p>)}
-      </aside>
+      </aside>}
       </div>
     </Layout>
   )

@@ -1,5 +1,4 @@
 import { EmptyState } from '../ui/Layout.jsx'
-import { Count } from '../ui/Progress.jsx'
 import { Skeleton } from '../ui/Feedback.jsx'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
@@ -138,7 +137,7 @@ function CustomFood({ save, busy }) {
     <button className="btn-ghost" disabled={busy}>Save custom food</button></form></details>
 }
 
-function DailyIntake({ entries, targets, date, today, canSetTargets }) {
+function DailyIntake({ onAdd, busy, entries, targets, date, today, canSetTargets }) {
   const readings = mealTotals(entries)
   const energy = readings[0]
   const knownEnergy = energy.missing === 0
@@ -146,17 +145,18 @@ function DailyIntake({ entries, targets, date, today, canSetTargets }) {
   return <section className="card daily-intake" aria-labelledby="daily-intake-title">
     <header className="meal-card-heading">
       <h3 id="daily-intake-title">{date === today ? 'Today’s intake' : 'Daily intake'}</h3>
-      <span className="muted small">{displayDate(date)}</span>
+      <button type="button" className="btn-primary sm" disabled={busy} onClick={onAdd}>Add food</button>
     </header>
     <div className="daily-energy">
       <div><span className="muted small">Calories logged</span>
-        <p><strong>{entries.length > 0 && energy.missing === entries.length ? 'Unknown' : <Count target={energy.total} format={n => formatAmount(n, 'kcal')} />}</strong>
+        <p><strong>{entries.length > 0 && energy.missing === entries.length ? 'Unknown' : formatAmount(energy.total, 'kcal')}</strong>
           {!knownEnergy && energy.missing < entries.length && <span className="muted small"> · Partial total</span>}</p>
         {!knownEnergy && <p className="muted small">{energy.missing} {energy.missing === 1 ? 'item has' : 'items have'} no calorie data.</p>}
       </div>
       {targets && <div><p><strong>{formatAmount(targets.calories, 'kcal')}</strong> daily target</p>
         {knownEnergy && <p className="muted small">{balance >= 0 ? formatAmount(balance, 'kcal') + ' remaining' : formatAmount(-balance, 'kcal') + ' above target'}</p>}
       </div>}
+      {!targets && <p className="muted">Target not set</p>}
       {!targets && canSetTargets && <Link className="btn-ghost sm" to="/onboarding?setup=nutrition">Set daily targets</Link>}
     </div>
     <dl className="nutrition-macros">
@@ -165,7 +165,7 @@ function DailyIntake({ entries, targets, date, today, canSetTargets }) {
         const target = targets?.[label.toLowerCase()]
         const known = !entries.length || missing < entries.length
         return <div key={label}><dt>{label}</dt><dd>
-          <strong>{known ? <Count target={total} format={n => formatAmount(n, 'g')} /> : 'Unknown'}</strong>{target > 0 && <span className="muted small"> / {formatAmount(target, 'g')}</span>}
+          <strong>{known ? formatAmount(total, 'g') : 'Unknown'}</strong>{target > 0 && <span className="muted small"> / {formatAmount(target, 'g')}</span>}
           {target > 0 && missing === 0 && <progress aria-label={label + ' target progress'} value={Math.min(total, target)} max={target} />}
           {missing > 0 && known && <small className="muted">Partial total</small>}
         </dd></div>
@@ -236,10 +236,14 @@ function Day({ date, today, targets, canSetTargets, draft, updateDraft, busy, se
   const add = items => addTo(items, date, type, 'Added to ' + type.toLowerCase() + '.')
   const save = (kind, name, items) => mutate(JSON.stringify([kind, name, items]), id =>
     data.saveMealPreset({ id: id(0), kind, name, items }), kind === 'food' ? 'Custom food saved.' : 'Meal saved for reuse.')
+  function focusFood() {
+    const target = draft.choice ? document.getElementById('diary-portion-title') : searchInput.current
+    target?.focus()
+  }
   if (!diary) return error ? <ViewStatus kind="error" title="Couldn’t load your food diary" retry={() => { setError(''); setRetry(n => n + 1) }}>{error}</ViewStatus> :
     <Skeleton shape="list" label="Loading meals…" />
   return <>
-    <DailyIntake entries={diary.entries} date={date} today={today} targets={targets} canSetTargets={canSetTargets} />
+    <DailyIntake busy={busy} onAdd={focusFood} entries={diary.entries} date={date} today={today} targets={targets} canSetTargets={canSetTargets} />
     {refreshFailed && <p className="notice" role="status">Your change is saved. <button type="button" className="amber-link" disabled={busy} onClick={async () => {
       setBusy(true)
       try { setDiary(await data.diary(date)); setRefreshFailed(false); setError('') }
@@ -267,7 +271,7 @@ function Day({ date, today, targets, canSetTargets, draft, updateDraft, busy, se
     <section className="diary-meals" aria-labelledby="diary-meals-title">
     <h3 id="diary-meals-title">{date === today ? 'Today’s meals' : 'Logged meals'}</h3>
     {!diary.entries.length && <EmptyState action={<button type="button" className="btn-primary" disabled={busy}
-      onClick={() => (draft.choice ? document.getElementById('diary-portion-title') : searchInput.current)?.focus()}>Log food</button>}>
+      onClick={focusFood}>Log food</button>}>
       No foods logged.
     </EmptyState>}
     {mealTypes.map(m => {
@@ -276,8 +280,7 @@ function Day({ date, today, targets, canSetTargets, draft, updateDraft, busy, se
         <div className="meal-card-heading"><h4>{m}</h4>
           <button type="button" className="btn-ghost sm" disabled={busy} aria-label={'Add food to ' + m.toLowerCase()} onClick={() => {
             setType(m)
-            const target = draft.choice ? document.getElementById('diary-portion-title') : searchInput.current
-            target?.focus()
+            focusFood()
           }}>+ Add food</button></div>
       {!items.length && diary.entries.length > 0 && <p className="muted">No foods logged.</p>}
       {items.length > 0 && <p className="muted small">{mealSummary(items)}</p>}

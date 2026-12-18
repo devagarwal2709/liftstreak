@@ -13,6 +13,8 @@
   }
 
   html:where(:not([data-motion="reduced"])) {
+    .setup-preview, .settings-resets[open] .stack { animation:daily-fade 200ms ease-out; }
+    .nutrition-content:not([hidden]), .nutrition-content > .meal-card-heading, .coach-message, .auth-form .notice,
     main.page.home-page > .today-dashboard, .selected-session { animation:daily-fade var(--dur-fade) var(--ease-out); }
     .fav-btn { transition:color var(--dur-fast),background-color var(--dur-fast); }
     .stage-images img { transition:opacity var(--dur-fade); }

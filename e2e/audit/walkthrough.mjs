@@ -266,10 +266,10 @@ try {
     await snap('14-reset-sent','Password reset request accepted','Check the inbox for the address used. The generic confirmation avoids revealing which email addresses have accounts.','.auth-form [role=status]')
   })
   await sequence('Training setup',async()=>{
-    await snap('15-setup-goal','Training setup step 1','Choose a goal and experience level, then Continue. An unanswered question receives focus when you try to continue.',null,'/onboarding','.setup-step')
+    await snap('15-setup-goal','Training setup step 1','Choose a goal, weekly training days and equipment, then Continue. An unanswered question receives focus when you try to continue.',null,'/onboarding','.setup-step')
     const choose='document.querySelectorAll(".radio-group").forEach(g=>g.querySelector("button").click())'
     await evaluate(choose);await click('Continue')
-    await snap('16-setup-schedule','Training setup step 2','Choose how many days you can train, available equipment and minutes per workout. Back returns to your goals. Continue opens the final step.','.setup-step')
+    await snap('16-setup-schedule','Training setup step 2','Choose experience and minutes per workout. Back returns to your goals. Continue opens the final step.','.setup-step')
     await evaluate(choose);await click('Continue');await input('[aria-label=Bodyweight]','75')
     await snap('17-setup-preview','Training setup step 3','Enter bodyweight, choose units and select any areas to avoid. Review the sample schedule, then Build my plan to save and open Plan.','.setup-preview')
   })
@@ -419,6 +419,7 @@ try {
     await snap('70-settings','Settings overview','Edit training or nutrition preferences, change units, mute rest timer alerts, manage reminders or open dated edits. Reset actions ask for confirmation.',null,'/settings','.settings-grid')
     await open('Training reminders')
     await snap('71-reminders','Change training reminders','Pick a default time, time zone and weekdays. Set different times by day adds per-day overrides. Save reminder commits your changes. These reminders appear in the app.','.reminder-editor')
+    await open('Reset preferences')
     await click('Reset nutrition setup')
     await snap('72-nutrition-reset','Confirm reset of nutrition setup','The dialog describes what is cleared and which data stays saved. Cancel closes it unchanged. Clear nutrition setup applies the reset.','dialog[open]')
     await key('Escape')

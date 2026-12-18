@@ -78,6 +78,7 @@ The active tab also appears when opened directly.
 | pages/Auth.jsx | navigate | location.pathname + location.search |
 | pages/Auth.jsx | navigate | '/login' |
 | pages/Auth.jsx | Request a new link | "/forgot-password" |
+| pages/Auth.jsx | Back to log in | "/login" |
 | pages/Auth.jsx | Navigate | {returnDestination(params.get('returnTo'), profile ? '/' : '/onboarding')} |
 | pages/Auth.jsx | "Homepage" | "/home" |
 | pages/Auth.jsx | {destination === '/' ? 'Go to Today' : 'Continue to your page'} | {destination} |
@@ -91,9 +92,9 @@ The active tab also appears when opened directly.
 | pages/BodyProgress.jsx | "Today" | "/" |
 | pages/Coach.jsx | {source.startsWith('Source: current schedule') ? 'Open plan' : date ? 'Open workout history for ' + displayDate(date) : 'Open training calendar'} | {source.startsWith('Source: current schedule') ? '/plan' : date ? '/history?date=' + date : '/history?view=calendar'} |
 | pages/Coach.jsx | Log in to use Coach | {routeWithReturn('/login', '/coach' + (context ? search : ''))} |
+| pages/Coach.jsx | {context.kind === 'change' ? 'Schedule change' : context.slug.replaceAll('_', ' ')} · {displayDate(context.date)} | {'/history?' + new URLSearchParams({ date: context.date, ...(context.kind === 'change' ? { view: 'calendar' } : {}) })} |
 | pages/Coach.jsx | View updated plan | "/plan" |
 | pages/Coach.jsx | {exercise.name} | {'/exercises/' + encodeURIComponent(exercise.slug)} |
-| pages/Coach.jsx | {context.kind === 'change' ? 'Schedule change' : context.slug.replaceAll('_', ' ')} · {displayDate(context.date)} | {'/history?' + new URLSearchParams({ date: context.date, ...(context.kind === 'change' ? { view: 'calendar' } : {}) })} |
 | pages/CustomWorkout.jsx | "Scheduled workout" | "/workout" |
 | pages/CustomWorkout.jsx | navigate | location.pathname + location.search |
 | pages/CustomWorkout.jsx | navigate | location.pathname + location.search |
@@ -181,11 +182,11 @@ The active tab also appears when opened directly.
 | pages/Privacy.jsx | navigate | '/privacy' |
 | pages/Settings.jsx | "Today" | "/" |
 | pages/Settings.jsx | Training preferences | "/onboarding" |
-| pages/Settings.jsx | navigate | '/onboarding?restart=training' |
 | pages/Settings.jsx | Nutrition preferences | "/onboarding?setup=nutrition" |
 | pages/Settings.jsx | Edit or reset a dated workout | "/history" |
 | pages/Settings.jsx | Edit or delete a dated body entry | "/body-progress" |
 | pages/Settings.jsx | Open privacy and account | "/privacy" |
+| pages/Settings.jsx | navigate | '/onboarding?restart=training' |
 | pages/Workout.jsx | {ex.name} | {'/exercises/' + encodeURIComponent(ex.guide ?? ex.id)} |
 | pages/Workout.jsx | How to | {`/exercises/${encodeURIComponent(ex.guide ?? ex.id)}`} |
 | pages/Workout.jsx | "My plan" | "/plan" |

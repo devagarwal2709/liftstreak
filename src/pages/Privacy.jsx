@@ -25,7 +25,8 @@ export default function Privacy() {
     finally { setAccepting(false) }
   }
   return <Layout back={user?.privacyConsentAt === null ? null : "/"} backLabel="Today" pageClass="privacy-page"><PageHeader title="Privacy and account" />
-    <p>LiftStreak stores your email for login and password recovery. Your profile, body measurements, meals, workouts and Coach chats support your plans and progress. Guest records stay in this browser.</p>
+    <p>Guest records stay in this browser. Log in to sync account records across devices.</p>
+    <p>LiftStreak stores your email for login and password recovery. Your profile, body measurements, meals, workouts and Coach chats support your plans and progress.</p>
     <p>Vercel hosts the app, Neon stores account records and Brevo delivers reset emails. When AI is enabled, Coach sends your question and relevant training or nutrition records to the configured AI provider.</p>
     <p>Workout sets saved offline stay on this device until they sync. Use your own browser for private training. Account deletion removes live records. Encrypted backup copies expire under the backup retention schedule.</p>
     {user?.privacyConsentAt === null && <button className="btn-primary" disabled={accepting} onClick={consent}>
@@ -88,6 +89,10 @@ export function AccountControls() {
       <p>The JSON download includes your account profile, plans, logs, measurements, favourites, reminders and Coach chats.</p>
       <p className="muted small">Sync offline sets first to include them in your download.</p>
       <button className="btn-ghost" disabled={exporting} onClick={download}>{exporting ? 'Preparing download…' : 'Download my data'}</button>
+      <p role="status">{message}</p>
+    </section>
+    <section className="card stack"><h2>Delete account</h2>
+      <p>Deletion permanently removes your account and saved records. Download a copy first.</p>
       <button className="btn-ghost is-destructive" type="button" disabled={exporting} onClick={() => {
         setError(''); setDeleting(true)
       }}>Delete my account</button>
@@ -110,5 +115,5 @@ export function AccountControls() {
       </form>
     </Modal>
     {!deleting && error && <p role="alert" className="error">{error}</p>}
-    <p role="status">{message}</p></>
+    </>
 }
