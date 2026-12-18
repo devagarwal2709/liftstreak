@@ -46,6 +46,7 @@ function Builder({ owner, data, profile, favourites, syncNotice }) {
   const [guideError, setGuideError] = useState('')
   const [incomingRoutine, setIncomingRoutine] = useState(null)
   const drag = useRef(null)
+  const [showRoutines, setShowRoutines] = useState(false)
   const [dragging, setDragging] = useState(null)
   const [draft,setDraft] = useState(() => {
     const saved=readCustomDraft(owner) ?? blank(), date=params.get('date')
@@ -231,12 +232,18 @@ function Builder({ owner, data, profile, favourites, syncNotice }) {
     setDraft(d => ({...d,exercises:[...d.exercises,exercise]}))
     setQuery(''); setNotice(ex.name + ' added.')
   }
+  function cancelMove() {
+    if (drag.current) drag.current.row.style.translate = ''
+    drag.current = null
+    setDragging(null)
+  }
   function move(index,offset) {
     if (offset === 0 || index + offset < 0 || index + offset >= draft.exercises.length) return
     const exercises=[...draft.exercises]
     const [ex]=exercises.splice(index,1)
     exercises.splice(index+offset,0,ex)
     setDraft({...draft,exercises})
+    requestAnimationFrame(() => document.querySelectorAll('[data-routine-index]')[index+offset]?.focus())
     setNotice(ex.name + ' moved to position ' + (index + offset + 1) + '.')
   }
   function loadRoutine(routine, row, date = chosenDate) {
@@ -244,6 +251,7 @@ function Builder({ owner, data, profile, favourites, syncNotice }) {
     setDraft({ name: routine.name, exercises: routine.exercises, date,
       ...(row ? { routineId: row.id, routineDate: row.date } : {}), sessionId: null })
     setIncomingRoutine(null)
+    setShowRoutines(false)
     setNotice(routine.name + ' loaded. Review the exercises before you start.')
     document.getElementById('routine-builder-title')?.focus()
   }
@@ -323,12 +331,10 @@ function Builder({ owner, data, profile, favourites, syncNotice }) {
       <label className="session-mobile-exercise">Jump to exercise
         <select value="" onChange={event => jumpToExercise(event.target.value)}>
           <option value="" disabled>Choose an exercise</option>
-          {draft.exercises.map(ex => <option key={ex.slug} value={ex.slug}>{ex.name}</option>)}
+          {draft.exercises.map(ex => <option key={ex.slug} value={ex.slug}>{ex.name} · {logged.filter(row => row.payload.exercise.slug === ex.slug).length} logged</option>)}
         </select>
       </label>
-      <div className="lift-jumps">{draft.exercises.map(ex => <button type="button" key={ex.slug} onClick={() => jumpToExercise(ex.slug)}>
-        <span>{ex.name}</span><small>{logged.filter(row => row.payload.exercise.slug === ex.slug).length} logged</small>
-      </button>)}</div>
+
     </aside>
     <div className="custom-exercise-list">
     {draft.exercises.map((ex, index) => <SetLogger key={ex.slug} exercise={ex} session={draft} data={data}
@@ -386,6 +392,7 @@ function Builder({ owner, data, profile, favourites, syncNotice }) {
     }}>{draft.credited?'Counted toward your schedule':'Count as scheduled workout for '+chosenDate}</button>}
     </div></details>}
     {!resetOpen && error && <p className="error" role="alert">{error}</p>}
+    <p className="muted">Finish keeps {logged.length} logged {logged.length === 1 ? 'set' : 'sets'} in History. Unlogged exercises are left out.</p>
     <div className="btn-row spaced"><button className="btn-primary" disabled={busy || pendingSets > 0 || !logged.length} onClick={finish}>Finish workout</button>
     <Link className="btn-ghost" to="/history">View History</Link></div>
     {!logged.length && <button className="btn-ghost" disabled={pendingSets > 0} onClick={() => {
@@ -426,7 +433,11 @@ function Builder({ owner, data, profile, favourites, syncNotice }) {
         <button type="button" className="btn-ghost" onClick={() => setIncomingRoutine(null)}>Cancel</button>
       </div>
     </section>}
-    <section className="routine-library" aria-label="Workout routines">
+    <div className="btn-row">
+      <button className="btn-primary" onClick={() => { setShowRoutines(false); document.getElementById('workout-search')?.focus() }}>{draft.exercises.length ? 'Continue building' : 'Start empty'}</button>
+      <button className="btn-ghost" aria-expanded={showRoutines} aria-controls="routines" onClick={() => setShowRoutines(!showRoutines)}>Use a routine</button>
+    </div>
+    <section id="routines" hidden={!showRoutines} className="routine-library" aria-label="Workout routines">
       {routines.length > 0 && <section className="card stack saved-routines"><h2>Saved routines</h2>{routines.map(row => <div className="routine-choice" key={row.id}>
         <RoutinePreview routine={row.payload} />
         <div className="btn-row">
@@ -452,7 +463,7 @@ function Builder({ owner, data, profile, favourites, syncNotice }) {
     <section className="card stack" aria-labelledby="routine-builder-title"><h2 id="routine-builder-title" tabIndex={-1}>{draft.routineId ? 'Edit your routine' : 'Build a workout'}</h2>
     <label>{draft.routineId ? 'Routine name' : 'Workout name (optional)'}<input className="search-input" maxLength={100} value={draft.name} onChange={e=>setDraft({...draft,name:e.target.value})}/></label>
     <label>Workout date<input type="date" required max={dateKey()} value={chosenDate} onChange={e=>{if(e.target.value && e.target.value<=dateKey())setDraft({...draft,date:e.target.value})}}/></label>
-    <label>Find an exercise<input className="search-input" type="search" maxLength={100} placeholder="Try forearm plank or bench press" value={query} onChange={e=>setQuery(e.target.value)}/></label>
+    <label>Find an exercise<input id="workout-search" className="search-input" type="search" maxLength={100} placeholder="Try forearm plank or bench press" value={query} onChange={e=>setQuery(e.target.value)}/></label>
     {query.trim() && <div className="stack">
       {searchError && <p role="status">{searchError}</p>}
       {[...personalMatches,...matches].map(ex => <div className="between builder-search-result" key={ex.slug}>
@@ -469,20 +480,24 @@ function Builder({ owner, data, profile, favourites, syncNotice }) {
         }}>Save personal exercise</button></details>}
     </div>}</section>
     {draft.exercises.length>0 && <section className="card stack"><h2>Exercise order</h2>
-      {draft.exercises.map((ex,i)=><div key={ex.slug} data-routine-index={i} className={'routine-row' + (dragging === i ? ' dragging' : '')}>
+      {draft.exercises.map((ex,i)=><div key={ex.slug} onKeyDown={e=>{if(e.key==='Escape') cancelMove()}} tabIndex={-1} data-routine-index={i} className={'routine-row' + (dragging === i ? ' dragging' : '')}>
         <div className="routine-row-title">
           <span className="routine-grip" aria-hidden="true" onPointerDown={e => {
-            if (e.button !== 0) return
-            drag.current = i
+            if (e.button || drag.current) return
+            const row = e.currentTarget.closest('[data-routine-index]')
+            drag.current = { row, start:e.clientY, id:e.pointerId }
             setDragging(i)
+            row.focus({ preventScroll:true })
             e.currentTarget.setPointerCapture(e.pointerId)
+          }} onPointerMove={e => {
+            const d = drag.current
+            if (d?.id === e.pointerId) d.row.style.translate = '0 ' + (e.clientY-d.start) + 'px'
           }} onPointerUp={e => {
-            const from = drag.current
-            drag.current = null
-            setDragging(null)
-            const target = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-routine-index]')
-            if (from !== null && target) move(from, Number(target.dataset.routineIndex) - from)
-          }} onPointerCancel={() => { drag.current = null; setDragging(null) }}>⠿</span>
+            if (drag.current?.id !== e.pointerId) return
+            const target = document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-routine-index]')
+            cancelMove()
+            if (target) move(i, Number(target.dataset.routineIndex)-i)
+          }} onLostPointerCapture={cancelMove} onPointerCancel={cancelMove}>⠿</span>
           <strong>{i+1}. {ex.name}</strong>
           <BuilderGuide exercise={ex} context={guideReturn} />
         </div>

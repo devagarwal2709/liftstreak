@@ -99,4 +99,5 @@ try {
   await evaluate('window.scrollTo(0,0)')
   await pause(140)
   await shot('88-sync-complete')
+  assert.equal(session.sets.length, 2, 'Reconnect must append exactly one queued set')
 } finally { await browser.close();server.closeAllConnections();server.close() }

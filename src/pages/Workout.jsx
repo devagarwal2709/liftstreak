@@ -49,27 +49,9 @@ function Card({ navigation, restTimer, ex, data, active, onTap, onEdit, onSwap, 
         <Link to={`/exercises/${encodeURIComponent(ex.guide ?? ex.id)}`}
           state={{ from: '/workout', workoutReturn: pathname + search, focusExercise: ex.id }} className="amber-link small">How to <Icon name="arrow" size={16} /></Link>
       </div>
-      {last && <p className="muted small workout-last"><strong>Last session</strong> · {last.reps} reps{last.weight != null ? ' at ' + loadFormat.format(last.weight) + ' kg' : ''}</p>}
-      <div className={'logger-entry' + (ex.timed ? ' warmup-entry' : '')}>
-        {!ex.timed && <ExercisePreview slug={ex.id} equipment={plannedExercises.get(ex.id)?.equipment} />}
-        <table className="set-table" aria-label={ex.name + ' sets'}>
-          <thead><tr><th scope="col">Set</th><th scope="col">{ex.timed ? 'Target' : 'Reps'}</th>
-            {!ex.timed && <th scope="col">kg</th>}<th scope="col">Status</th></tr></thead>
-          <tbody>{data.sets.map((set, i) => <tr key={i} className={set.done ? 'done-set' : i === nextIndex ? 'active-set' : ''}
-            data-just-logged={lastLog?.id === ex.id && lastLog.idx === i || undefined}>
-            <th scope="row">{ex.label || i + 1}</th><td>{set.reps ?? ex.repRange}</td>
-            {!ex.timed && <td>{set.weight != null ? loadFormat.format(set.weight) : '—'}</td>}
-            <td>{set.done ? <><LoggedLabel />
-              <button type="button" className="amber-link small" disabled={saving} aria-label={`${ex.timed ? 'Undo warm-up' : 'Edit'} ${ex.name}, set ${i + 1}`}
-                onClick={() => onEdit(ex.id, i)}>{ex.timed ? 'Undo warm-up' : 'Edit'}</button></>
-              : <button type="button" className="amber-link small" disabled={saving} aria-label={`${i === nextIndex ? 'Up next · Log' : 'Log'} ${ex.name}, set ${i + 1}`}
-                onClick={() => onTap(ex.id, i)}>{i === nextIndex ? 'Up next' : 'Log'}</button>}
-              {set.rpe != null && <small>RPE {set.rpe}</small>}{records[i] && <small className="record-badge">{records[i]}</small>}
-            </td>
-          </tr>)}</tbody>
-        </table>
-      </div>
+
       {restTimer}
+      {last && <p className="muted small workout-last"><strong>Last session</strong> · {last.reps} reps{last.weight != null ? ' at ' + loadFormat.format(last.weight) + ' kg' : ''}</p>}
       {onQuickLog && nextIndex >= 0 && <form className="quick-set" key={nextIndex + ':' + detailedOpen} aria-label={ex.name + ', log set ' + (nextIndex + 1)}
         onChange={event => writeSetFields(draftKey(nextIndex), { ...readSetFields(draftKey(nextIndex)), ...Object.fromEntries(new FormData(event.currentTarget)) })} onSubmit={event => {
         event.preventDefault()
@@ -92,6 +74,26 @@ function Card({ navigation, restTimer, ex, data, active, onTap, onEdit, onSwap, 
         <button type="button" className="amber-link small" disabled={saving}
           onClick={event => onTap(ex.id, nextIndex, new FormData(event.currentTarget.form))}>Add effort rating or use detailed entry</button>
       </form>}
+      <div className={'logger-entry' + (ex.timed ? ' warmup-entry' : '')}>
+        {!ex.timed && <ExercisePreview slug={ex.id} equipment={plannedExercises.get(ex.id)?.equipment} />}
+        <table className="set-table" aria-label={ex.name + ' sets'}>
+          <thead><tr><th scope="col">Set</th><th scope="col">{ex.timed ? 'Target' : 'Reps'}</th>
+            {!ex.timed && <th scope="col">kg</th>}<th scope="col">Status</th></tr></thead>
+          <tbody>{data.sets.map((set, i) => <tr key={i} className={set.done ? 'done-set' : i === nextIndex ? 'active-set' : ''}
+            data-just-logged={lastLog?.id === ex.id && lastLog.idx === i || undefined}>
+            <th scope="row">{ex.label || i + 1}</th><td>{set.reps ?? ex.repRange}</td>
+            {!ex.timed && <td>{set.weight != null ? loadFormat.format(set.weight) : '—'}</td>}
+            <td>{set.done ? <><LoggedLabel />
+              <button type="button" className="amber-link small" disabled={saving} aria-label={`${ex.timed ? 'Undo warm-up' : 'Edit'} ${ex.name}, set ${i + 1}`}
+                onClick={() => onEdit(ex.id, i)}>{ex.timed ? 'Undo warm-up' : 'Edit'}</button></>
+              : <button type="button" className="amber-link small" disabled={saving} aria-label={`${i === nextIndex ? 'Up next · Log' : 'Log'} ${ex.name}, set ${i + 1}`}
+                onClick={() => onTap(ex.id, i)}>{i === nextIndex ? 'Up next' : 'Log'}</button>}
+              {set.rpe != null && <small>RPE {set.rpe}</small>}{records[i] && <small className="record-badge">{records[i]}</small>}
+            </td>
+          </tr>)}</tbody>
+        </table>
+      </div>
+
       {onRepeat && nextIndex >= 0 && repeatable && <button type="button" className="btn-ghost sm workout-swap" disabled={saving}
         onClick={() => onRepeat(ex.id, nextIndex, repeatable)}>Repeat last set · {repeatable.reps} reps{repeatable.weight != null ? ' · ' + loadFormat.format(repeatable.weight) + ' kg' : ''}</button>}
       {(ex.cue || date || onSwap || target) && <details className="form-cue"><summary>Exercise details</summary>
@@ -205,7 +207,7 @@ function WorkoutDay({ historical, date, preview, data, onDayChange, profile, fav
 
   const hasPrescription = Boolean(session?.prescription)
   useEffect(() => {
-    if (hasPrescription && state?.focusExercise) document.getElementById('lift-' + state.focusExercise)?.focus()
+    if (hasPrescription && state?.focusExercise) jumpToLift(state.focusExercise)
   }, [hasPrescription, state?.focusExercise])
 
   if (!session) {
@@ -236,7 +238,7 @@ function WorkoutDay({ historical, date, preview, data, onDayChange, profile, fav
           <p className="muted para">{ex.reason}</p>
         </div>)}
       </div>}
-      {!session.plan ? <EmptyState action={<Link className="btn-primary" to="/onboarding">Set up your plan</Link>}>
+      {!session.plan ? <EmptyState action={<div className="btn-row"><Link className="btn-primary" to="/onboarding">Set up your plan</Link><Link className="btn-ghost" to="/workout?mode=custom">Log a workout</Link></div>}>
         Tell LiftStreak what equipment you have and how often you can train.
       </EmptyState> : <div className="btn-row spaced">
         {preview === null && next && <Link className="btn-primary" to={'/workout?day=' + next.index}>Preview {DAYS[next.index]}’s workout <Icon name="arrow" size={16} /></Link>}
@@ -471,6 +473,8 @@ function WorkoutDay({ historical, date, preview, data, onDayChange, profile, fav
 
   function jumpToLift(id) {
     const card = document.getElementById(`lift-${id}`)
+    const fold = card?.closest('details')
+    if (fold) fold.open = true
     card?.focus({ preventScroll: true })
     card?.scrollIntoView({ block: 'start', behavior: motionAllowed ? 'smooth' : 'instant' })
   }
@@ -488,7 +492,6 @@ function WorkoutDay({ historical, date, preview, data, onDayChange, profile, fav
         <p className="eyebrow">{historical ? date : weekday} · Week {planWeek(profile?.planStartDate, date)}</p>
         <PageHeader title={prescription.name} />
         <p className="muted">{main.length} {main.length === 1 ? 'exercise' : 'exercises'} · {loggedSets} of {totalSets} working sets logged{prescription.recovery ? ' · Keep the effort easy' : prescription.shortened && ' · Shortened'}</p>
-        {loggedSets < totalSets && <p className="muted small">Log each set to save it. Unsubmitted entries stay in this tab, including after a refresh.</p>}
         <div className="gym-actions btn-row">
           {nextLift && <button type="button" className="btn-ghost" onClick={() => jumpToLift(nextLift.id)}>Next exercise · {nextLift.name}</button>}
         </div>
@@ -515,6 +518,7 @@ function WorkoutDay({ historical, date, preview, data, onDayChange, profile, fav
           event.currentTarget.querySelector('summary').focus()
         }}>
           <summary>Session options</summary>
+          <p className="muted small">Log each set to save it. Unsubmitted entries stay in this tab.</p>
           <div className="btn-row workout-actions">
             {doneCount < main.length && <>
               {!historical && <button type="button" className="btn-ghost sm" onClick={() => setAdding(true)}>Add exercise</button>}
@@ -528,8 +532,6 @@ function WorkoutDay({ historical, date, preview, data, onDayChange, profile, fav
       </header>
       <div className="session-layout">
       <aside className="session-index" aria-label="Session overview">
-        <h2>Your session</h2>
-        <div className="session-tally"><strong>{loggedSets}<small> / {totalSets}</small></strong><span>sets logged</span></div>
         <progress aria-label="Main sets logged" value={loggedSets} max={totalSets} />
         <label className="session-mobile-exercise">Jump to exercise
           <select value="" onChange={event => jumpToLift(event.target.value)}>
@@ -537,16 +539,7 @@ function WorkoutDay({ historical, date, preview, data, onDayChange, profile, fav
             {exercises.map(ex => <option key={ex.id} value={ex.id}>{ex.name} · {entries[ex.id].sets.filter(set => set.done).length}/{entries[ex.id].sets.length}</option>)}
           </select>
         </label>
-        <div className="lift-jumps">
-          {exercises.map(ex => {
-            const sets = entries[ex.id].sets
-            const count = sets.filter(set => set.done).length
-            return <button type="button" key={ex.id} onClick={() => jumpToLift(ex.id)} className={count === sets.length ? 'finished' : ''}>
-              <span>{ex.timed ? 'Warm up' : ex.name}</span>
-              <small>{count} / {sets.length}</small>
-            </button>
-          })}
-        </div>
+
       </aside>
       <section className="session-log" aria-label="Workout log">
       {!pending && !adjustment && saveError && <p className="error" role="alert">{saveError}</p>}
@@ -562,13 +555,12 @@ function WorkoutDay({ historical, date, preview, data, onDayChange, profile, fav
       </div> : <p className="muted para">Start with a few minutes of easy movement and practise each exercise lightly before your working sets.</p>}
 
       <h2 className="mono-label gap-top">Working sets</h2>
-      <div className="exercise-list" style={{ '--fill': doneCount / main.length }}>
+      <div className="exercise-list">
         {main.map((ex, index) => {
           const options = workoutAlternatives(ex.id, profile).filter(option => !entries[option.slug])
           const kept = entries[ex.id].sets.findLastIndex(set => set.done) + 1
           const canSwapToday = kept < ex.sets && (!kept || exercises.length < 8)
-          return <div key={ex.id} className="contents">
-            <Card ex={ex} data={entries[ex.id]} date={date} active={firstUndone === ex.id} onTap={tap} onEdit={editSet} saving={saving}
+          const card = <Card key={ex.id} ex={ex} data={entries[ex.id]} date={date} active={firstUndone === ex.id} onTap={tap} onEdit={editSet} saving={saving}
               restTimer={!terminal && nextLift?.id === ex.id && <RestBar rest={rest} />}
               navigation={<ExerciseNavigation index={index} exercises={main} jump={exercise => jumpToLift(exercise.id)} />}
               detailedOpen={pending?.id === ex.id} lastLog={lastLog}
@@ -577,7 +569,10 @@ function WorkoutDay({ historical, date, preview, data, onDayChange, profile, fav
               progress={prescription.recovery ? null : progress?.[ex.id]} onRepeat={prescription.recovery ? null : logWorkingSet}
               onSwap={options.length && (canSwapToday || !historical) ? () => openAdjustment({ type: 'swap', from: ex.id, options,
                 kept, scope: canSwapToday ? 'today' : 'future', canSwapToday }) : null} />
-          </div>
+          if (!nextLift || nextLift.id === ex.id || kept) return card
+          return <details className="card queued-lift" key={ex.id}>
+            <summary>{ex.name} · {ex.sets} sets</summary>{card}
+          </details>
         })}
       </div>
 

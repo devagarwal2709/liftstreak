@@ -3,6 +3,7 @@ import { PageHeader } from '../ui/Layout.jsx'
 import { Skeleton } from '../ui/Feedback.jsx'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigationType, useSearchParams } from 'react-router-dom'
+import Modal from '../components/Modal.jsx'
 import Layout from '../components/Layout.jsx'
 import ExercisePreview from '../components/ExercisePreview.jsx'
 import ViewStatus from '../components/ViewStatus.jsx'
@@ -69,7 +70,6 @@ export default function Exercises() {
   const q = useDebounced(f.q, 250)
   const [recent, setRecent] = useState(recentQueries)
   const [filtersOpen, setFiltersOpen] = useState(false)
-  const filterButton = useRef(null)
   const favouritesButton = useRef(null)
   const searchField = useRef(null)
   const cardLinks = useRef(new Map())
@@ -211,32 +211,29 @@ export default function Exercises() {
       </header>
 
       <section className="library-controls" aria-label="Find exercises">
-        <div className="library-controls-row" onKeyDown={event => {
-          if (event.key === 'Escape' && filtersOpen) {
-            setFiltersOpen(false)
-            filterButton.current?.focus()
-          }
-        }}>
+        <div className="library-controls-row">
           <form className="library-search" role="search" onSubmit={e => { e.preventDefault(); remember(f.q) }}>
-            <input ref={searchField} className="search-input" type="search" maxLength={100} aria-label="Search exercises" placeholder="Try plank or OHP" value={f.q} onChange={e => set('q', e.target.value)} />
+            <input id="library-search" ref={searchField} className="search-input" type="search" maxLength={100} aria-label="Search exercises" placeholder="Try plank or OHP" value={f.q} onChange={e => set('q', e.target.value)} />
             <button type="submit" className={!busy && !items.length ? "btn-ghost" : "btn-primary"}>Search</button>
           </form>
           <div className="library-toolbar">
             <label>Sort by<select className="select" value={sort} onChange={event => set('sort', event.target.value === 'name-asc' ? '' : 'name-desc')}>
               <option value="name-asc">Name A–Z</option><option value="name-desc">Name Z–A</option>
             </select></label>
-            {meta && <button type="button" className="btn-ghost sm" ref={filterButton} aria-expanded={filtersOpen} aria-controls="library-filters" onClick={() => setFiltersOpen(!filtersOpen)}>
-              {filtersOpen ? 'Hide filters' : 'More filters'}{advancedCount > 0 && ' (' + advancedCount + ')'}
+            {meta && <button type="button" className="btn-ghost sm" aria-haspopup="dialog" onClick={() => setFiltersOpen(!filtersOpen)}>
+              More filters{advancedCount > 0 && ' (' + advancedCount + ')'}
             </button>}
             <button type="button" ref={favouritesButton} className={'chip' + (favOnly ? ' on' : '')} aria-pressed={favOnly} disabled={!ready} onClick={() => set('favOnly', !favOnly)}>★ Favourites</button>
           </div>
-          {meta && <div id="library-filters" hidden={!filtersOpen}>
+          {meta && <Modal open={filtersOpen} titleId="library-filters" onClose={()=>setFiltersOpen(false)}>
+            <h2 id="library-filters">Filter exercises</h2>
             <div className="library-advanced-filters">
               <Filter label="Equipment" choices={meta.equipment} value={equipment} change={value => set('equipment', value)} />
               <Filter label="Experience level" choices={meta.levels} value={level} change={value => set('level', value)} />
               {meta.categories?.length > 0 && <Filter label="Exercise type" choices={meta.categories} value={category} change={value => set('category', value)} />}
             </div>
-          </div>}
+            <button type="button" className="btn-primary" onClick={()=>setFiltersOpen(false)}>Close filters</button>
+          </Modal>}
         </div>
         {meta?.muscles?.length > 0 && <div className="library-muscles" role="group" aria-label="Muscle group">
           {['', ...meta.muscles].map(value => <button key={value} className={'chip' + (muscle === value ? ' on' : '')}
@@ -264,7 +261,8 @@ export default function Exercises() {
       {error && <ViewStatus kind="error" title="Couldn’t load exercises" retry={() => setRetry(n => n + 1)}>{error}</ViewStatus>}
 
       <div className="library-results-bar">
-        {!busy && <p role="status">{error ? '' : items.length + ' of ' + total + (total === 1 ? ' exercise' : ' exercises')}</p>}
+        {!busy && <output>{error ? '' : items.length + ' of ' + total + (total === 1 ? ' exercise' : ' exercises')}</output>}
+        <a href="#library-search" className="amber-link">Refine results ↑</a>
       </div>
       {busy && (!items.length || waitingForQuery) && <Skeleton shape="card" rows={8} label="Loading exercises…" />}
       {!error && !waitingForQuery && <div className="library-grid" aria-busy={busy}>

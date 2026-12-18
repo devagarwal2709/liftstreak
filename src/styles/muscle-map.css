@@ -10,9 +10,17 @@
 .atlas-map-views { display:none; justify-content:center; gap:4px; margin-top:8px; }
 .atlas-map-views button { flex:1; border:1px solid var(--border); border-radius:6px; background:transparent; color:var(--text); font:inherit; font-size:0.875rem; font-weight:600; padding:10px; cursor:pointer; }
 .atlas-map-views button[aria-pressed="true"] { color:var(--amber); border-color:#667e2e; background:var(--amber-dim); }
+.atlas-picker { display:none; }
 @media (max-width:650px) {
+  .muscle-map-page .atlas-layout { grid-template-areas:"heading" "stage" "details" "side"; }
+  .atlas-picker { display:grid; gap:4px; }
+  .atlas-picker select { width:100%; }
+  .atlas-heading p { display:none; }
+  .atlas-information { display:flex; flex-direction:column; }
+  .atlas-information .atlas-recommendations { order:-1; margin-bottom:12px; }
+
   .atlas-map-views { display:flex; }
-  .atlas-stage .anatomy-figure { flex-basis:290px; }
+  .atlas-map-pair { margin-inline:-10px; }
   .atlas-map-pair[data-side="0"] > figure:last-child,
   .atlas-map-pair[data-side="1"] > figure:first-child { display:none; }
 }

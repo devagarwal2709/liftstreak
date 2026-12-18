@@ -106,10 +106,10 @@ The active tab also appears when opened directly.
 | pages/Exercise.jsx | {back[1]} | {error === 'notfound' ? null : back[0]} |
 | pages/Exercise.jsx | Browse the library | "/exercises" |
 | pages/Exercise.jsx | {back[1]} | {back[0]} |
-| pages/Exercise.jsx | Open on the muscle map | {'/muscles?muscle=' + mapKey} |
-| pages/Exercise.jsx | Browse exercises for {view.primary[0].toLowerCase()} | {'/exercises?muscle=' + encodeURIComponent(view.primary[0].toLowerCase())} |
 | pages/Exercise.jsx | Add to workout | "/workout?mode=custom" |
 | pages/Exercise.jsx | Open workout | "/workout?mode=custom" |
+| pages/Exercise.jsx | Open on the muscle map | {'/muscles?muscle=' + mapKey} |
+| pages/Exercise.jsx | Browse exercises for {view.primary[0].toLowerCase()} | {'/exercises?muscle=' + encodeURIComponent(view.primary[0].toLowerCase())} |
 | pages/Exercise.jsx | Open the library guide | {`/exercises/${encodeURIComponent(actualSlug)}`} |
 | pages/Exercise.jsx | {label} | {customWorkout ? workout : '/workout?mode=custom'} |
 | pages/Exercise.jsx | {item.name} {item.equipment && {titleCase(item.equipment)}} {item.reason && {item.reason}} | {`/exercises/${encodeURIComponent(item.slug)}`} |
@@ -195,6 +195,7 @@ The active tab also appears when opened directly.
 | pages/Workout.jsx | "My plan" | "/plan" |
 | pages/Workout.jsx | Custom workout | "/workout?mode=custom" |
 | pages/Workout.jsx | Set up your plan | "/onboarding" |
+| pages/Workout.jsx | Log a workout | "/workout?mode=custom" |
 | pages/Workout.jsx | Preview {DAYS[next.index]} ’s workout | {'/workout?day=' + next.index} |
 | pages/Workout.jsx | Go to today | "/workout" |
 | pages/Workout.jsx | View weekly plan | "/plan" |

@@ -120,15 +120,22 @@ export default function MuscleExplorer() {
       </aside>
 
       <section className="atlas-stage card" aria-label="Muscle map">
+        <label className="atlas-picker">Muscle group
+          <select value={selected} onChange={event=>select(event.target.value)}>
+            {Object.entries(groups).map(([name, keys]) => <optgroup label={name} key={name}>
+              {keys.map(key=><option key={key} value={key}>{titleCase(key)}</option>)}
+            </optgroup>)}
+          </select>
+        </label>
+        <div className="atlas-map-views" role="group" aria-label="Body view">
+          {['Front', 'Back'].map((label, index) => <button type="button" key={label} aria-pressed={side === index}
+            onClick={() => setParams({ ...Object.fromEntries(params), side: label.toLowerCase() }, { replace: true })}>{label}</button>)}
+        </div>
         <div className="atlas-map-pair" data-side={side}>
           {['front', 'back'].map(name =>
             <MapFigure key={name} side={name} {...{ primary, select }} secondary={supporting} focused={selected} />)}
         </div>
         <div className="anatomy-key"><span>Primary target</span><span>Secondary muscle</span></div>
-        <div className="atlas-map-views" role="group" aria-label="Body view">
-          {['Front', 'Back'].map((label, index) => <button type="button" key={label} aria-pressed={side === index}
-            onClick={() => setParams({ ...Object.fromEntries(params), side: label.toLowerCase() }, { replace: true })}>{label}</button>)}
-        </div>
       </section>
 
       <section className="atlas-information card" aria-label="Muscle details">
@@ -146,6 +153,18 @@ export default function MuscleExplorer() {
             <h3>Function</h3><p>{meta?.descriptions[selected] || name}</p>
           </> : <p>No mapped assisting regions for this muscle. Select Primary Focus to return to its details.</p>}
         </div>
+        <section className="atlas-recommendations" aria-label="Exercise recommendations">
+          <div className="atlas-recommendation-title"><h3>Exercises for {titleCase(query)}</h3>
+            <Link to={'/exercises?muscle=' + query}>View all <span aria-hidden="true"><Icon name="arrow" size={16} /></span></Link>
+          </div>
+          {result?.query !== query ? <p role="status">Loading exercises…</p> : result.error ?
+            <button type="button" className="btn-ghost" onClick={() => retry(n => n + 1)}>Retry exercise search</button> :
+            result.items.length ? <div className="atlas-exercises">{result.items.map(item =>
+              <Link className="atlas-exercise" key={item.slug} to={'/exercises/' + encodeURIComponent(item.slug)} state={{ from: '/muscles?muscle=' + muscle, explorerMuscle: muscle }}>
+                <ExercisePreview slug={item.slug} equipment={item.equipment} primary={item.primary} compact />
+                <strong>{item.name}</strong><small>{titleCase(item.equipment || item.category)}</small>
+              </Link>)}</div> : <p>No matching exercises.</p>}
+        </section>
         <h3>{example ? 'Involved in this exercise' : 'Highlighted region'}</h3>
         {example && <p className="atlas-example">{titleCase(example.slug.replaceAll('_', ' '))}</p>}
         <ul className="atlas-legend">
@@ -160,18 +179,7 @@ export default function MuscleExplorer() {
         {example && <div className="atlas-effect"><h3>Training Effect</h3>
           <p>Practise this movement to train {primary.join(' and ')}{supporting.length > 0 ? ' with help from ' + supporting.join(' and ') : ''}.</p>
         </div>}
-        <section className="atlas-recommendations" aria-label="Exercise recommendations">
-          <div className="atlas-recommendation-title"><h3>Exercises for {titleCase(query)}</h3>
-            <Link to={'/exercises?muscle=' + query}>View all <span aria-hidden="true"><Icon name="arrow" size={16} /></span></Link>
-          </div>
-          {result?.query !== query ? <p role="status">Loading exercises…</p> : result.error ?
-            <button type="button" className="btn-ghost" onClick={() => retry(n => n + 1)}>Retry exercise search</button> :
-            result.items.length ? <div className="atlas-exercises">{result.items.map(item =>
-              <Link className="atlas-exercise" key={item.slug} to={'/exercises/' + encodeURIComponent(item.slug)} state={{ from: '/muscles?muscle=' + muscle, explorerMuscle: muscle }}>
-                <ExercisePreview slug={item.slug} equipment={item.equipment} primary={item.primary} compact />
-                <strong>{item.name}</strong><small>{titleCase(item.equipment || item.category)}</small>
-              </Link>)}</div> : <p>No matching exercises.</p>}
-        </section>
+
       </section>
     </div>
     <p className="atlas-credit">Muscle map artwork adapted from react-native-body-highlighter (MIT). <a href="/anatomy-LICENSE.txt">Credits and license</a></p>

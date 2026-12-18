@@ -2,6 +2,12 @@
 
 Update this file at the end of every checkpoint. Last updated December 18, 2026.
 
+## Premium UI / Batch E - training and exercise discovery
+
+- Put previous performance beside active set controls. Collapse upcoming exercises and focus the chosen lift on jump. Custom workouts offer empty and routine starts, cancellable drag and keyboard reordering.
+- Compact mobile library with filter dialog and result navigation. Exercise guides keep the workout action near the demonstration with section links and stage transitions. Mobile muscle explorer has a labelled picker and front/back controls. Reduced motion remains supported.
+- Build, bundle, lint, UI types, contrast, routes, motion and 196 tests passed. Chrome checks at 320, 375, 768 and 1440px with fixtures and fallback fonts. Smoke passed across 69 measurements with zero errors and zero axe findings. 14 warnings (13 in D), including five SVG targets 38–41px tall with alternative selection controls and nine network-related warnings. External fonts unavailable. Main bundle 183,246 of 184,320 bytes compressed. Vite still flags a chunk over 500 kB.
+
 ## Premium UI / Batch D - Today and progress
 
 - Today uses one pending status with recovery after eight seconds. Keep the active session first, followed by the week and any missed-workout prompt. Plan selects today or the linked day, with the corresponding workout action below the week. No automatic changes to training.

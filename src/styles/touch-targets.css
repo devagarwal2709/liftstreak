@@ -68,9 +68,10 @@ small { font-size: max(12px, 0.875em); }
   .atlas-sidebar > a { width:auto; display:inline-flex; }
   .atlas-group-list,.atlas-subgroups { display:flex; gap:var(--space-1); flex-wrap:wrap; }
   .atlas-sidebar button { width:auto; }
-  .atlas-stage .anatomy-figure svg { min-height:610px; }
+  .atlas-stage .anatomy-figure svg { min-height:660px; }
 }
 @media (max-width:768px) {
   .muscle-map .anatomy-layout { grid-template-columns:minmax(0,1fr); }
-  .muscle-map .anatomy-figure svg { height:550px; max-height:none; }
+  .anatomy-canvas { padding-inline:8px; }
+  .muscle-map .anatomy-figure svg { height:580px; max-height:none; }
 }

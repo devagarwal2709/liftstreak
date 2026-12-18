@@ -18,8 +18,10 @@ export default function ExerciseStages({ form }) {
 
   return <div className="card stage-demo stack">
     {failed ? <p className="muted" role="status">The illustration couldn’t load. Follow the written stages below.</p> :
-      <img width="320" height="210" alt="" src={`/exercise-demos/${form.diagram}.svg#stage-${step + 1}`}
-        decoding="async" onError={() => setFailed(true)} />}
+      <div className="stage-images">{form.stages.map((_, index) =>
+        <img key={index} data-active={step === index} width="320" height="210" alt=""
+          src={`/exercise-demos/${form.diagram}.svg#stage-${index + 1}`}
+          decoding="async" onError={() => setFailed(true)} />)}</div>}
     <div className="stage-controls" aria-label="Illustrated stages" role="group">
       {form.stages.map(([title], index) => <button key={title} type="button" className="btn-ghost sm"
         aria-pressed={step === index} onClick={() => { setPlaying(false); setStep(index) }}>{title}</button>)}

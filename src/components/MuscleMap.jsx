@@ -30,7 +30,7 @@ export default function MuscleMap({ mapping: [primary, secondary] }) {
     setSelected(id)
     setSide(regions[id][1])
   }
-  return <section className="card muscle-map" aria-labelledby="muscle-map-title">
+  return <section id="targets" className="card muscle-map" aria-labelledby="muscle-map-title">
     <h2 id="muscle-map-title">Muscles worked</h2>
     <div className="anatomy-layout">
       <div className="anatomy-canvas">

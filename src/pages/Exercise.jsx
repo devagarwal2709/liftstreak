@@ -182,15 +182,32 @@ export default function Exercise() {
         {saveError && <p className="error" role="alert">{saveError}</p>}
       </header>
       <div className="guide-layout">
-        {hasMedia && <section className="guide-media" aria-labelledby="guide-media-title">
-          <h2 id="guide-media-title">Demonstration</h2>
-          <Video key={videoSlug} slug={videoSlug} />
-          {publisherGuide && !VIDEOS[videoSlug] && <a className="btn-ghost" href={publisherGuide} target="_blank" rel="noreferrer">View the publisher’s movement guide ↗</a>}
-          {form && <details className="card"><summary>Step-by-step form cues</summary><ExerciseStages key={actualSlug} form={form} /></details>}
-          {anatomy && !planGuides[actualSlug] && !form && <p className="muted" role="status">{forms ? 'The illustrated guide couldn’t load. See the written instructions below.' : 'Loading illustrated stages…'}</p>}
-          {!form && view.images?.length > 0 && <ExerciseFrames key={slug} images={view.images} name={view.name} />}
-        </section>}
-        <aside className="card guide-facts" aria-labelledby="guide-facts-title">
+        <section className="guide-media" aria-label="Demonstration and workout actions">
+          {hasMedia && <>
+            <h2 id="guide-media-title">Demonstration</h2>
+            <Video key={videoSlug} slug={videoSlug} />
+            {publisherGuide && !VIDEOS[videoSlug] && <a className="btn-ghost" href={publisherGuide} target="_blank" rel="noreferrer">View the publisher’s movement guide ↗</a>}
+            {form && <details className="card"><summary>Step-by-step form cues</summary><ExerciseStages key={actualSlug} form={form} /></details>}
+            {anatomy && !planGuides[actualSlug] && !form && <p className="muted" role="status">{forms ? 'The illustrated guide couldn’t load. See the written instructions below.' : 'Loading illustrated stages…'}</p>}
+            {!form && view.images?.length > 0 && <ExerciseFrames key={slug} images={view.images} name={view.name} />}
+          </>}
+          <div className="btn-row spaced">
+            {ready && (activeCustom
+              ? <button type="button" className="btn-primary" onClick={addToSession} disabled={Boolean(addition?.undo)}>Add to workout</button>
+              : <Link className="btn-primary" to="/workout?mode=custom" state={{ prefill: selected }}>Add to workout</Link>)}
+            {addition && <div role="status" className="notice">{addition.message}
+              {addition.undo && <button type="button" className="btn-ghost" onClick={addition.undo}>Undo</button>}
+              <Link className="amber-link" to="/workout?mode=custom">Open workout</Link>
+            </div>}
+            <button type="button" className="btn-ghost" onClick={() => setChoosing(true)}>More workout options</button>
+          </div>
+          <nav className="btn-row guide-nav" aria-label="Guide sections">
+            <a href="#technique">Technique</a>
+            <a href={anatomy ? '#targets' : '#facts'}>Muscles</a>
+            {!!(options.length || similar.length) && <a href="#related">Related</a>}
+          </nav>
+        </section>
+        <aside id="facts" className="card guide-facts" aria-labelledby="guide-facts-title">
           <h2 id="guide-facts-title">At a glance</h2>
           <dl>
             <div><dt>Equipment</dt><dd>{view.equipment ? titleCase(view.equipment) : 'Not listed'}</dd></div>
@@ -203,17 +220,9 @@ export default function Exercise() {
           {!anatomy && ['chest', 'shoulders', 'biceps', 'triceps', 'forearms', 'lats', 'traps', 'abdominals', 'glutes', 'quadriceps', 'hamstrings', 'calves'].includes(mapKey) &&
             <Link className="amber-link" to={'/muscles?muscle=' + mapKey}>Open on the muscle map</Link>}
           {view.primary.length > 0 && <Link className="amber-link" to={'/exercises?muscle=' + encodeURIComponent(view.primary[0].toLowerCase())}>Browse exercises for {view.primary[0].toLowerCase()} <Icon name="arrow" size={16} /></Link>}
-          {ready && (activeCustom
-            ? <button type="button" className="btn-primary" onClick={addToSession} disabled={Boolean(addition?.undo)}>Add to workout</button>
-            : <Link className="btn-primary" to="/workout?mode=custom" state={{ prefill: selected }}>Add to workout</Link>)}
-          {addition && <div role="status" className="notice">{addition.message}
-            {addition.undo && <button type="button" className="btn-ghost" onClick={addition.undo}>Undo</button>}
-            <Link className="amber-link" to="/workout?mode=custom">Open workout</Link>
-          </div>}
-          <button type="button" className="btn-ghost" onClick={() => setChoosing(true)}>More workout options</button>
         </aside>
         {anatomy && <MuscleMap key={actualSlug} mapping={anatomy} />}
-        <section className="guide-instructions" aria-labelledby="guide-technique-title">
+        <section id="technique" className="guide-instructions" aria-labelledby="guide-technique-title">
           <h2 id="guide-technique-title">How to do it</h2>
           {steps?.length ? <ol className="guide-steps">
             {steps.map(([label, text], index) => <li key={index} className="card step-item">
@@ -228,7 +237,7 @@ export default function Exercise() {
             <p>{form.mistake}</p>
           </details>}
         </section>
-        {(options.length > 0 || similar.length > 0) && <div className="guide-related">
+        {(options.length > 0 || similar.length > 0) && <div id="related" className="guide-related">
           <Related title="Exercise alternatives" items={options} state={state} />
           <Related title="Similar exercises" items={similar} state={state} />
         </div>}

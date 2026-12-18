@@ -296,6 +296,7 @@ try {
     await snap('24-library','Exercise library','Search by name or alias. Choose a muscle chip, sort by name, or open More filters for equipment, level and exercise type. The star saves a favourite. Explore muscles opens the interactive map.',null,'/exercises','.library-card')
     await click('More filters')
     await snap('25-library-filters','Filter and sort exercises','Choose an experience level or exercise type. Sort by changes the name order. Tap an active filter chip to remove it, or Clear all to reset the search.','#library-filters')
+    await click('Close filters')
     await input('.library-search input','OHP');await until("document.querySelector('.library-card-link')?.textContent.toLowerCase().includes('press')",'alias')
     await snap('26-alias-search','Search by an alias','Searching for OHP can find overhead press movements. Click the exercise name for its guide, or click the star to save it without leaving the list.')
     await snap('27-favourites','Favourites view','The star names which exercise is saved. Open a guide and return to retain the filters and loaded results when those results are still valid.',null,'/exercises?favOnly=1','.library-card')
@@ -318,6 +319,13 @@ try {
   })
   await sequence('Scheduled workout states',async()=>{
     await snap('34-workout','Scheduled workout','The session sidebar jumps to each lift. Next exercise moves to the active lift. How to opens the exercise guide. Custom workout switches to the manual builder.',null,'/workout','.session-log')
+    const queue = page.locator('.queued-lift')
+    if (await queue.count()) {
+      const id = await queue.first().locator('.exercise-card').getAttribute('id')
+      await page.locator('.session-mobile-exercise select').selectOption(id.slice(5))
+      await queue.first().locator('.exercise-card:focus').waitFor()
+      await queue.first().locator(':scope > summary').click()
+    }
     await snap('35-quick-set','Log a working set','Enter reps and optional weight, then Complete set. Detailed entry can add an effort rating. Edit changes a saved set. Use Edit to change or delete a saved set.','.quick-set')
     await click('Add effort rating','button','.quick-set'); await open('Effort rating','dialog[open]')
     await snap('36-detailed-set','Detailed set entry','Use Done to save the set. Skip weight saves reps without a load. Escape closes the dialog. Draft set fields are kept in the tab.','dialog[open]')
@@ -339,11 +347,18 @@ try {
     sessionState='partial'
   })
   await sequence('Custom workout workflow',async()=>{
-    await snap('43-custom-workout','Custom workout builder','Use or edit a saved routine, duplicate it, open Beginner templates, or build a new list. Start from a past workout opens History.',null,'/workout?mode=custom','.routine-library')
+    await snap('43-custom-workout','Custom workout builder','Start empty focuses exercise search. Use a routine opens saved workouts and beginner templates. Start from a past workout opens History.',null,'/workout?mode=custom','#routine-builder-title')
+    await click('Use a routine')
     await open('Beginner templates');await open('Preview exercises','.routine-templates')
     await snap('44-template-preview','Preview a beginner routine','Preview exercises shows which movements are included and the rough time range. Use template loads the editable exercise order.','.routine-templates')
     await click('Use template','button','.routine-templates')
     await snap('45-exercise-order','Build or edit the exercise order','Search to add movements, change the tracking mode, move an exercise up or down, or remove it. Save named routine keeps the list for next time. Start logging opens the logger.','.routine-row')
+    const rows = page.locator('.routine-row')
+    const movement = await rows.first().locator('select').getAttribute('aria-label')
+    await rows.first().locator('button[aria-label$=" down"]').click()
+    await rows.nth(1).locator('select').waitFor()
+    if (await rows.nth(1).locator('select').getAttribute('aria-label') !== movement) throw new Error('Reorder failed')
+    await rows.nth(1).locator('button[aria-label$=" up"]').click()
     await click('Start logging')
     await snap('46-custom-log','Log a custom workout','Complete set saves reps or weight. For timed moves, Start timer measures a hold and Log hold saves it. Finish workout opens a recap.','.custom-gym-lift')
     await snap('47-custom-hold','Track a timed hold','For timed exercises, enter the seconds or run the stopwatch. For a distance exercise, also enter distance. Each exercise has its own input format.','.custom-timed-lift')
