@@ -2,6 +2,13 @@
 
 Update this file at the end of every checkpoint. Last updated December 19, 2026.
 
+## Premium UI / Batch H - local release verification
+
+- Tested the production build of 90daf24. Build, 196 tests, lint, UI types, routes, motion, contrast and bundle checks passed. Compressed app JS/CSS 183,333 of 184,320 bytes. Vite still warns on the 517 kB minified JS chunk.
+- Chrome smoke (smoke-CEqmGX) passed 69 measurements, zero errors, zero axe findings, 14 warnings matching baseline. Stress (stress-6nzv0j) passed 92 long-text and spacing measurements, zero errors and 16 warnings. Warnings cover simulated service failures and small SVG targets with alternative controls. Stress does not run axe. Limited fixture scanning and extended its dev navigation timeout after cold-start failures. No app changes.
+- Compared 12 phone and three desktop views against Batch F captures. Web fonts changed wrapping without new clipping in the samples. Local comparison sheets H-first.jpg, H-compare.jpg and H-desktop.jpg are under ignored e2e/audit/report. Guest and simulated account flows include offline sync, touch emulation, keyboard and reduced motion.
+- Release pending. GitHub premium-ui was at 5dceabf (D) and main at e77fc0e. Public Vercel returned 200 with a different bundle. Test the latest branch preview on an actual phone before merging. No deployment or production data changes.
+
 ## Premium UI / Batch G - motion feedback
 
 - Removed page and card entrance cascades, global smooth scrolling and repeated countdown pulses. Keep one row pulse on save and a single loading sweep. Preview days fade only after a change. Plate motion stays finished after Back or interruption.

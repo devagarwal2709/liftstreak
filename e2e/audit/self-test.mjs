@@ -3,11 +3,18 @@ import { createServer } from 'vite'
 import { openBrowser } from './browser.mjs'
 import { inspectLayout } from './inspect.mjs'
 
-const vite=await createServer({server:{host:'127.0.0.1',port:0,hmr:false},logLevel:'error'})
+// The fixture needs only the app entry. Skip watching and scanning past audit reports.
+const vite=await createServer({
+  server:{host:'127.0.0.1',port:0,hmr:false,watch:null},
+  optimizeDeps:{entries:['index.html']},
+  logLevel:'error',
+})
 const {browser,page,measure,clearIncidents}=await openBrowser()
 try {
   await vite.listen()
   const url= 'http://127.0.0.1:'+vite.httpServer.address().port
+  // Windows can take over 30 seconds to serve the first dev module graph.
+  page.setDefaultNavigationTimeout(150000)
   await page.route('**/api/**',route=>route.fulfill({status:401,json:{error:{message:'Guest'}}}))
   await page.route('**/audit-broken-request',route=>route.abort('failed'))
   await page.goto(url+'/dev/audit-fixtures',{waitUntil:'domcontentloaded'})
