@@ -1,6 +1,12 @@
 # LiftStreak — progress, decisions, backlog
 
-Update this file at the end of every checkpoint. Last updated December 4, 2026.
+Update this file at the end of every checkpoint. Last updated December 18, 2026.
+
+## Premium UI / Batch B - shared foundations
+
+- Aligned legacy colours with live lime and charcoal tokens. Adjusted type hierarchy, touch areas, card selection, fields and button wrapping. Fixed development route titles.
+- Compared guest setup, four account pages and gallery at 320, 375, 768 and 1440px with fallback fonts. Local build, syntax, UI types, contrast, routes, motion and 196 tests passed. Smoke: 69 measurements, zero errors, 13 warnings (four tap targets and nine simulated failure warnings), zero axe violations.
+- Main compressed size 183,848 of 184,320 bytes. Preserve that budget in Batch C. No new dependencies or migrations. Live deployment and physical device checks pending.
 
 - Homepage follow-up. The LiftStreak logo opens the public homepage at `/home` for any visitor. Today at `/` shows a loading status while saved activity is checked, then opens the correct view.
 

@@ -2,8 +2,9 @@
 .ui-cluster {display:flex;flex-wrap:wrap;gap:var(--space-2);align-items:center}
 .ui-grid,.ui-choice-group>div {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));align-items:start;gap:var(--space-4)}
 .ui-control,.ui-button,.ui-choice>span {font:inherit;color:var(--color-text);background:var(--color-surface);border:1px solid var(--color-border-strong);border-radius:var(--radius-sm);min-height:var(--control-h-md);padding:var(--space-2) var(--space-3)}
-.ui-button {display:inline-flex;align-items:center;justify-content:center;position:relative;white-space:nowrap;text-decoration:none}
-.ui-button-content {display:inline-flex;align-items:center;gap:var(--space-2)}
+.ui-button {display:inline-flex;align-items:center;justify-content:center;position:relative;max-width:100%;overflow-wrap:anywhere;font-weight:600;line-height:1.25;text-align:center;text-decoration:none}
+.ui-button-content {display:inline-flex;align-items:center;gap:var(--space-2);min-width:0}
+.ui-button[data-variant=primary]:not([data-size=sm]){min-height:var(--control-h-lg)}
 .ui-button[data-variant=primary]{background:var(--color-accent);color:var(--color-accent-contrast);border-color:transparent}
 .ui-button[data-variant=destructive]{background:var(--danger-action);color:var(--color-text)}
 .ui-button:is([data-variant=link],[data-variant=ghost]){background:transparent;border-color:transparent}
@@ -19,7 +20,8 @@
 @media(prefers-reduced-motion:no-preference){html:not([data-motion="reduced"]) .ui-spinner{animation:ui-spin 1s linear infinite}}
 @keyframes ui-spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.ui-spinner{animation:none}}
-.ui-control{font-family:var(--font-ui);appearance:none}
+.ui-control{font:400 var(--text-base)/1.5 var(--font-ui);appearance:none;background:var(--color-bg)}
+.ui-control:focus-visible{outline:var(--focus-ring);outline-offset:2px}
 .ui-control[aria-invalid=true]{border-color:var(--color-danger)}
 .ui-field label,.ui-field small,.ui-choice small{font:500 var(--text-sm)/var(--leading-sm) var(--font-ui)}
 .ui-field small,.ui-choice small{display:block;color:var(--color-text-muted)}
@@ -47,7 +49,7 @@
 .ui-card,.ui-dialog {background:var(--color-surface);color:var(--color-text);border:1px solid var(--color-border);border-radius:var(--radius-md);padding:var(--space-4);overflow-wrap:anywhere}
 .ui-link-card{display:block}
 .ui-card[data-variant=raised]{background:var(--color-surface-raised)}
-.ui-card[data-variant=accent]{border-color:var(--color-accent)}
+.ui-card[data-variant=accent]{border-color:var(--color-accent);background:var(--amber-dim)}
 .ui-tag{display:inline-block;border-radius:var(--radius-pill);background:var(--color-surface-raised);padding:var(--space-1) var(--space-2);font:var(--text-xs)/var(--leading-xs) var(--font-mono)}
 .ui-tag[data-tone=accent],.ui-tag[data-tone=warning]{color:var(--color-accent)}
 .ui-tag[data-tone=info]{color:var(--color-info)}

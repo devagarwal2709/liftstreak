@@ -39,6 +39,10 @@ const pages = {
   '/register': ['Create an account', 'Create an account to sync your training across devices.'],
   '/forgot-password': ['Forgot password', 'Request a password reset email for your LiftStreak account.'],
   '/reset-password': ['Reset password', 'Choose a new password for your LiftStreak account.'],
+  ...(import.meta.env.DEV ? {
+    '/dev/ui': ['Interface gallery', 'Shared LiftStreak controls and states.'],
+    '/dev/audit-fixtures': ['Audit fixtures', 'Layout detection examples.'],
+  } : {}),
   '/settings': ['Settings','Manage your profile and reset selected records.'],
   '/privacy': ['Privacy and account', 'Review data use, export your records or delete your account.'],
 }
@@ -77,7 +81,7 @@ class Boundary extends Component {
         <main style={{ padding: 24, color: '#F0EFED', fontFamily: 'monospace' }}>
           <h1>Something broke on this page</h1>
           <p>Reload the page to try again.</p>
-          <a href={window.location.href} style={{ color: '#F5A623' }}>Reload</a>
+          <a href={window.location.href} style={{ color: 'var(--color-accent)' }}>Reload</a>
         </main>
       )
     }

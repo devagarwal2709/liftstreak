@@ -36,7 +36,7 @@
   --gutter: clamp(16px, 4vw, 32px);
   --header-h: 64px;
   --bottom-bar-h: 0px;
-  --control-h-sm: 36px;
+  --control-h-sm: var(--control-h-md);
   --control-h-lg: 52px;
   --dur-fast: 120ms;
   --dur-base: 200ms;
@@ -77,13 +77,13 @@
   /* Compatibility names used by existing pages during migration. */
   --bg: var(--color-bg);
   --surface: var(--color-surface);
-  --surface-2: #242729;
+  --surface-2: var(--color-surface-raised);
   --border: var(--color-border);
   --amber: var(--color-accent);
   --amber-dim: rgba(198,244,84,.10);
   --text: var(--color-text);
   --text-2: var(--color-text-muted);
-  --text-3: #9CA3A9;
+  --text-3: var(--color-text-muted);
   --danger: var(--color-danger);
   --danger-dim: rgba(224,90,90,.10);
   --green: var(--color-success);
@@ -94,11 +94,11 @@
   --radius: var(--radius-md);
   --max-w: var(--container-reading);
   --control-height: var(--control-h-md);
-  --control-radius: 9px;
+  --control-radius: var(--radius-sm);
   --control-border: var(--color-border-strong);
   --surface-raised: var(--color-surface-raised);
   --surface-hover: #2B332D;
-  --focus: var(--amber);
+  --focus: var(--color-focus);
   --action-hover: #D5FF76;
   --danger-action: #A42C38;
   --danger-action-hover: #B93441;
@@ -109,15 +109,11 @@
   --size-support: .875rem;
   --size-meta: .75rem;
   --size-section: 1.5rem;
-  --size-title: clamp(2.25rem,5vw,2.75rem);
+  --size-title: clamp(2rem,5vw,2.75rem);
   --motion-quick: 140ms;
   --motion-enter: 190ms;
   --motion-progress: var(--dur-slow);
   --measure-form: var(--container-narrow);
   --measure-settings: 960px;
   --measure-dialog: var(--container-narrow);
-}
-
-@media (pointer: coarse) {
-  :root { --control-h-sm: var(--control-h-md); }
 }
