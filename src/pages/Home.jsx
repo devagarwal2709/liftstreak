@@ -213,6 +213,7 @@ export function PublicHome() {
 
 function Landing() {
   usePageTitle('Home')
+  const [changed, setChanged] = useState(false)
   const [params, setParams] = useSearchParams()
   const days = /^[3-6]$/.test(params.get('days')) ? Number(params.get('days')) : 3
   const split = SPLITS[days]
@@ -240,13 +241,17 @@ function Landing() {
           <h2 id="preview-title">Sample training week</h2>
           <div className="preview-switch" style={{ "--selected": days - 3 }} role="group" aria-label="Training days per week">
             {[3, 4, 5, 6].map(count => (
-              <button key={count} type="button" aria-pressed={count === days} onClick={() => setParams({ days: String(count) }, { replace: true })}>
+              <button key={count} type="button" aria-pressed={count === days} onClick={() => {
+                if (count === days) return
+                setChanged(true)
+                setParams({ days: String(count) }, { replace: true })
+              }}>
                 {count} days
               </button>
             ))}
           </div>
         </div>
-        <div className="schedule-preview" key={days}>
+        <div className="schedule-preview" data-changed={changed || undefined} key={days}>
           <h3>{split.name}</h3>
           <ol className="sample-week">
             {split.schedule.map((session, index) => (

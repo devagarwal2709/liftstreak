@@ -19,7 +19,6 @@ import { alternativeReason, dayIndex, plannedExercises, workoutAlternatives, wor
 import { personalRecords } from '../lib/workoutProgress.js'
 import { useLocalDate } from '../lib/useLocalDate.js'
 import { useAuth } from '../lib/AuthProvider.jsx'
-import { useMotionAllowed } from '../lib/useMotionAllowed.js'
 import { useRestTimer } from '../lib/useRestTimer.js'
 import { adjustWorkout } from '../lib/workoutAdjustments.js'
 import { ExerciseNavigation, RecapHistoryLink, RestBar, WorkoutRecap, workoutVolume } from '../components/WorkoutTools.jsx'
@@ -148,7 +147,6 @@ function WorkoutDay({ historical, date, preview, data, onDayChange, profile, fav
   const [weight, setWeight] = useState('')
   const [reps, setReps] = useState('')
   const [rpe, setRpe] = useState('')
-  const motionAllowed = useMotionAllowed()
   const [adding, setAdding] = useState(false)
   const [adjustment, setAdjustment] = useState(null)
   const [progress, setProgress] = useState(null)
@@ -476,7 +474,7 @@ function WorkoutDay({ historical, date, preview, data, onDayChange, profile, fav
     const fold = card?.closest('details')
     if (fold) fold.open = true
     card?.focus({ preventScroll: true })
-    card?.scrollIntoView({ block: 'start', behavior: motionAllowed ? 'smooth' : 'instant' })
+    card?.scrollIntoView({ block: 'start', behavior: 'instant' })
   }
 
   if (recapOnly) {

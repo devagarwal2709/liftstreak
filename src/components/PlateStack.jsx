@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react'
+import { useMotionAllowed } from '../lib/useMotionAllowed.js'
 
 // Keep the final pose on return navigation, including a change of preview days.
 let shown = false
 export default function PlateStack() {
-  const [enter] = useState(() => !shown)
+  const allowed = useMotionAllowed()
+  const [enter, setEnter] = useState(() => allowed && !shown)
+  useEffect(() => { if (!allowed) setEnter(false) }, [allowed])
   useEffect(() => { shown = true }, [])
   return <svg className="plate-stack" data-enter={enter} viewBox="0 0 560 460" aria-hidden="true" focusable="false">
     <defs>

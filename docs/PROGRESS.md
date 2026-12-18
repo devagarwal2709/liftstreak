@@ -2,6 +2,12 @@
 
 Update this file at the end of every checkpoint. Last updated December 19, 2026.
 
+## Premium UI / Batch G - motion feedback
+
+- Removed page and card entrance cascades, global smooth scrolling and repeated countdown pulses. Keep one row pulse on save and a single loading sweep. Preview days fade only after a change. Plate motion stays finished after Back or interruption.
+- Keyboard links and workout jumps are immediate. Skip active route transitions on hidden tabs or reduced motion. No new animation dependency. Local Chrome recordings in ignored e2e/audit/report/G-before.json and G-after.json cover Settings and Home. Settings had ten concurrent rise-ins at the sampled frame before and none afterwards.
+- Passed production build, bundle (183,333 of 184,320 compressed app bytes), lint, UI types, 196 tests, routes and motion checks. Vite still warns about a chunk over 500 kB. Tested touch scrolling in Chrome emulation, rapid preview changes, reduced motion, Escape focus return, keyboard navigation and Back. Physical phone scrolling and performance remain unverified.
+
 ## Premium UI / Batch F - setup, nutrition and accounts
 
 - Group goal, days and equipment before experience and duration. Keep restrictions and a plain review on the final step. Diary shows logged amounts independently from missing targets. Add food focuses search or the open portion. Mobile nutrition tabs and history filters share the available width.

@@ -1,6 +1,5 @@
 /* Motion is optional. Keep layout and final values available in every mode. */
 @media (prefers-reduced-motion: no-preference) {
-  html:not([data-motion="reduced"]) { scroll-behavior: smooth; }
 
   @keyframes daily-fade { from { opacity:0; } }
   @keyframes saved-point { from { stroke:var(--amber); stroke-width:10; stroke-opacity:.65; } to { stroke:var(--amber); stroke-width:0; stroke-opacity:0; } }
@@ -21,35 +20,18 @@
     .saved-point { animation:saved-point var(--dur-base) var(--ease-out); }
     .history-page .nutrition-views a::after { transition-duration:var(--dur-fade); }
     .link-arrow { transition:transform var(--dur-fast) var(--ease-out); }
-    .preview-switch::before, .nutrition-views a::after, details > summary::after, .timer-bar {
+    .preview-switch::before, .nutrition-views a::after, details > summary::after {
+      transition:transform var(--dur-base) var(--ease-in-out);
+    }
+    .timer-bar {
       transition:transform var(--dur-base) var(--ease-out);
     }
     .timer-track > div { transition:transform var(--dur-tick) linear; }
-    /* Pages: each block rises into place, one after another. */
-    main.page:not(.home-page,.training-plan-page,.body-progress-page,.history-page,.exercise-library-page,.workout-page,.custom-workout-page,.muscle-map-page,.exercise-guide-page) > :not(.forge-hero,.home-quick-links,.home-preview):not(dialog):not(script):nth-child(-n+12) { animation: rise-in var(--dur-slow) var(--ease-out) backwards; }
-    main.page > :nth-child(2) { animation-delay: 70ms; }
-    main.page > :nth-child(3) { animation-delay: 140ms; }
-    main.page > :nth-child(4) { animation-delay: 210ms; }
-    main.page > :nth-child(5) { animation-delay: 280ms; }
-    main.page > :nth-child(6) { animation-delay: 350ms; }
-    main.page > :nth-child(n+7) { animation-delay: 420ms; }
-
-    /* Card grids: items rise in a short sequence. Only the first 12 library results animate, so long lists stay smooth. */
-    :is(.week-grid, .plan-session-grid, .settings-grid) > :nth-child(-n+12) {
-      animation: rise-in var(--dur-slow) var(--ease-out) backwards;
-    }
-    :is(.week-grid, .plan-session-grid, .settings-grid) > :nth-child(2) { animation-delay: 60ms; }
-    :is(.week-grid, .plan-session-grid, .settings-grid) > :nth-child(3) { animation-delay: 120ms; }
-    :is(.week-grid, .plan-session-grid, .settings-grid) > :nth-child(4) { animation-delay: 180ms; }
-    :is(.week-grid, .plan-session-grid, .settings-grid) > :nth-child(5) { animation-delay: 240ms; }
-    :is(.week-grid, .plan-session-grid, .settings-grid) > :nth-child(n+6) { animation-delay: 300ms; }
-
-
     /* Hover and press feedback. :where() keeps this at zero specificity, so any component that sets its own transition wins. */
     :where(a, button, summary, .chip) {
       transition: transform var(--dur-fast) var(--ease-out);
     }
-    .home-starts a:hover { transform: translateY(-2px); }
+    @media (hover:hover) { .home-starts a:hover { transform:translateY(-2px); } }
     .btn-primary:active, .btn-ghost:active { transform: scale(0.98); }
 
     .plate-stack[data-enter="true"] .plate-seat { animation:seat-plate var(--dur-rise) var(--ease-out) backwards; }
@@ -83,7 +65,6 @@ html[data-hidden] *, html[data-hidden] *::before, html[data-hidden] *::after {
   @keyframes fade-out { to { opacity:0; } }
   @keyframes shimmer { from { transform:translateX(-100%); } to { transform:translateX(100%); } }
   @keyframes confirm { 32% { transform:scale(1.08); } }
-  @keyframes check { from { stroke-dashoffset:1; } }
   @keyframes region { 50% { opacity:.55; } }
   @keyframes toast-in { from { opacity:0; transform:translateY(12px); } }
 
@@ -93,20 +74,16 @@ html[data-hidden] *, html[data-hidden] *::before, html[data-hidden] *::after {
     &::view-transition-new(root) { animation:var(--dur-rise) var(--ease-out) both rise-in; }
     &::view-transition-old(site-header) { animation:none; opacity:0; }
     &::view-transition-new(site-header) { animation:none; }
-    &:active-view-transition main.page > * { animation-duration:0s; animation-delay:0s; }
-    .schedule-preview { animation:forge-enter var(--dur-base) var(--ease-out); }
+    &:active-view-transition main.page :is(.today-dashboard,.selected-session,.nutrition-content,.setup-preview,.coach-message) { animation-duration:0s; }
+    .schedule-preview[data-changed] .sample-week { animation:daily-fade var(--dur-fade) var(--ease-out); }
     .ui-skeleton i::after {
       content:''; position:absolute; inset:0;
       background:linear-gradient(90deg,transparent,#ffffff10,transparent);
-      animation:shimmer calc(5 * var(--dur-slow)) var(--ease-in-out) infinite;
+      animation:shimmer var(--dur-sweep) var(--ease-in-out) both;
     }
     .rest-clock .remaining { transition:stroke-dashoffset var(--dur-tick) linear; }
-    .timer-value.urgent:not([data-paused]) { animation:confirm var(--dur-tick) var(--ease-out) infinite; }
+    .timer-value.urgent:not([data-paused]) { animation:confirm var(--dur-slow) var(--ease-out); }
     .timer-bar[data-complete] .progress-ring { animation:region var(--dur-slow) var(--ease-out); }
-    [data-just-logged] {
-      .logged-label path { stroke-dasharray:1; animation:check var(--dur-slow) var(--ease-out); }
-      .record-badge { animation:confirm var(--dur-slow) var(--ease-out); }
-    }
     .anatomy-figure svg [data-role] { transition:fill var(--dur-fade) var(--ease-out); }
 
     .motion-toast { animation:toast-in var(--dur-base) var(--ease-out); }

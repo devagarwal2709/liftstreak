@@ -40,5 +40,11 @@ function subscribe(fn) {
 
 export const useVisible = () => useSyncExternalStore(subscribe, () => !document.hidden)
 export const useMotionPreference = () => useSyncExternalStore(subscribe, () => root.dataset.motion)
-export const useMotionAllowed = () => useSyncExternalStore(subscribe,
-  () => !document.hidden && !system.matches && root.dataset.motion !== 'reduced')
+const allowed = () => !document.hidden && !system.matches && root.dataset.motion !== 'reduced'
+export const useMotionAllowed = () => useSyncExternalStore(subscribe, allowed)
+
+/** @param {ViewTransition} transition */
+export function watchTransition(transition) {
+  const stop = subscribe(() => { if (!allowed()) transition.skipTransition() })
+  transition.finished.then(stop, stop)
+}
