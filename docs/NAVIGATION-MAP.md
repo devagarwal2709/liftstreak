@@ -53,15 +53,18 @@ The active tab also appears when opened directly.
 | components/Layout.jsx | Reminder settings | "/settings?reminders=1" |
 | components/Layout.jsx | Settings | "/settings" |
 | components/Layout.jsx | Privacy and account | "/privacy" |
-| components/Layout.jsx | Log in → | {routeWithReturn('/login', pathname === '/home' ? '' : pathname + search)} |
+| components/Layout.jsx | Log in | {routeWithReturn('/login', pathname === '/home' ? '' : pathname + search)} |
 | components/Layout.jsx | BackLink | {back} |
 | components/Layout.jsx | "LiftStreak homepage" | "/home" |
 | components/Layout.jsx | Settings | "/settings" |
 | components/Layout.jsx | Privacy and account | "/privacy" |
+| components/Layout.jsx | Exercise library | "/exercises" |
+| components/Layout.jsx | Muscle map | "/muscles" |
 | components/MealDiary.jsx | Set daily targets | "/onboarding?setup=nutrition" |
+| components/MeasurementTrend.jsx | Log bodyweight | "/body-progress" |
+| components/MotionLink.jsx | navigate | to |
 | components/MuscleMap.jsx | Open on the muscle map | {'/muscles?muscle=' + filter} |
-| components/MuscleMap.jsx | Browse {filter} exercises → | {'/exercises?' + new URLSearchParams({ muscle: filter })} |
-| components/TrainingCarousel.jsx | {slide.verb} {slide.title} → | {slide.to} |
+| components/MuscleMap.jsx | Browse {filter} exercises | {'/exercises?' + new URLSearchParams({ muscle: filter })} |
 | components/TrainingNotice.jsx | Training reminder · Open workout | {path} |
 | components/TrainingReview.jsx | navigate | '/workout' |
 | components/TrainingReview.jsx | Set a time for your next workout | "/settings?reminders=1" |
@@ -76,7 +79,7 @@ The active tab also appears when opened directly.
 | pages/Auth.jsx | Request a new link | "/forgot-password" |
 | pages/Auth.jsx | Navigate | {returnDestination(params.get('returnTo'), profile ? '/' : '/onboarding')} |
 | pages/Auth.jsx | "Homepage" | "/home" |
-| pages/Auth.jsx | {destination === '/' ? 'Go to Today' : 'Continue to your page'} → | {destination} |
+| pages/Auth.jsx | {destination === '/' ? 'Go to Today' : 'Continue to your page'} | {destination} |
 | pages/Auth.jsx | "Homepage" | "/home" |
 | pages/Auth.jsx | privacy notice | "/privacy" |
 | pages/Auth.jsx | Create an account | {routeWithReturn('/register', destination)} |
@@ -85,10 +88,10 @@ The active tab also appears when opened directly.
 | pages/Auth.jsx | Back to log in | "/login" |
 | pages/Auth.jsx | Request a new link | "/forgot-password" |
 | pages/BodyProgress.jsx | "Today" | "/" |
-| pages/Coach.jsx | {source.startsWith('Source: current schedule') ? 'Open plan' : date ? 'Open workout history for ' + displayDate(date) : 'Open training calendar'} → | {source.startsWith('Source: current schedule') ? '/plan' : date ? '/history?date=' + date : '/history?view=calendar'} |
+| pages/Coach.jsx | {source.startsWith('Source: current schedule') ? 'Open plan' : date ? 'Open workout history for ' + displayDate(date) : 'Open training calendar'} | {source.startsWith('Source: current schedule') ? '/plan' : date ? '/history?date=' + date : '/history?view=calendar'} |
 | pages/Coach.jsx | Log in to use Coach | {routeWithReturn('/login', '/coach' + (context ? search : ''))} |
 | pages/Coach.jsx | View updated plan | "/plan" |
-| pages/Coach.jsx | {exercise.name} → | {'/exercises/' + encodeURIComponent(exercise.slug)} |
+| pages/Coach.jsx | {exercise.name} | {'/exercises/' + encodeURIComponent(exercise.slug)} |
 | pages/Coach.jsx | {context.kind === 'change' ? 'Schedule change' : context.slug.replaceAll('_', ' ')} · {displayDate(context.date)} | {'/history?' + new URLSearchParams({ date: context.date, ...(context.kind === 'change' ? { view: 'calendar' } : {}) })} |
 | pages/CustomWorkout.jsx | "Scheduled workout" | "/workout" |
 | pages/CustomWorkout.jsx | navigate | location.pathname + location.search |
@@ -96,24 +99,24 @@ The active tab also appears when opened directly.
 | pages/CustomWorkout.jsx | navigate | location.pathname + location.search |
 | pages/CustomWorkout.jsx | Done | "/" |
 | pages/CustomWorkout.jsx | View History | "/history" |
-| pages/CustomWorkout.jsx | Start from a past workout → | "/history" |
+| pages/CustomWorkout.jsx | Start from a past workout | "/history" |
 | pages/CustomWorkout.jsx | {'View guide for ' + exercise.name} | {'/exercises/' + encodeURIComponent(exercise.slug)} |
 | pages/CustomWorkout.jsx | {exercise.name} | {'/exercises/' + encodeURIComponent(exercise.slug)} |
 | pages/Exercise.jsx | {back[1]} | {error === 'notfound' ? null : back[0]} |
-| pages/Exercise.jsx | Browse the library → | "/exercises" |
+| pages/Exercise.jsx | Browse the library | "/exercises" |
 | pages/Exercise.jsx | {back[1]} | {back[0]} |
 | pages/Exercise.jsx | Open on the muscle map | {'/muscles?muscle=' + mapKey} |
-| pages/Exercise.jsx | Browse exercises for {view.primary[0].toLowerCase()} → | {'/exercises?muscle=' + encodeURIComponent(view.primary[0].toLowerCase())} |
+| pages/Exercise.jsx | Browse exercises for {view.primary[0].toLowerCase()} | {'/exercises?muscle=' + encodeURIComponent(view.primary[0].toLowerCase())} |
 | pages/Exercise.jsx | Add to workout | "/workout?mode=custom" |
 | pages/Exercise.jsx | Open workout | "/workout?mode=custom" |
-| pages/Exercise.jsx | Open the library guide → | {`/exercises/${encodeURIComponent(actualSlug)}`} |
+| pages/Exercise.jsx | Open the library guide | {`/exercises/${encodeURIComponent(actualSlug)}`} |
 | pages/Exercise.jsx | {label} | {customWorkout ? workout : '/workout?mode=custom'} |
-| pages/Exercise.jsx | {item.name} {item.equipment && {titleCase(item.equipment)}} {item.reason && {item.reason}} → | {`/exercises/${encodeURIComponent(item.slug)}`} |
+| pages/Exercise.jsx | {item.name} {item.equipment && {titleCase(item.equipment)}} {item.reason && {item.reason}} | {`/exercises/${encodeURIComponent(item.slug)}`} |
 | pages/Exercises.jsx | "Today" | "/" |
-| pages/Exercises.jsx | Muscle map → | "/muscles" |
+| pages/Exercises.jsx | Muscle map | "/muscles" |
 | pages/Exercises.jsx | {e.name} {[e.primary.map(titleCase).join(', '), titleCase(e.equipment)].filter(Boolean).join(' · ')} | {`/exercises/${encodeURIComponent(e.slug)}`} |
 | pages/History.jsx | Log your first workout | "/workout?mode=custom" |
-| pages/History.jsx | View personal bests and next target → | {'/workout?date=' + day.date + '&view=recap'} |
+| pages/History.jsx | View personal bests and next target | {'/workout?date=' + day.date + '&view=recap'} |
 | pages/History.jsx | Repeat workout | "/workout?mode=custom" |
 | pages/History.jsx | Edit this workout | {'/workout?date='+day.date} |
 | pages/History.jsx | "Today" | "/" |
@@ -123,26 +126,27 @@ The active tab also appears when opened directly.
 | pages/History.jsx | {openDay === today ? 'Open today’s workout' : 'Preview workout'} | {openDay === today ? '/workout' : '/workout?day=' + dayIndex(openDay)} |
 | pages/History.jsx | navigate | '/body-progress?' + historyParams(new URLSearchParams(), { date, measurement: params.get('measurement') }) |
 | pages/History.jsx | Log a body measurement | "/body-progress" |
-| pages/Home.jsx | {action.label} → | {action.to} |
-| pages/Home.jsx | View plan → | "/plan" |
-| pages/Home.jsx | {label} → | {to} |
-| pages/Home.jsx | {label} → | {to} |
+| pages/Home.jsx | {action.label} | {action.to} |
+| pages/Home.jsx | View plan | "/plan" |
+| pages/Home.jsx | {label} | {to} |
+| pages/Home.jsx | {label} | {to} |
+| pages/Home.jsx | Open the public homepage | "/home" |
 | pages/Home.jsx | Open the public homepage | "/home" |
 | pages/Home.jsx | public homepage | "/home" |
 | pages/Home.jsx | Open the public homepage | "/home" |
 | pages/Home.jsx | public homepage | "/home" |
-| pages/Home.jsx | Build my plan → Get a weekly routine around your schedule and equipment. | "/onboarding" |
-| pages/Home.jsx | Log a workout → Track the exercises, sets and weights you already do. | {customWorkout} |
-| pages/Home.jsx | Build a meal plan → | "/onboarding?setup=nutrition" |
-| pages/Home.jsx | Log food → | "/nutrition?view=diary" |
-| pages/Home.jsx | Explore muscles → | "/muscles" |
-| pages/Home.jsx | Browse exercises → | "/exercises" |
+| pages/Home.jsx | Build my plan | "/onboarding" |
+| pages/Home.jsx | Log a workout | {customWorkout} |
+| pages/Home.jsx | Build a meal plan | "/onboarding?setup=nutrition" |
+| pages/Home.jsx | Log food | "/nutrition?view=diary" |
+| pages/Home.jsx | Explore muscles | "/muscles" |
+| pages/Home.jsx | Browse exercises | "/exercises" |
 | pages/Home.jsx | Use this week | {'/onboarding?days=' + days} |
 | pages/MuscleExplorer.jsx | "Library" | "/exercises" |
 | pages/MuscleExplorer.jsx | ◈ Muscle Explorer | {'/muscles?muscle=' + muscle} |
 | pages/MuscleExplorer.jsx | ▤ All Exercises | "/exercises" |
 | pages/MuscleExplorer.jsx | ♡ Favourites | "/exercises?favOnly=1" |
-| pages/MuscleExplorer.jsx | View all → | {'/exercises?muscle=' + query} |
+| pages/MuscleExplorer.jsx | View all | {'/exercises?muscle=' + query} |
 | pages/MuscleExplorer.jsx | {item.name} {titleCase(item.equipment &#124;&#124; item.category)} | {'/exercises/' + encodeURIComponent(item.slug)} |
 | pages/Nutrition.jsx | Edit nutrition settings | "/onboarding?setup=nutrition" |
 | pages/Nutrition.jsx | "Today" | "/" |
@@ -156,7 +160,7 @@ The active tab also appears when opened directly.
 | pages/Nutrition.jsx | Nutrition preferences | "/onboarding?setup=nutrition" |
 | pages/Nutrition.jsx | Set up nutrition | "/onboarding?setup=nutrition" |
 | pages/Nutrition.jsx | Just log food | {viewLink('diary')} |
-| pages/Nutrition.jsx | Body progress → | "/body-progress" |
+| pages/Nutrition.jsx | Body progress | "/body-progress" |
 | pages/Onboarding.jsx | "Today" | "/" |
 | pages/Onboarding.jsx | navigate | nutrition ? '/nutrition?view=plan' : '/plan' |
 | pages/Onboarding.jsx | {editing &#124;&#124; restart ? 'Settings' : 'Today'} | {editing &#124;&#124; restart ? '/settings' : '/'} |
@@ -164,12 +168,12 @@ The active tab also appears when opened directly.
 | pages/Plan.jsx | "Today" | "/" |
 | pages/Plan.jsx | Set up your plan | "/onboarding" |
 | pages/Plan.jsx | "Today" | "/" |
-| pages/Plan.jsx | Settings → | "/settings" |
-| pages/Plan.jsx | {workoutLabel} → | {workoutLink} |
+| pages/Plan.jsx | Settings | "/settings" |
+| pages/Plan.jsx | {workoutLabel} | {workoutLink} |
 | pages/Plan.jsx | Edit plan | "/onboarding" |
 | pages/Plan.jsx | Meal plan | "/nutrition?view=plan" |
-| pages/Plan.jsx | {DAYS[index]}{name}{exercises.map(ex => ex.name).join(' · ')} {index === todayIdx && Today} → | {index === todayIdx ? '/workout' : '/workout?day=' + index} |
-| pages/Plan.jsx | Full breakdown → | "/nutrition" |
+| pages/Plan.jsx | {DAYS[index]}{name}{exercises.map(ex => ex.name).join(' · ')} {index === todayIdx && Today} | {index === todayIdx ? '/workout' : '/workout?day=' + index} |
+| pages/Plan.jsx | Full breakdown | "/nutrition" |
 | pages/Plan.jsx | Open food diary | "/nutrition" |
 | pages/Plan.jsx | Set up nutrition | "/onboarding?setup=nutrition" |
 | pages/Privacy.jsx | navigate | returnDestination(params.get('returnTo')) |
@@ -183,7 +187,7 @@ The active tab also appears when opened directly.
 | pages/Settings.jsx | Edit or delete a dated body entry | "/body-progress" |
 | pages/Settings.jsx | Open privacy and account | "/privacy" |
 | pages/Workout.jsx | {ex.name} | {'/exercises/' + encodeURIComponent(ex.guide ?? ex.id)} |
-| pages/Workout.jsx | How to → | {`/exercises/${encodeURIComponent(ex.guide ?? ex.id)}`} |
+| pages/Workout.jsx | How to | {`/exercises/${encodeURIComponent(ex.guide ?? ex.id)}`} |
 | pages/Workout.jsx | "My plan" | "/plan" |
 | pages/Workout.jsx | Custom workout | "/workout?mode=custom" |
 | pages/Workout.jsx | "My plan" | "/plan" |
@@ -191,7 +195,7 @@ The active tab also appears when opened directly.
 | pages/Workout.jsx | "My plan" | "/plan" |
 | pages/Workout.jsx | Custom workout | "/workout?mode=custom" |
 | pages/Workout.jsx | Set up your plan | "/onboarding" |
-| pages/Workout.jsx | Preview {DAYS[next.index]} ’s workout → | {'/workout?day=' + next.index} |
+| pages/Workout.jsx | Preview {DAYS[next.index]} ’s workout | {'/workout?day=' + next.index} |
 | pages/Workout.jsx | Go to today | "/workout" |
 | pages/Workout.jsx | View weekly plan | "/plan" |
 | pages/Workout.jsx | "My plan" | "/plan" |

@@ -231,8 +231,8 @@ try {
   await snap('02-public-home','Public homepage','Click the LiftStreak logo from any page to open this screen at /home.|Build my plan opens training setup. Log a workout opens the custom workout builder.|Build a meal plan opens nutrition setup. Log food opens the diary. Browse exercises opens the exercise library.',null,'/home','.forge-hero')
   await click('6 days')
   await snap('03-sample-week','Explore the sample training week','The 3, 4, 5 and 6 days buttons change the sample week in place.|The sample is a preview. Use Build my plan to save a plan.','.home-preview')
-  await evaluate("document.querySelector('.training-carousel button[aria-label=\"Next feature\"]').click()")
-  await snap('04-home-carousel','Homepage feature cards','The left and right arrows change the feature card. Click the large card to open the featured tool.|Train leads to custom workouts. Fuel opens the diary. Learn opens the library.','.training-carousel')
+
+  await snap('04-home-tools','Homepage shortcuts','Open nutrition setup, food diary, muscle explorer or exercise library.','.home-quick-links')
   await evaluate("localStorage.setItem('gf_profile',"+JSON.stringify(JSON.stringify(profileCard))+")")
   await page.reload({waitUntil:'domcontentloaded'})
   await snap('05-returning-guest','Today for a returning guest','Today opens your saved browser activity even while the header says Log in.|Start or Resume opens Workout. The logo opens the public homepage. The This week card links to Plan.',null,'/','.today-dashboard')

@@ -44,25 +44,14 @@ try {
       assert.equal(await page.locator('html').getAttribute('data-motion'), app)
       await check('.today-startup .ui-skeleton i', on ? 'shimmer' : 'none', '::after')
       await page.goto(base + 'home')
-      await check('.forge-hero', on ? 'rise-in' : 'none')
-      await check('.dial-ring', on ? 'dial-spin' : 'none')
-      if (on) {
-        await page.mouse.move(0, 0)
-        await page.evaluate(async () => {
-          await document.fonts.ready
-          window.shifts = 0
-          new PerformanceObserver(list => {
-            for (const item of list.getEntries()) if (!item.hadRecentInput) window.shifts += item.value
-          }).observe({ type: 'layout-shift' })
-        })
-        await page.waitForSelector('.plate[data-active="true"]', { timeout: 10000 })
-        await page.getByRole('button', { name: 'Previous feature' }).click()
-        await page.waitForTimeout(6200) // One autoplay period while focused.
-        await check('.bars[data-active="true"] i', 'bar-grow')
-        console.log('Hero layout shift:', await page.evaluate(() => window.shifts))
-      }
-      await page.getByRole('button', { name: 'Next feature' }).click()
-      await page.waitForSelector('.plate[data-active="true"]')
+      await check('.forge-hero', 'none')
+      await check('.home-starts a', 'none')
+      await check('.plate-seat', on ? 'seat-plate' : 'none')
+      assert.equal(await page.locator('.plate-seat').count(), 3)
+      await page.evaluate(() => Promise.all(document.getAnimations().filter(a => a.animationName === 'seat-plate').map(a => a.finished)))
+      assert.equal(await page.locator('.plate-stack').evaluate(el => el.getAnimations({subtree:true}).length), 0)
+      await page.getByRole('button', { name: '5 days' }).click()
+      assert.equal(await page.locator('.plate-stack').evaluate(el => el.getAnimations({subtree:true}).length), 0)
       await page.locator('.home-starts a').first().click()
       await page.waitForURL('**/onboarding')
       assert.equal(await page.evaluate(() => window.transitions), on && await page.evaluate(() => !!document.startViewTransition) ? 1 : 0)

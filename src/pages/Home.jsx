@@ -8,7 +8,7 @@ import { PageLink as Link } from '../components/MotionLink.jsx'
 import { useSearchParams } from 'react-router-dom'
 import { DAYS, SPLITS } from '../data.js'
 import Layout from '../components/Layout.jsx'
-import TrainingCarousel from '../components/TrainingCarousel.jsx'
+import PlateStack from '../components/PlateStack.jsx'
 import TrainingWeek from '../components/TrainingWeek.jsx'
 import ViewStatus from '../components/ViewStatus.jsx'
 import { useAccountData } from '../lib/accountData.jsx'
@@ -216,22 +216,21 @@ export function PublicHome() {
 
 function Landing() {
   usePageTitle('Home')
-  const { user } = useAuth()
   const [params, setParams] = useSearchParams()
   const days = /^[3-6]$/.test(params.get('days')) ? Number(params.get('days')) : 3
   const split = SPLITS[days]
   return <>
       <section className="forge-hero">
         <div className="hero-content">
-          <p className="eyebrow hero-eyebrow"><span /> Training for your first 90 days</p>
-          <PageHeader title={<>Train<br /><em>your way.</em></>} />
-          <p className="hero-description">Follow a plan or track the workouts you already do.</p>
+          <p className="eyebrow hero-eyebrow"><span /> Your first 90 days</p>
+          <PageHeader title={<>Build a plan.<br /><em>Or just lift.</em></>} />
+          <p className="hero-description">Choose your training days or record the workout you already do.</p>
           <div className="home-starts">
-            <Link to="/onboarding"><strong>Build my plan <span aria-hidden="true"><Icon name="arrow" size={16} /></span></strong><span>Get a weekly routine around your schedule and equipment.</span></Link>
-            <Link to={customWorkout}><strong>Log a workout <span aria-hidden="true"><Icon name="arrow" size={16} /></span></strong><span>Track the exercises, sets and weights you already do.</span></Link>
+            <Link className="btn-primary" to="/onboarding">Build my plan <Icon name="arrow" size={16} /></Link>
+            <Link className="btn-ghost" to={customWorkout}>Log a workout</Link>
           </div>
         </div>
-        <TrainingCarousel decorative={visitorMode(user) === 'new'} />
+        <PlateStack />
       </section>
       <nav className="home-quick-links" aria-label="Nutrition and exercise tools">
         <Link to="/onboarding?setup=nutrition">Build a meal plan <span aria-hidden="true"><Icon name="arrow" size={16} /></span></Link>

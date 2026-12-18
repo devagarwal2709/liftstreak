@@ -66,7 +66,18 @@ try {
   }
   await visit('/home')
   await tabs('Home Plan Exercises Nutrition', '/home')
-  assert.equal(await page.locator('.hero-session').count(), 0)
+  assert.deepEqual(await page.locator('.home-starts a, .home-quick-links a').evaluateAll(links => links.map(a => a.getAttribute('href'))),
+    ['/onboarding', '/workout?mode=custom', '/onboarding?setup=nutrition', '/nutrition?view=diary', '/muscles', '/exercises'])
+  await page.getByRole('link', {name:'Log a workout',exact:true}).first().click()
+  await page.waitForURL('**/workout?mode=custom')
+  await page.goBack()
+  await page.waitForSelector('.plate-stack[data-enter="false"]')
+  for (const path of ['/onboarding?setup=nutrition', '/nutrition?view=diary']) {
+    await page.locator('.home-quick-links a[href="' + path + '"]').click()
+    await page.waitForURL(new URL(path, base).href)
+    await page.goBack()
+    await page.locator('.forge-hero').waitFor()
+  }
   await page.getByRole('button', { name: '6 days' }).click()
   await page.getByText('Use this week').click()
   await page.waitForURL('**/onboarding?days=6')

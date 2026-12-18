@@ -2,6 +2,12 @@
 
 Update this file at the end of every checkpoint. Last updated December 18, 2026.
 
+## Premium UI / Batch C - public homepage
+
+- Replaced the carousel with original SVG weight plates. The entrance runs once per page load and respects reduced motion. Both training choices and all four tool shortcuts stay in place. Today is unchanged.
+- Checked the guest homepage at 320, 375, 768, 1024 and 1440px with fallback fonts. Verified the six-day setup, custom logging, direct nutrition links and Back navigation locally with mocked APIs.
+- Build, syntax, UI types, contrast, routes, motion and 196 tests passed. Smoke had 69 measurements, zero errors, 13 warnings and zero axe violations. App compressed JS and CSS total 181,789 bytes. Vite still flags a chunk over 500 kB.
+
 ## Premium UI / Batch B - shared foundations
 
 - Aligned legacy colours with live lime and charcoal tokens. Adjusted type hierarchy, touch areas, card selection, fields and button wrapping. Fixed development route titles.
