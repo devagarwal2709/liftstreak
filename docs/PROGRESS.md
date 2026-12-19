@@ -2,6 +2,11 @@
 
 Update this file at the end of every checkpoint. Last updated December 19, 2026.
 
+## Loading motion — Batch C
+
+- Today previews the dashboard with two responsive placeholders. Loading messages across Coach, workouts, exercises, meals and progress share a brief text shimmer. It starts after 200 ms, stops after three sweeps and respects forced colours and reduced motion. Loading and retry timings are unchanged.
+- Checked delayed startup at 320, 390 and 1440 px locally. Build, size budgets, 196 tests, syntax, UI types, route and motion checks passed.
+
 ## Homepage motion — Batch B
 
 - Removed the radial spotlight on Home and Today and the dashed ring behind the weights. Mouse movement now shifts a soft diagonal reflection. Touch scrolling leaves the plate pose alone.

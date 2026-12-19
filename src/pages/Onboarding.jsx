@@ -53,7 +53,7 @@ export default function Onboarding() {
   const nutrition = params.get('setup') === 'nutrition'
   const restart = params.get('restart') === 'training'
   const draftKey = 'gf-setup-draft-' + JSON.stringify([user?.id ?? 'guest', nutrition ? 'nutrition' : 'training', restart])
-  if (!ready) return <Layout back="/" backLabel="Today"><h1 className="count-accessible">Loading your profile…</h1>{!error && <p className="muted">Loading your profile…</p>}</Layout>
+  if (!ready) return <Layout back="/" backLabel="Today"><h1 className="count-accessible">Loading your profile…</h1>{!error && <p className="muted loading-label" role="status">Loading your profile…</p>}</Layout>
   return <OnboardingForm key={draftKey + params.get('days')} days={params.get('days')} draftKey={draftKey} saved={profile} saveProfile={saveProfile} nutrition={nutrition} restart={restart} favourites={favourites} />
 }
 

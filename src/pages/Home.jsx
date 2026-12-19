@@ -164,8 +164,8 @@ function StartupStatus() {
     {slow ? <ViewStatus kind="error" title="Today is taking longer than usual" retry={() => window.location.reload()}>
       <Link to="/home" className="amber-link">Open the public homepage</Link>
     </ViewStatus> : <>
-      <p role="status">Loading Today…</p>
-      <div className="ui-skeleton" data-shape="card" aria-hidden="true"><i /></div>
+      <p className="loading-label" role="status">Loading Today…</p>
+      <div className="ui-skeleton" data-shape="card" aria-hidden="true"><i /><i /></div>
     </>}
   </section>
 }

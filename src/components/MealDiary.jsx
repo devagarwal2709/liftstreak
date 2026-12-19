@@ -103,7 +103,7 @@ function FoodPicker({ custom, recent, add, busy, meal, date, draft, updateDraft,
       <button className="btn-ghost sm" key={preset.id} onClick={() => pick(preset.items[0].food)}>{preset.name} · My food</button>)}</div>
       : <details className="meal-quick"><summary>My saved foods</summary><div className="meal-quick-list">{savedFoods.map(preset =>
         <button className="btn-ghost sm" key={preset.id} onClick={() => pick(preset.items[0].food)}>{preset.name}</button>)}</div></details>)}
-    {!choice && term.length >= 2 && (!result ? <p role="status">Searching…</p> : result.error
+    {!choice && term.length >= 2 && (!result ? <p role="status" className="loading-label">Searching foods…</p> : result.error
       ? <p role="alert">{result.error} <button onClick={() => { setSearch(null); setRetry(n => n + 1) }}>Retry search</button></p>
       : <div className="meal-results">{result.foods.map(f => <button key={f.id} onClick={() => pick(catalogueFood(f), f.portions)}>
         {f.name}<small>{f.brand || f.category || (f.source === 'GymForge India' ? 'LiftStreak India' : f.source)}</small></button>)}

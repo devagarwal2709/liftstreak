@@ -30,7 +30,7 @@ export default function CustomWorkout() {
   const { data,profile,favourites,notice } = useAccountData()
   return <Layout back="/workout" backLabel="Scheduled workout" pageClass="custom-workout-page">
     <PageHeader className="page-header" eyebrow="Workout" title="Custom workout" />
-    {loading ? <p role="status">Loading…</p> : <Builder key={user?.id || 'guest'} owner={user?.id || 'guest'} data={data} profile={profile} favourites={favourites} syncNotice={notice}/>}
+    {loading ? <p role="status" className="loading-label">Loading your workout…</p> : <Builder key={user?.id || 'guest'} owner={user?.id || 'guest'} data={data} profile={profile} favourites={favourites} syncNotice={notice}/>}
   </Layout>
 }
 

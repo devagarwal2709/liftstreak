@@ -5,7 +5,7 @@ import { Button, Field, TextInput, ChoiceOption, ChoiceGroup } from './Controls.
 /** @param {{shape?:'text'|'row'|'list'|'card',label:string,rows?:number}} props */
 export function Skeleton({ shape = 'text', label, rows = shape === 'list' ? 4 : 1 }) {
   return <div className="ui-skeleton" data-shape={shape} aria-busy="true">
-    <span className="count-accessible" role="status">{label}</span>
+    <span className="loading-label" role="status">{label}</span>
     {Array.from({ length: Math.min(rows, 12) }, (_, i) => <i key={i} aria-hidden="true" />)}
   </div>
 }

@@ -72,7 +72,7 @@ export default function TrainingReview({ today, plan, onPlanChange }) {
   useBrowserReminders(notification, due, reminderPath)
   return <section className="card training-review" aria-labelledby="training-review-title"><h2 id="training-review-title" ref={reviewHeading} tabIndex={-1}>Training check-in and adjustments</h2>
     {error && <p role="alert" className="error">{error} <button onClick={() => { setError(''); setRetry(n => n + 1) }}>Retry</button></p>}
-    {!review ? !error && <p role="status">Loading training history…</p> : <>
+    {!review ? !error && <p role="status" className="loading-label">Loading training history…</p> : <>
       <div className="hairline-grid two"><div><strong>{review.planned ? Math.round(100 * review.completed / review.planned) + '%' : '—'}</strong>
         <p>Last 14 days · {review.completed}/{review.planned} planned sessions complete</p></div>
         <div><strong>{review.streak} sessions</strong><p>Current training streak · rest days are free</p></div></div>

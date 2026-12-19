@@ -57,6 +57,31 @@
 .ui-skeleton[data-shape="card"] i { height:240px; }
 .ui-skeleton[data-shape="card"]:has(i + i) i { width:100%; height:auto; aspect-ratio:16/9; padding-bottom:9rem; box-sizing:content-box; }
 .today-week .training-week-summary > span { min-height:2lh; }
+/* Keep the loading message readable when animation or background images are disabled. */
+.loading-label { width:fit-content; max-width:100%; grid-column:1/-1; }
+.today-startup .loading-label { font-size:1.125rem; font-weight:700; }
+.today-startup .ui-skeleton[data-shape="card"] { grid-template-columns:2fr 3fr; }
+.today-startup .ui-skeleton[data-shape="card"] i {
+  height:240px; aspect-ratio:auto; padding:0;
+  background:linear-gradient(105deg,var(--surface-2),var(--surface));
+}
+@media(max-width:760px) {
+  .today-startup .ui-skeleton[data-shape="card"] { grid-template-columns:1fr; }
+  .today-startup .ui-skeleton[data-shape="card"] i { height:132px; }
+}
+
+/* Limit repainting to the short label and stop after three passes. */
+@media(prefers-reduced-motion:no-preference) and (forced-colors:none) {
+  @supports (background-clip:text) {
+    @keyframes label-sweep { from { background-position:100% 0; } to { background-position:0 0; } }
+    html:not([data-motion="reduced"]) :is(.loading-label,.view-status[data-kind="loading"] strong) {
+      background:linear-gradient(105deg,#c9d0cc 36%,var(--amber) 48%,#fff 51%,#c9d0cc 64%) 100% 0 / 300% 100%;
+      background-clip:text;
+      color:transparent;
+      animation:label-sweep 1.4s ease-in-out 200ms 3;
+    }
+  }
+}
 html[data-hidden] *, html[data-hidden] *::before, html[data-hidden] *::after {
   animation-play-state:paused!important; transition:none!important;
 }

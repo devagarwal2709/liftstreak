@@ -316,7 +316,7 @@ function CoachChat({ context, clearContext }) {
           {matches.length > 0 && <div className="coach-results">
             {matches.map(exercise => <Link key={exercise.slug} to={'/exercises/' + encodeURIComponent(exercise.slug)}>{exercise.name} <Icon name="arrow" size={16} /></Link>)}
           </div>}
-          {busy && <p className="coach-wait muted" role="status">Preparing your reply…</p>}
+          {busy && <p className="coach-wait muted loading-label" role="status">Preparing your reply…</p>}
         </div>
 
       </section>

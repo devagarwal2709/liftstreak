@@ -188,7 +188,7 @@ export default function Exercise() {
             <Video key={videoSlug} slug={videoSlug} />
             {publisherGuide && !VIDEOS[videoSlug] && <a className="btn-ghost" href={publisherGuide} target="_blank" rel="noreferrer">View the publisher’s movement guide ↗</a>}
             {form && <details className="card"><summary>Step-by-step form cues</summary><ExerciseStages key={actualSlug} form={form} /></details>}
-            {anatomy && !planGuides[actualSlug] && !form && <p className="muted" role="status">{forms ? 'The illustrated guide couldn’t load. See the written instructions below.' : 'Loading illustrated stages…'}</p>}
+            {anatomy && !planGuides[actualSlug] && !form && <p className="muted" role="status">{forms ? 'The illustrated guide couldn’t load. See the written instructions below.' : <span className="loading-label">Loading illustrated stages…</span>}</p>}
             {!form && view.images?.length > 0 && <ExerciseFrames key={slug} images={view.images} name={view.name} />}
           </>}
           <div className="btn-row spaced">
