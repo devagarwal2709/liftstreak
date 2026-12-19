@@ -113,3 +113,33 @@ html[data-hidden] *, html[data-hidden] *::before, html[data-hidden] *::after {
     }
   }
 }
+
+/* Cinematic feedback. The static composition is also the reduced-motion view. */
+@media (prefers-reduced-motion:no-preference) {
+  @keyframes ink { from { transform:translateY(.18em) scaleX(.92); opacity:.6; } }
+  @keyframes drift { from { transform:translateY(-22px) rotate(-3deg); } to { transform:translateY(24px) rotate(4deg); } }
+  @keyframes chapter { from { transform:translateY(25%) scale(.84); opacity:.35; } }
+  @keyframes orbit { from { transform:rotate(-140deg) scale(.65); opacity:.4; } }
+  @keyframes burst { 0% { transform:translateY(-20px); opacity:0; } 25% { opacity:1; } 100% { transform:translateY(-50px) scale(.4); opacity:0; } }
+  @keyframes tick { from { stroke-dashoffset:1; } }
+  html:not([data-motion="reduced"]) {
+    .forge-hero .page-title :is(span,em), .today-feature h1 { display:inline-block; animation:ink 460ms var(--ease-out) backwards; }
+    .forge-hero .page-title em { animation-delay:90ms; }
+    .spot,.iron { transition:transform 320ms var(--ease-out); }
+    :is(.forge-hero,.today-feature) a { transition:translate 180ms var(--ease-out),transform var(--dur-fast); }
+    .week-orbit { animation:orbit 480ms var(--ease-out); }
+    .today-week .training-week [aria-current="date"] .week-mark { animation:log-pop 320ms var(--ease-out); }
+    .finish-burst { animation:orbit 320ms var(--ease-out); }
+    .finish-burst i { animation:burst 530ms var(--ease-out); }
+    .finish-burst i:nth-child(even) { height:6px; background:var(--text); animation-delay:60ms; }
+    .finish-burst path { stroke-dasharray:1; animation:tick 320ms 120ms var(--ease-out) backwards; }
+    .home-starts .btn-primary,.setup-step .setup-progress { view-transition-name:plan-entry; }
+    &::view-transition-group(plan-entry) { animation-duration:360ms; animation-timing-function:var(--ease-in-out); }
+    @supports (animation-timeline:view()) {
+      .plate-scene { animation:drift linear both; animation-timeline:view(); }
+      .training-story span { animation:chapter linear both; animation-timeline:view(); animation-range:entry 0% cover 22%; }
+      .training-story span:nth-child(2) { animation-range:entry 10% cover 30%; }
+      .training-story span:last-child { animation-range:entry 20% cover 38%; }
+    }
+  }
+}

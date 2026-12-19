@@ -256,7 +256,7 @@ function Builder({ owner, data, profile, favourites, syncNotice }) {
     document.getElementById('routine-builder-title')?.focus()
   }
   const personalMatches = personal.map(row=>row.payload).filter(ex=>ex.name.toLowerCase().includes(query.trim().toLowerCase()))
-  if (recap) return <div ref={recapRef}><WorkoutRecap {...recap} id="custom-workout-recap">
+  if (recap) return <div ref={recapRef}><WorkoutRecap {...recap} id="custom-workout-recap" celebrate>
     <div className="btn-row">
       <Link className="btn-primary" to="/">Done</Link>
       <RecapHistoryLink date={recap.date} id={recap.id} />

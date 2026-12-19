@@ -49,6 +49,7 @@ export default function TrainingWeek({ streak, days, today, history, start }) {
     <p className="week-key muted small">{[...new Set(week.map(day => day.mark))].map(mark =>
       <span key={mark}>{calendarMarks[mark]} {mark}</span>)}</p>
     {history && planned.length > 0 && <p className="training-week-summary">
+      {pathname === '/' && <span className="week-orbit" aria-hidden="true" style={{'--sweep':360*completed/planned.length+'deg'}}/>}
       <span><strong>{completed} of {planned.length}</strong> planned workouts complete
         {streak != null && <span className="week-streak">Training streak · {streak} sessions</span>}
       </span>

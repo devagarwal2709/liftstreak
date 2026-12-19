@@ -7,10 +7,11 @@ if (!files.length) throw new Error('Build the frontend before checking its size'
 
 // History and Body Progress load on demand and share MeasurementTrend.
 // Keep all unknown chunks in the main budget so new files cannot slip through.
-const budgets = { app: 180 * 1024, muscleExplorer: 6 * 1024, progress: 13 * 1024 }
-const sizes = { app: 0, muscleExplorer: 0, progress: 0 }
+const budgets = { app: 180 * 1024, muscleExplorer: 6 * 1024, progress: 13 * 1024, coach: 5 * 1024 }
+const sizes = { app: 0, muscleExplorer: 0, progress: 0, coach: 0 }
 for (const file of files) {
   const bucket = /^MuscleExplorer-.*\.js$/.test(file) ? 'muscleExplorer'
+    : /^Coach-.*\.js$/.test(file) ? 'coach'
     : /^(History|BodyProgress|MeasurementTrend)-.*\.js$/.test(file) ? 'progress' : 'app'
   sizes[bucket] += gzipSync(await readFile(directory + '/' + file)).length
 }

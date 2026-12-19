@@ -8,7 +8,8 @@ export default function PlateStack() {
   const [enter, setEnter] = useState(() => allowed && !shown)
   useEffect(() => { if (!allowed) setEnter(false) }, [allowed])
   useEffect(() => { shown = true }, [])
-  return <svg className="plate-stack" data-enter={enter} viewBox="0 0 560 460" aria-hidden="true" focusable="false">
+  return <div className="plate-stack" data-enter={enter} aria-hidden="true">
+    <svg width="0" height="0" focusable="false">
     <defs>
       <linearGradient id="ls-steel" x2=".8" y2="1">
         {['#303738','#c4ceca','#505959','#121616','#76807d','#252b2b'].map((color,i) =>
@@ -19,11 +20,12 @@ export default function PlateStack() {
       </linearGradient>
       <path id="ls-arc" d="M-144 0a144 144 0 0 1 288 0"/>
     </defs>
+    </svg>
     {[5,10,20].map((kg,i) =>
-      <g key={kg} transform={'translate(' + (116+i*137) + ' ' + (265-i*29) + ') rotate(16) scale(' + (.7+i*.14) + ')'}>
-        <g className="plate-seat" style={{ animationDelay: i*140+'ms' }}>
-          <g transform="scale(.59 1)">
-            <circle cx="29" r="198" fill="#0a0d0d" stroke="#454f49" strokeWidth="2"/>
+      <div key={kg} className="plate-seat" style={{ animationDelay: i*140+'ms' }}>
+        <div className="iron">
+          {Array.from({length:9}, (_,n) => <i key={n} style={{transform:'translateZ(-'+(n+1)*2+'px)'}} />)}
+          <svg viewBox="-204 -204 408 408" focusable="false">
             <circle r="198" fill="url(#ls-face)" stroke={i===2?'var(--color-accent)':'url(#ls-steel)'} strokeWidth="5"/>
             <circle r="184" fill="none" stroke="#131818" strokeWidth="3"/>
             <circle r="177" fill="none" stroke="#717b75" strokeDasharray="1 5" strokeWidth="5"/>
@@ -38,8 +40,8 @@ export default function PlateStack() {
               <text y="158" fontSize="32">{kg} KG</text>
               <path d="M-166-10h8l-6 20h-8zm12 0h8l-6 20h-8zm12 0h8l-6 20h-8z"/>
             </g>
-          </g>
-        </g>
-      </g>)}
-  </svg>
+          </svg>
+        </div>
+      </div>)}
+  </div>
 }

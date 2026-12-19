@@ -39,9 +39,13 @@ export function workoutVolume(sets) {
   return sets.reduce((sum, { reps, weightKg }) => reps > 0 && weightKg > 0 ? sum + reps * weightKg : sum, 0)
 }
 
-export function WorkoutRecap({ id, name, completed, total, exercises, partial, records = [], next, duration, volume, notes, standalone = false, children }) {
+export function WorkoutRecap({ celebrate, id, name, completed, total, exercises, partial, records = [], next, duration, volume, notes, standalone = false, children }) {
   const Heading = standalone ? 'h1' : 'h2'
   return <section id={id} tabIndex={id ? -1 : undefined} className="card workout-recap" aria-label="Workout recap">
+    {celebrate && <div className="finish-burst" aria-hidden="true">
+      {Array.from({length:16}, (_,i) => <i key={i} style={{rotate:i*22.5+'deg'}}/>)}
+      <svg viewBox="0 0 48 48"><path d="M12 24l8 8 16-17" pathLength="1" fill="none" stroke="currentColor" strokeWidth="4"/></svg>
+    </div>}
     <p className="eyebrow">Workout recap</p>
     <Heading>{name}</Heading>
     <dl className="recap-metrics">

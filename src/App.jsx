@@ -17,7 +17,7 @@ import Exercise from './pages/Exercise.jsx'
 import Nutrition from './pages/Nutrition.jsx'
 import Auth from './pages/Auth.jsx'
 import Exercises from './pages/Exercises.jsx'
-import Coach from './pages/Coach.jsx'
+const Coach = lazy(() => import('./pages/Coach.jsx'))
 
 const MuscleExplorer = lazy(() => import('./pages/MuscleExplorer.jsx'))
 const BodyProgress = lazy(() => import('./pages/BodyProgress.jsx'))
@@ -123,7 +123,7 @@ export default function App() {
           <Route path="/exercises" element={<Exercises />} />
           <Route path="/exercises/:slug" element={<Exercise />} />
           <Route path="/nutrition" element={<Nutrition />} />
-          <Route path="/coach" element={<Coach />} />
+          <Route path="/coach" element={<Suspense fallback={<main className="page"><h1 className="count-accessible">Opening Coach…</h1><Skeleton label="Opening Coach…" /></main>}><Coach /></Suspense>} />
           <Route path="/login" element={<Auth key="login" mode="login" />} />
           <Route path="/register" element={<Auth key="register" mode="register" />} />
           <Route path="/forgot-password" element={<Auth key="forgot" mode="forgot" />} />

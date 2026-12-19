@@ -2,6 +2,12 @@
 
 Update this file at the end of every checkpoint. Last updated December 19, 2026.
 
+## Cinematic motion batch
+
+- Home uses layered CSS 3D plates, directional lighting, magnetic mouse responses and animated headline type. Scrolling moves the scene and reveals Plan, Lift, Repeat. The plan action morphs into the setup progress strip in browsers supporting View Transitions. Today adds interactive light and a weekly completion ring. Custom Finish and newly completed scheduled workouts can show a brief check burst. Motion preferences keep the static design available.
+- Coach loads on demand with its own 5 KiB compressed budget. No new dependencies or schema changes. Production build, bundle (182,086 of 184,320 bytes initial and 3,903 bytes Coach), routes, motion, UI types, lint and 196 tests passed. Vite still warns on a 509 kB chunk.
+- Chrome smoke-UHchMf passed 69 measurements, zero errors, zero axe findings and 14 warnings unchanged. Checked custom workout completion, pointer effects, reduced motion, touch emulation and Back. Browser tests used simulated accounts and fallback fonts. Physical phones and hosted preview remain unverified.
+
 ## Premium UI / Batch H - local release verification
 
 - Tested the production build of 90daf24. Build, 196 tests, lint, UI types, routes, motion, contrast and bundle checks passed. Compressed app JS/CSS 183,333 of 184,320 bytes. Vite still warns on the 517 kB minified JS chunk.

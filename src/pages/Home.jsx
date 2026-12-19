@@ -1,7 +1,8 @@
 import { Icon } from '../ui/Icon.jsx'
 import { PageHeader } from '../ui/Layout.jsx'
 import { Skeleton } from '../ui/Feedback.jsx'
-import { useEffect, useState } from 'react'
+import { useMotionAllowed } from '../lib/useMotionAllowed.js'
+import { useEffect, useState, useRef } from 'react'
 import { usePageTitle } from '../lib/usePageTitle.js'
 import { visitorMode } from '../lib/guestActivity.js'
 import { PageLink as Link } from '../components/MotionLink.jsx'
@@ -61,7 +62,57 @@ function todayAction({ session, plan, today, customDraft, hasWorkoutRecords, has
   return null
 }
 
+// Scope pointer work to the illuminated panel. Read geometry before writing transforms.
+function useSpotlight() {
+  const ref = useRef(null)
+  const allowed = useMotionAllowed()
+  useEffect(() => {
+    const panel = ref.current
+    if (!allowed || !panel) return
+    const lamp = panel.querySelector('.spot')
+    const plates = panel.querySelectorAll('.iron')
+    let frame, magnet
+    function reset() {
+      cancelAnimationFrame(frame)
+      lamp.style.transform = ''
+      plates.forEach(plate => plate.style.removeProperty('transform'))
+      magnet?.style.removeProperty('translate')
+    }
+    function move({clientX, clientY, target, pointerType}) {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(() => {
+        const box = panel.getBoundingClientRect()
+        const button = pointerType === 'mouse' && target.closest('a.btn-primary,a.btn-ghost')
+        const rect = button && button.getBoundingClientRect()
+        const x = clientX - box.left - box.width/2
+        const y = clientY - box.top - box.height/2
+        lamp.style.transform = 'translate('+x+'px,'+y+'px)'
+        plates.forEach((plate, index) => {
+          const angle = -53 + x/box.width * (18 + index*7)
+          plate.style.transform = 'rotateZ(15deg) rotateX('+(-y/box.height*26)+'deg) rotateY('+angle+'deg)'
+        })
+        if (magnet !== button) magnet?.style.removeProperty('translate')
+        magnet = button || null
+        if (rect) button.style.translate = (clientX-rect.left-rect.width/2)*.08+'px '+(clientY-rect.top-rect.height/2)*.16+'px'
+      })
+    }
+    panel.addEventListener('pointermove', move)
+    panel.addEventListener('pointerdown', move)
+    panel.addEventListener('pointerleave', reset)
+    panel.addEventListener('pointercancel', reset)
+    return () => {
+      reset()
+      panel.removeEventListener('pointermove', move)
+      panel.removeEventListener('pointerdown', move)
+      panel.removeEventListener('pointerleave', reset)
+      panel.removeEventListener('pointercancel', reset)
+    }
+  }, [allowed])
+  return ref
+}
+
 function Today({ action, plan, today, history, retryHistory, historyPending, start }) {
+  const spotlight = useSpotlight()
   const [streak, setStreak] = useState(null)
   const rest = action.title === 'Rest day'
   const quickLinks = [[customWorkout, rest || !plan ? 'Log a workout' : 'Log a custom workout'],
@@ -77,7 +128,7 @@ function Today({ action, plan, today, history, retryHistory, historyPending, sta
     }
   }
   return <section className="today-dashboard" aria-labelledby="today-title">
-    <div className="today-feature">
+    <div className="today-feature" ref={spotlight}><span className="spot" aria-hidden="true"/>
       <p className="eyebrow">Today · {new Date(today + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'short' })}</p>
       <PageHeader id="today-title" title={action.title} />
       <p className="muted">{action.detail}</p>
@@ -213,22 +264,24 @@ export function PublicHome() {
 
 function Landing() {
   usePageTitle('Home')
+  const spotlight = useSpotlight()
   const [changed, setChanged] = useState(false)
   const [params, setParams] = useSearchParams()
   const days = /^[3-6]$/.test(params.get('days')) ? Number(params.get('days')) : 3
   const split = SPLITS[days]
   return <>
-      <section className="forge-hero">
+      <section className="forge-hero" ref={spotlight}>
+        <span className="spot" aria-hidden="true"/>
         <div className="hero-content">
           <p className="eyebrow hero-eyebrow"><span /> Your first 90 days</p>
-          <PageHeader title={<>Build a plan.<br /><em>Or just lift.</em></>} />
+          <PageHeader title={<><span>Build a plan.</span><br /><em>Or just lift.</em></>} />
           <p className="hero-description">Choose your training days or record the workout you already do.</p>
           <div className="home-starts">
             <Link className="btn-primary" to="/onboarding">Build my plan <Icon name="arrow" size={16} /></Link>
             <Link className="btn-ghost" to={customWorkout}>Log a workout</Link>
           </div>
         </div>
-        <PlateStack />
+        <div className="plate-scene"><PlateStack /></div>
       </section>
       <nav className="home-quick-links" aria-label="Nutrition and exercise tools">
         <Link to="/onboarding?setup=nutrition">Build a meal plan <span aria-hidden="true"><Icon name="arrow" size={16} /></span></Link>
@@ -237,6 +290,9 @@ function Landing() {
         <Link to="/exercises">Browse exercises <span aria-hidden="true"><Icon name="arrow" size={16} /></span></Link>
       </nav>
       <section className="home-preview" aria-labelledby="preview-title">
+        <div className="training-story" aria-hidden="true">
+          <span>Plan.</span><span>Lift.</span><span>Repeat.</span>
+        </div>
         <div className="preview-heading">
           <h2 id="preview-title">Sample training week</h2>
           <div className="preview-switch" style={{ "--selected": days - 3 }} role="group" aria-label="Training days per week">

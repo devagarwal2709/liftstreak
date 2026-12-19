@@ -32,8 +32,10 @@ try {
       return route.fulfill({ status: 401, json: { error: { message: 'Guest' } } })
     })
     async function check(selector, expected, pseudo = null) {
-      const name = await page.locator(selector).first().evaluate((el, p) => getComputedStyle(el, p).animationName, pseudo)
-      assert.equal(name, expected, selector)
+      await page.waitForFunction(({ selector, expected, pseudo }) => {
+        const el = document.querySelector(selector)
+        return el && getComputedStyle(el, pseudo).animationName === expected
+      }, { selector, expected, pseudo })
     }
     for (const app of reducedMotion === 'reduce' ? ['system'] : ['system', 'reduced']) {
       const on = reducedMotion === 'no-preference' && app === 'system'
@@ -47,12 +49,19 @@ try {
       await check('.forge-hero', 'none')
       await check('.schedule-preview .sample-week', 'none')
       await check('.home-starts a', 'none')
+      await check('.forge-hero .page-title em', on ? 'ink' : 'none')
       await check('.plate-seat', on ? 'seat-plate' : 'none')
       assert.equal(await page.locator('.plate-seat').count(), 3)
       await page.evaluate(() => Promise.all(document.getAnimations().filter(a => a.animationName === 'seat-plate').map(a => a.finished)))
       assert.equal(await page.locator('.plate-stack').evaluate(el => el.getAnimations({subtree:true}).length), 0)
       await page.getByRole('button', { name: '5 days' }).click()
       assert.equal(await page.locator('.plate-stack').evaluate(el => el.getAnimations({subtree:true}).length), 0)
+      const primary = page.locator('.home-starts .btn-primary')
+      await primary.hover({ position:{ x:16, y:14 } })
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+      for (const selector of ['.spot', '.iron', '.home-starts .btn-primary']) {
+        assert.equal(await page.locator(selector).first().evaluate(el => Boolean(el.style.transform || el.style.translate)), on, selector)
+      }
       await check('.schedule-preview .sample-week', on ? 'daily-fade' : 'none')
       await page.locator('.home-starts a').first().click()
       await page.waitForURL('**/onboarding')
@@ -94,7 +103,12 @@ try {
       await check('[data-just-logged]', 'log-pop')
       await check('[data-just-logged] .logged-label path', 'none')
       assert.equal(await page.locator('.timer-value').getAttribute('aria-live'), 'off')
-      console.log('Settings, timer and guest set passed')
+      await page.getByRole('button', { name:'Finish workout', exact:true }).click()
+      await check('.finish-burst i', 'burst')
+      await page.emulateMedia({ reducedMotion:'reduce' })
+      await check('.finish-burst i', 'none')
+      assert.equal(await page.locator('.recap-metrics dd').first().innerText(), '1')
+      console.log('Settings, timer, guest set and completion passed')
     }
     assert.deepEqual(errors, [])
     await page.close()

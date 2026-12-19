@@ -435,7 +435,7 @@ function WorkoutDay({ historical, date, preview, data, onDayChange, profile, fav
   const loggedExercises = main.filter(ex => entries[ex.id].sets.some(set => set.done))
   const nextTarget = loggedExercises.find(ex => !prescription.recovery && Number.isInteger(ex.reps))
   const recapOnly = session.endedEarly || (params.get('view') === 'recap' && loggedSets > 0)
-  const recap = <WorkoutRecap id="current-workout-recap" name={prescription.name} completed={loggedSets} total={totalSets}
+  const recap = <WorkoutRecap id="current-workout-recap" celebrate={completed && !historical && !recapOnly && Boolean(lastLog)} name={prescription.name} completed={loggedSets} total={totalSets}
     exercises={loggedExercises.length} records={records} partial={session.endedEarly} standalone={recapOnly}
     duration={(Date.parse(session.finishedAt) - Date.parse(session.startedAt)) / 1000} notes={session.notes}
     volume={workoutVolume(main.flatMap(ex => entries[ex.id].sets.filter(set => set.done).map(set => ({ reps: set.reps, weightKg: set.weight }))))}
