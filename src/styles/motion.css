@@ -14,7 +14,7 @@
   html:where(:not([data-motion="reduced"])) {
     .nutrition-macros strong,.daily-energy strong,.settings-feedback .notice,
     .diet-week .notice,.diary-quick-add .notice,.setup-preview, .settings-resets[open] .stack { animation:daily-fade 200ms ease-out; }
-    .nutrition-content:not([hidden]), .nutrition-content > .meal-card-heading, .coach-message, .auth-form .notice,
+    .nutrition-content:not([hidden]), .coach-message, .auth-form .notice,
     main.page.home-page > .today-dashboard, .selected-session { animation:daily-fade var(--dur-fade) var(--ease-out); }
     .fav-btn { transition:color var(--dur-fast),background-color var(--dur-fast); }
     .stage-images img { transition:opacity var(--dur-fade); }
@@ -102,7 +102,7 @@ html[data-hidden] *, html[data-hidden] *::before, html[data-hidden] *::after {
     &::view-transition-new(site-header) { animation:none; }
     &:active-view-transition main.page :is(.today-dashboard,.selected-session,.nutrition-content,.setup-preview,.coach-message) { animation-duration:0s; }
     .schedule-preview[data-changed] .sample-week { animation:daily-fade var(--dur-fade) var(--ease-out); }
-    .ui-skeleton i::after {
+    .ui-skeleton i:nth-of-type(-n+4)::after {
       content:''; position:absolute; inset:0;
       background:linear-gradient(90deg,transparent,#ffffff10,transparent);
       animation:shimmer var(--dur-sweep) var(--ease-in-out) both;
@@ -197,6 +197,7 @@ html[data-hidden] *, html[data-hidden] *::before, html[data-hidden] *::after {
 .today-more[open] summary { color:var(--amber); }
 @media(prefers-reduced-motion:no-preference) {
   @keyframes panel-in { from { opacity:.45; transform:translateX(var(--entry,10px)); } }
+  @media (max-width:600px) { @keyframes panel-in { from { opacity:.45; transform:translateY(5px); } } }
   html:not([data-motion="reduced"]) {
     form[data-slide=back] { --entry:-10px; }
     .coach-results,.coach-prompts details[open] > .coach-prompts,

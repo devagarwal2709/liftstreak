@@ -2,6 +2,14 @@
 
 Update this file at the end of every checkpoint. Last updated December 19, 2026.
 
+## Batch I — motion performance and walkthrough
+
+- Removed the nested nutrition heading fade, limited skeleton sweeps to four items, skipped scene tracking on devices without hover and kept narrow panel movement vertical. Repaired an 84px transient header overflow during desktop-to-phone resizing.
+- New route checks cover 13 widths from 320 to 1920 on guest Home and simulated signed-in muscle explorer. The motion test checks pausing when hidden. After the header fix both suites passed. A 320px Chromium run with 4x CPU throttling recorded no initial Home layout shift and retained the final selection after six rapid changes.
+- Build and budgets passed (183854/184320 main compressed bytes). Unit tests (196), lint, UI types, contrast and offline replay passed. Smoke 68DKcz before the final breakpoint fix had 69 measurements, 0 errors, 0 axe findings and 14 baseline warnings. Vite still flags the main chunk size.
+- Local e2e/audit/report/LiftStreak-Batch-I.pdf contains 114 labelled screens and a linked index. I-compare.jpg compares Home and library with Batch A. The optional guide mode in walkthrough and offline scripts captures demo data locally. No generated files committed.
+- Physical phone and matching Vercel preview verification remain pending. Remote main was 429fd5c during this review.
+
 ## Motion release verification — Batch H
 
 - Verified local candidate a9ed03b. Production build, 196 tests, lint, UI types, contrast, routes and motion passed. Motion checks include keyboard, touch emulation, interruptions, reduced motion, timers and guest workout completion. Offline replay verified exactly one queued set synced after reconnect.

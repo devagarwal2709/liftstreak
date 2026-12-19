@@ -41,6 +41,17 @@ try {
     assert.deepEqual(await page.locator('#site-links a').allTextContents(), expected.split(' '))
     assert.equal(await page.locator('nav .site-brand').getAttribute('href'), logo)
   }
+  async function checkWidths() {
+    const original = page.viewportSize()
+    await page.evaluate(() => document.fonts.ready)
+    for (const width of [320, 360, 375, 390, 430, 600, 768, 900, 901, 1024, 1280, 1440, 1920]) {
+      await page.setViewportSize({width,height:width < 768 ? 812 : 1080})
+      await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))))
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+      assert.ok(overflow <= 1, page.url() + ' overflow at ' + width + ': ' + overflow)
+    }
+    await page.setViewportSize(original)
+  }
   // Direct visits must work without first loading the root page.
   for (const path of ['/', '/home', '/plan', '/settings', '/privacy', '/onboarding', '/body-progress',
     '/history', '/workout', '/muscles', '/exercises', '/exercises/Barbell_Squat', '/nutrition',
@@ -117,6 +128,7 @@ try {
   }
   await visit('/home')
   await tabs('Home Plan Exercises Nutrition', '/home')
+  await checkWidths()
   assert.deepEqual(await page.locator('.home-starts a, .home-quick-links a').evaluateAll(links => links.map(a => a.getAttribute('href'))),
     ['/onboarding', '/workout?mode=custom', '/onboarding?setup=nutrition', '/nutrition?view=diary', '/muscles', '/exercises'])
   await page.getByRole('link', {name:'Log a workout',exact:true}).first().click()
@@ -144,6 +156,7 @@ try {
   await page.waitForURL('**/muscles?muscle=biceps')
   await page.getByText('Biceps brachii').waitFor()
   await tabs('Home Today Plan Workout History Exercises Nutrition Coach', '/home')
+  await checkWidths()
   await page.locator('nav .site-brand').click()
   await page.waitForSelector('#site-links a.active[href="/home"]')
   await page.setViewportSize({ width: 360, height: 780 })

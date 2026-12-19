@@ -68,7 +68,7 @@ function useSceneMotion() {
   const allowed = useMotionAllowed()
   useEffect(() => {
     const panel = ref.current
-    if (!allowed || !panel) return
+    if (!allowed || !panel || !matchMedia('(any-hover: hover)').matches) return
     const lamp = panel.querySelector('.scene-light')
     const plates = panel.querySelectorAll('.iron')
     let frame, magnet

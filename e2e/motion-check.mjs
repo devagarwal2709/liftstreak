@@ -48,6 +48,17 @@ try {
       assert.equal(await page.locator('.today-startup [role=status]').textContent(), 'Loading Today…')
       assert.equal(await page.locator('.today-startup .ui-skeleton i').count(), 2)
       await check('.today-startup .ui-skeleton i', on ? 'shimmer' : 'none', '::after')
+      if (on) {
+        const paused = await page.evaluate(() => {
+          Object.defineProperty(document, 'hidden', { configurable:true, value:true })
+          document.dispatchEvent(new Event('visibilitychange'))
+          const state = getComputedStyle(document.querySelector('.today-startup .loading-label')).animationPlayState
+          delete document.hidden
+          document.dispatchEvent(new Event('visibilitychange'))
+          return state
+        })
+        assert.equal(paused, 'paused')
+      }
       await page.goto(base + 'home')
       await check('.forge-hero', 'none')
       await check('.schedule-preview .sample-week', 'none')

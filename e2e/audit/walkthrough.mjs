@@ -1,5 +1,5 @@
 import { once } from 'node:events'
-import { readFile } from 'node:fs/promises'
+import { readFile, writeFile, mkdir } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { extname, resolve, join, sep } from 'node:path'
 import { setTimeout as pause } from 'node:timers/promises'
@@ -220,6 +220,18 @@ try {
   async function snap(id,title,details,target=null,path=null,ready='main h1'){
     if(path)await route(path,ready)
     if(target)await until(sel(target),id)
+    if (process.env.AUDIT_MODE === 'guide') {
+      const folder = process.env.AUDIT_REPORT
+      await mkdir(folder,{recursive:true})
+      const scroll = await page.evaluate(() => scrollY)
+      if (target) await page.locator(target).first().evaluate(el => el.scrollIntoView({block:'center',behavior:'instant'}))
+      await pause(100)
+      const route = await page.evaluate(() => location.pathname + (location.pathname === '/reset-password' ? '' : location.search))
+      await page.screenshot({path:folder+'/'+id+'.jpg',type:'jpeg',quality:84})
+      await writeFile(folder+'/'+id+'.json',JSON.stringify({id,title,details,section,route,account}))
+      await page.evaluate(y=>scrollTo({top:y,behavior:'instant'}),scroll)
+      return
+    }
     await measure(id,title,account)
   }
   if(batch==='dec4'){

@@ -89,7 +89,9 @@ try {
   await send('Page.reload')
   await until('document.querySelector(".workout-sync")?.textContent.includes("Sync pending") && document.querySelectorAll(".done-set").length===2','Set stays queued after refresh while offline')
   await evaluate('document.querySelector(".workout-sync").scrollIntoView({block:"center"})')
-  const shot=id=>measure(id,id,'active')
+  const shot=id=>process.env.AUDIT_MODE==='guide'
+    ? page.screenshot({path:process.env.AUDIT_REPORT+'/'+id+'.jpg',type:'jpeg',quality:84})
+    : measure(id,id,'active')
   await pause(150)
   await shot('87-sync-pending')
   await send('Network.emulateNetworkConditions',{offline:false,latency:0,downloadThroughput:-1,uploadThroughput:-1})
