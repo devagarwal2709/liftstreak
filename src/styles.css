@@ -655,7 +655,6 @@ body:has(.modal[open]) { overflow: hidden; }
 @keyframes motion-track { from { transform:scaleX(0); } to { transform:scaleX(1); } }
 @media (prefers-reduced-motion:no-preference) {
   html:where(:not([data-motion="reduced"])) {
-  .site-links.menu-open, .account-menu[open] .account-panel,
   :is(.plan-reasons,.plan-session-list,.session-options,.form-cue,.meal-transition,.meal-quick,.daily-nutrients,.nutrition-tip,.reminder-editor)[open] > :not(summary) {
     animation:forge-enter var(--dur-base) var(--ease-out);
   }
@@ -1779,4 +1778,54 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
   .library-card .library-card-meta { margin:0 10px 8px; }
   .library-results-bar { position:sticky; top:var(--site-nav-h); z-index:2; background:var(--bg); }
   .library-card-link { scroll-margin-top:calc(var(--site-nav-h) + 56px); }
+}
+
+/* Shared navigation */
+.site-nav .menu-toggle { width:44px; padding:0; justify-content:center }
+.menu-bars::before,.menu-bars::after {
+  content:""; display:block; width:18px; height:2px; background:currentColor;
+  margin:4px auto; border-radius:2px;
+}
+[aria-expanded=true] .menu-bars::before { transform:translateY(3px) rotate(45deg) }
+[aria-expanded=true] .menu-bars::after { transform:translateY(-3px) rotate(-45deg) }
+.account-menu[open] summary,.menu-toggle[aria-expanded=true] { color:var(--amber); background:var(--amber-dim) }
+.account-panel { box-shadow:0 12px 32px #0006 }
+.account-panel p { border-bottom:1px solid var(--border) }
+.account-panel :is(a,button) { min-height:44px }
+.atlas-reminders + .account-panel { width:min(12rem,55vw) }
+@media(max-width:380px) {
+  .atlas-reminders + .account-panel { right:-50px }
+}
+@media(min-width:901px) and (max-width:1150px) {
+  .site-nav .site-bar { gap:8px; padding-inline:12px }
+  .site-links { gap:2px }
+  .site-links a { padding-inline:6px; font-size:14px }
+}
+@media(hover:hover) {
+  .account-menu:not([open]) .atlas-reminders:is(:hover,:focus-visible)::before {
+    content:attr(aria-label); position:absolute; top:110%; right:0; white-space:nowrap;
+    padding:8px; border-radius:8px; background:var(--surface); font-size:13px;
+  }
+}
+@media(prefers-reduced-motion:no-preference) {
+  html:not([data-motion="reduced"]) .site-links a.active::after {
+    content:""; position:absolute; bottom:3px; left:25%; width:50%; height:2px;
+    background:currentColor; view-transition-name:current-tab;
+  }
+  .site-links a.active { position:relative }
+  .menu-bars::before,.menu-bars::after,.site-nav :is(a,button,summary) {
+    transition:transform .16s ease,background-color .16s,color .16s;
+  }
+  .site-nav :is(a,button,summary):active { transform:scale(.97) }
+  .account-menu:not([open]) .atlas-reminders::before { animation:nav-in .16s ease-out }
+  @keyframes nav-in { from { opacity:0; transform:translateY(-4px) } }
+  html:not([data-motion="reduced"]) .site-nav details::details-content {
+    transition:opacity .15s,transform .15s,content-visibility .15s allow-discrete;
+  }
+  .site-nav details:not([open])::details-content { opacity:0; transform:translateY(-5px); pointer-events:none }
+  @media(max-width:900px) {
+    .site-links { transition:opacity .16s,transform .16s,display .16s allow-discrete }
+    .site-links:not(.menu-open) { opacity:0; transform:translateY(-6px); pointer-events:none }
+    @starting-style { .site-links.menu-open { opacity:0; transform:translateY(-6px) } }
+  }
 }

@@ -2,6 +2,12 @@
 
 Update this file at the end of every checkpoint. Last updated December 19, 2026.
 
+## Navigation and motion — Batch A
+
+- Home and the logo open /home. Returning guests and accounts also have Today at /. First-time visitors keep the shorter menu.
+- Added an active tab marker, mobile menu animation, reminder hint and outside dismissal for header menus. Kept existing routes and motion preferences.
+- Local checks passed for build, bundle limits, 196 tests, syntax, UI types, contrast, routes and motion. Checked header widths from 320 to 1440 px. Smoke audit recorded 69 measurements, 0 errors, 14 warnings and 0 axe violations.
+
 ## Cinematic motion batch
 
 - Home uses layered CSS 3D plates, directional lighting, magnetic mouse responses and animated headline type. Scrolling moves the scene and reveals Plan, Lift, Repeat. The plan action morphs into the setup progress strip in browsers supporting View Transitions. Today adds interactive light and a weekly completion ring. Custom Finish and newly completed scheduled workouts can show a brief check burst. Motion preferences keep the static design available.

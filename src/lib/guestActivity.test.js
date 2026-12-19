@@ -25,7 +25,7 @@ it('handles blocked browser storage', () => {
 })
 
 const tabs = (mode, path = '/') => navLinksFor(mode, path).map(([to]) => to)
-const returning = ['/', '/plan', '/workout', '/history', '/exercises', '/nutrition']
+const returning = ['/home', '/', '/plan', '/workout', '/history', '/exercises', '/nutrition']
 
 it('shows starter tabs and keeps the current workout tab for new guests', () => {
   storage()

@@ -54,6 +54,20 @@ export default function Layout({ back, backLabel, backState, right, pageClass = 
   const menuButton = useRef(null)
   const accountMenu = useRef(null)
   const bell = useRef(null)
+  useEffect(() => {
+    function dismiss({ target }) {
+      for (const panel of [accountMenu.current, bell.current]) {
+        if (panel?.open && !panel.contains(target) && !confirming) panel.open = false
+      }
+      if (!menuButton.current?.contains(target) && !target.closest('#site-links')) setMenuOpen(false)
+    }
+    document.addEventListener('pointerdown', dismiss)
+    document.addEventListener('focusin', dismiss)
+    return () => {
+      document.removeEventListener('pointerdown', dismiss)
+      document.removeEventListener('focusin', dismiss)
+    }
+  }, [confirming])
   function cancelLogout() {
     setConfirming(false)
     if (accountMenu.current) {
@@ -87,12 +101,12 @@ export default function Layout({ back, backLabel, backState, right, pageClass = 
         } else if (menuOpen) { setMenuOpen(false); menuButton.current?.focus() }
       }} className={'site-nav' + (pathname === '/muscles' ? ' atlas-navigation' : '')} aria-label="Primary">
         <div className="site-bar">
-          <Link to={mode === 'new' ? '/home' : '/'} className="logo site-brand" aria-label={mode === 'new' ? 'LiftStreak homepage' : 'LiftStreak, go to Today'}><i className="brand-mark" aria-hidden="true" />LIFT<span>STREAK</span></Link>
+          <Link to="/home" className="logo site-brand" aria-label="LiftStreak homepage"><i className="brand-mark" aria-hidden="true" />LIFT<span>STREAK</span></Link>
           <button type="button" ref={menuButton} className="account-link menu-toggle" aria-expanded={menuOpen}
-            aria-controls="site-links" onClick={() => setMenuOpen(!menuOpen)}>Menu</button>
+            aria-controls="site-links" onClick={() => setMenuOpen(!menuOpen)} aria-label="Menu"><span className="menu-bars" aria-hidden="true" /></button>
           <div id="site-links" className={'site-links' + (menuOpen ? ' menu-open' : '')}>
             {links.map(([to, label]) =>
-              to === setupSection || (pathname === '/' && to === '/home') || (pathname === '/muscles' && to === '/exercises')
+              to === setupSection || (mode === 'new' && pathname === '/' && to === '/home') || (pathname === '/muscles' && to === '/exercises')
                 ? <Link className="active" aria-current="page" to={to} key={to} onClick={() => setMenuOpen(false)}>{label}</Link>
                 : <NavLink end={to === '/'} onClick={() => setMenuOpen(false)} key={to} to={to}>{label}</NavLink>
             )}
@@ -104,9 +118,7 @@ export default function Layout({ back, backLabel, backState, right, pageClass = 
               </svg>
             </summary><div className="account-panel"><Link to="/settings?reminders=1">Reminder settings</Link></div></details>}
             {user
-              ? <details ref={accountMenu} className="account-menu" onBlur={event => {
-                  if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget) && !confirming) event.currentTarget.open = false
-                }}>
+              ? <details ref={accountMenu} className="account-menu">
                   <summary className="account-link">Account</summary>
                   <div className="account-panel">
                     <p>{user.email}</p>

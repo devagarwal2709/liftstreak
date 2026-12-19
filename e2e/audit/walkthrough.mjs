@@ -454,8 +454,8 @@ try {
   await setAccount('active')
   await snap('82-mobile-today','Mobile Today','Resume workout opens the scheduled session. Open Menu to switch sections, or tap the LiftStreak logo to visit the public homepage.',null,'/','.today-dashboard')
   await sequence('Mobile navigation',async()=>{
-    await click('Menu','button','.site-nav')
-    await snap('83-mobile-menu','Mobile navigation menu','Tap an item to open its section. The menu closes after selection. Account opens settings or privacy controls.','.site-links.menu-open')
+    await click('','button[aria-label=Menu]','.site-nav')
+    await snap('83-mobile-menu','Mobile navigation menu','Home opens the public homepage. Today opens your dashboard. The menu closes after selection. Account opens settings or privacy controls.','.site-links.menu-open')
     await key('Escape')
   })
   await snap('84-mobile-workout','Mobile workout logger','Use Jump to exercise to move through the session. Complete set saves the selected reps and weight. Previously logged sets can be edited.','.quick-set','/workout','.quick-set')

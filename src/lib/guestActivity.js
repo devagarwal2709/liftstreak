@@ -23,17 +23,16 @@ export function visitorMode(user) {
   return hasLocalActivity() ? 'returning' : 'new'
 }
 
-const ALL = [['/', 'Today'], ['/plan', 'Plan'], ['/workout', 'Workout'], ['/history', 'History'],
+const ALL = [['/home', 'Home'], ['/', 'Today'], ['/plan', 'Plan'], ['/workout', 'Workout'], ['/history', 'History'],
   ['/exercises', 'Exercises'], ['/nutrition', 'Nutrition'], ['/coach', 'Coach']]
 const NEW_VISITOR = ['/home', '/plan', '/exercises', '/nutrition']
 
 // The tab list for one visitor. The tab for the page you are on always stays visible, so you never lose your place.
 export function navLinksFor(mode, pathname) {
-  const first = mode === 'new' ? ['/home', 'Home'] : ALL[0]
-  return [first, ...ALL.slice(1)].filter(([to]) => {
+  return ALL.filter(([to]) => {
     if (mode === 'account') return true
     if (mode === 'returning') return to !== '/coach' || pathname.startsWith('/coach')
-    return NEW_VISITOR.includes(to) || (to !== '/home' && pathname.startsWith(to))
+    return NEW_VISITOR.includes(to) || (to !== '/' && pathname.startsWith(to))
   })
 }
 
