@@ -25,7 +25,7 @@ try {
       return signedIn ? send({ user, profile: null, canImport: false }) : send({ error: { message: 'Guest' } }, 401)
     if (path === '/coach/conversations') return send({ conversations: [], aiEnabled: false })
     if (path === '/exercises/favourites') return send({ slugs: [] })
-    if (path === '/exercises/meta') return send({ muscles: ['quadriceps'], equipment: [], levels: [] })
+    if (path === '/exercises/meta') return send({ muscles: ['quadriceps','biceps','triceps','chest','forearms'], equipment: [], levels: [] })
     if (path === '/exercises') return send({ items: [{ slug: 'Barbell_Squat', name: 'Barbell squat',
       primary: ['quadriceps'], equipment: 'barbell' }], total: 1 })
     if (path === '/exercises/Barbell_Squat') return send({ slug: 'Barbell_Squat', name: 'Barbell squat',
@@ -60,6 +60,14 @@ try {
   await page.getByText('Target not set').waitFor()
   await page.locator('.daily-intake button').click()
   await page.waitForSelector('input[type=search]:focus')
+  await visit('/exercises')
+  await page.getByRole('button', {name:'Show all groups'}).click()
+  await page.waitForSelector('#muscle-options[data-expanded=true]')
+  await page.locator('#library-search').fill('OHP')
+  await page.getByRole('button', {name:'Clear search', exact:true}).click()
+  await page.waitForSelector('#library-search:focus')
+  assert.equal(await page.inputValue('#library-search'), '')
+  await page.getByRole('button', {name:'Collapse groups'}).click()
   await visit('/onboarding')
   const next = page.getByRole('button', { name: 'Continue' })
   await next.click()
@@ -68,12 +76,12 @@ try {
     await page.locator('[aria-labelledby=setup-' + group + '] button').first().click()
   }
   await next.click()
-  await page.locator('#setup-experience').waitFor()
+  await page.locator('form[data-slide=forward] #setup-experience').waitFor()
   await page.locator('.radio-group button').first().click()
   await next.click()
   await page.locator('.setup-preview').waitFor()
   await page.getByRole('button', { name: 'Back' }).click()
-  await page.waitForSelector('.radio-group [aria-pressed=true]')
+  await page.waitForSelector('form[data-slide=back] .radio-group [aria-pressed=true]')
   const deep = '/muscles?muscle=biceps'
   await visit('/#' + deep)
   await page.getByText('Biceps brachii').waitFor()

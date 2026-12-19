@@ -64,6 +64,12 @@ function OnboardingForm({ days, saved, saveProfile, nutrition, restart, draftKey
     try { return JSON.parse(sessionStorage.getItem(draftKey)) } catch { return null }
   })
   const [step, setStep] = useState(() => !nutrition && TRAINING_STEPS[draft?.step] ? draft.step : 0)
+  const [direction, setDirection] = useState(null)
+  function changeStep(next) {
+    if (next === step) return
+    setDirection(next > step ? 'forward' : 'back')
+    setStep(next)
+  }
   const stepHeading = useRef(null)
   const formElement = useRef(null)
   const moveToError = useRef(false)
@@ -125,19 +131,19 @@ function OnboardingForm({ days, saved, saveProfile, nutrition, restart, draftKey
     if (!nutrition && step < LAST_STEP) {
       TRAINING_STEPS[step].questions.forEach(q => { if (!form[q.key]) errs[q.key] = true })
       showErrors(errs)
-      if (!Object.keys(errs).length) setStep(step + 1)
+      if (!Object.keys(errs).length) changeStep(step + 1)
       return
     }
     if (!nutrition) {
       const missing = TRAINING_STEPS.findIndex(({ questions }) => questions.some(q => !form[q.key]))
       if (missing !== -1) {
         showErrors(Object.fromEntries(TRAINING_STEPS[missing].questions.filter(q => !form[q.key]).map(q => [q.key, true])))
-        setStep(missing)
+        changeStep(missing)
         return
       }
       const duration = Number(form.sessionMinutes)
       if (!Number.isInteger(duration) || duration < 15 || duration > 180) {
-        showErrors({ sessionMinutes: true }); setStep(1); return
+        showErrors({ sessionMinutes: true }); changeStep(1); return
       }
     }
     if (!validWeight) errs.bodyweight = true
@@ -179,7 +185,7 @@ function OnboardingForm({ days, saved, saveProfile, nutrition, restart, draftKey
         description={nutrition ? 'Set your food preferences and get daily targets if eligible.' : 'Choose your goal and schedule to preview your first week.'}
         actions={nutrition && <Link className="btn-ghost" to="/nutrition?view=diary">Skip to food diary</Link>} />
 
-      <form className={preview ? "with-preview" : undefined} ref={formElement} onSubmit={submit}>
+      <form data-slide={direction} className={preview ? "with-preview" : undefined} ref={formElement} onSubmit={submit}>
           {!nutrition && <div className="setup-step">
             <p className="eyebrow">Step {step + 1} of {TRAINING_STEPS.length}</p>
             <h2 key={step} ref={stepHeading} tabIndex={-1}>{TRAINING_STEPS[step].title}</h2>
@@ -295,7 +301,7 @@ function OnboardingForm({ days, saved, saveProfile, nutrition, restart, draftKey
           {saveError && <p tabIndex={-1} data-save-error className="error" role="alert">{saveError}</p>}
           <div className="btn-row">
             {!nutrition && step > 0 && <button className="btn-ghost" disabled={saving} type="button" onClick={() => {
-              setErrors({}); setSaveError(''); setStep(step - 1)
+              setErrors({}); setSaveError(''); changeStep(step - 1)
             }}>Back</button>}
             <button className="btn-primary" disabled={saving} type="submit">{saving ? 'Saving…' :
               !nutrition && step < LAST_STEP ? 'Continue' : editing ? 'Save preferences' : nutrition ? 'Save nutrition setup' : 'Build my plan'}</button>

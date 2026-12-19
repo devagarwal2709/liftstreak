@@ -69,6 +69,7 @@ export default function Exercises() {
   const sort = params.get('sort') === 'name-desc' ? 'name-desc' : 'name-asc'
   const q = useDebounced(f.q, 250)
   const [recent, setRecent] = useState(recentQueries)
+  const [expanded, setExpanded] = useState(false)
   const [filtersOpen, setFiltersOpen] = useState(false)
   const favouritesButton = useRef(null)
   const searchField = useRef(null)
@@ -213,7 +214,12 @@ export default function Exercises() {
       <section className="library-controls" aria-label="Find exercises">
         <div className="library-controls-row">
           <form className="library-search" role="search" onSubmit={e => { e.preventDefault(); remember(f.q) }}>
-            <input id="library-search" ref={searchField} className="search-input" type="search" maxLength={100} aria-label="Search exercises" placeholder="Try plank or OHP" value={f.q} onChange={e => set('q', e.target.value)} />
+            <div className="query-box">
+              <input id="library-search" ref={searchField} className="search-input" type="search" maxLength={100} aria-label="Search exercises" placeholder="Try plank or OHP" value={f.q} onChange={e => set('q', e.target.value)} />
+              {f.q && <button type="button" aria-label="Clear search" onClick={() => {
+                set('q', ''); searchField.current?.focus()
+              }}>×</button>}
+            </div>
             <button type="submit" className={!busy && !items.length ? "btn-ghost" : "btn-primary"}>Search</button>
           </form>
           <div className="library-toolbar">
@@ -224,6 +230,10 @@ export default function Exercises() {
               More filters{advancedCount > 0 && ' (' + advancedCount + ')'}
             </button>}
             <button type="button" ref={favouritesButton} className={'chip' + (favOnly ? ' on' : '')} aria-pressed={favOnly} disabled={!ready} onClick={() => set('favOnly', !favOnly)}>★ Favourites</button>
+            {meta?.muscles?.length > 4 && <button className="chip" type="button" aria-controls="muscle-options"
+              aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+              {expanded ? 'Collapse groups' : 'Show all groups'}
+            </button>}
           </div>
           {meta && <Modal open={filtersOpen} titleId="library-filters" onClose={()=>setFiltersOpen(false)}>
             <h2 id="library-filters">Filter exercises</h2>
@@ -235,7 +245,7 @@ export default function Exercises() {
             <button type="button" className="btn-primary" onClick={()=>setFiltersOpen(false)}>Close filters</button>
           </Modal>}
         </div>
-        {meta?.muscles?.length > 0 && <div className="library-muscles" role="group" aria-label="Muscle group">
+        {meta?.muscles?.length > 0 && <div id="muscle-options" data-expanded={expanded} className="library-muscles" role="group" aria-label="Muscle group">
           {['', ...meta.muscles].map(value => <button key={value} className={'chip' + (muscle === value ? ' on' : '')}
             type="button" aria-pressed={muscle === value} onClick={() => set('muscle', value)}>{value ? titleCase(value) : 'All muscles'}</button>)}
         </div>}

@@ -2,6 +2,11 @@
 
 Update this file at the end of every checkpoint. Last updated December 19, 2026.
 
+## Expandable controls and transitions — Batch D
+
+- Exercise search can clear the query independently and expand muscle chips into rows. Mobile controls use a two-column layout. Today’s More actions expands in place on supported browsers. Training setup slides in the direction of travel while preserving answers and focus.
+- Local build, bundle budgets, 196 tests, routes, motion, syntax and UI types passed. Checked exercise controls at 320, 390 and 1440 px with fixture data. Checked Today by mouse and keyboard after loading.
+
 ## Loading motion — Batch C
 
 - Today previews the dashboard with two responsive placeholders. Loading messages across Coach, workouts, exercises, meals and progress share a brief text shimmer. It starts after 200 ms, stops after three sweeps and respects forced colours and reduced motion. Loading and retry timings are unchanged.

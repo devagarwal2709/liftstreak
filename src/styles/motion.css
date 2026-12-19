@@ -178,3 +178,37 @@ html[data-hidden] *, html[data-hidden] *::before, html[data-hidden] *::after {
     }
   }
 }
+
+/* Expand secondary controls in place and keep primary actions in reach. */
+.query-box { position:relative; min-width:0; }
+.query-box input:not(:placeholder-shown) { padding-right:44px; }
+.query-box input::-webkit-search-cancel-button { display:none; }
+.query-box button { position:absolute; right:0; top:0; height:100%; width:44px; color:var(--amber); font-size:22px; }
+.library-muscles[data-expanded=true] { flex-wrap:wrap; }
+@media(max-width:600px) {
+  .library-toolbar { display:grid; width:100%; grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .library-toolbar label { grid-column:1/-1; }
+  .library-toolbar select { flex:1; }
+  .library-toolbar .chip { white-space:normal; padding-inline:6px; }
+  .library-toolbar [aria-controls="muscle-options"] { grid-column:1/-1; }
+}
+.today-more[open] summary { color:var(--amber); }
+@media(prefers-reduced-motion:no-preference) {
+  @keyframes panel-in { from { opacity:.45; transform:translateX(var(--entry,10px)); } }
+  html:not([data-motion="reduced"]) {
+    form[data-slide=back] { --entry:-10px; }
+    form[data-slide] :is(.setup-step h2,.question),
+    .library-muscles[data-expanded=true],.library-recent,.library-filter-chips,.query-box button {
+      animation:panel-in 200ms var(--ease-out);
+    }
+    .today-more summary::after,.today-links a span { transition:transform 180ms var(--ease-out); }
+    .today-links a:is(:hover,:focus-visible) span { transform:translateX(3px); }
+    @supports (interpolate-size:allow-keywords) {
+      .today-more::details-content {
+        interpolate-size:allow-keywords; height:0; opacity:0; overflow:clip;
+        transition:height 220ms var(--ease-out),opacity 160ms,content-visibility 220ms allow-discrete;
+      }
+      .today-more[open]::details-content { height:auto; opacity:1; overflow-clip-margin:6px; }
+    }
+  }
+}
