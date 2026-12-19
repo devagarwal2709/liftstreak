@@ -1,3 +1,4 @@
+import { ProgressRing } from '../ui/Progress.jsx'
 import { useState, useEffect, useRef } from 'react'
 import { displayDate } from '../lib/displayDate.js'
 import { shiftDate } from '../lib/bodyProgress.js'
@@ -99,6 +100,8 @@ function readShopping(key) {
 function ShoppingList({ plan, shopping, setShopping }) {
   const [editing, setEditing] = useState(null)
   const rows = weeklyShoppingList(plan)
+  const itemKey = (id, grams) => id + ':' + grams + ':' + shopping.servings
+  const checkedCount = rows.filter(({id, grams}) => shopping.checked.includes(itemKey(id, grams))).length
   const groups = [
     ['Produce', rows.filter(({ id }) => produce.has(id))],
     ['Meat, fish and chilled foods', rows.filter(({ id }) => proteinFoods.has(id))],
@@ -107,11 +110,15 @@ function ShoppingList({ plan, shopping, setShopping }) {
   ]
   return <details open className="card diet-shopping">
     <summary>Weekly shopping list</summary>
+    <div className="shopping-progress" role="status">
+      <ProgressRing size={36} value={checkedCount / (rows.length || 1)} />
+      <strong>{checkedCount} of {rows.length} items checked</strong>
+    </div>
     <p className="muted small">Amounts cover seven days for {shopping.servings} {shopping.servings === 1 ? 'serving' : 'servings'} per meal and match the cooked plan. Quantity edits apply to this checklist.</p>
     <div className="shopping-groups">{groups.filter(([, items]) => items.length > 0).map(([label, items]) => <section key={label}>
       <h4>{label}</h4>
       <ul className="shopping-checklist">{items.map(({ id, name, grams }) => {
-        const key = id + ':' + grams + ':' + shopping.servings
+        const key = itemKey(id, grams)
         const planned = grams * shopping.servings
         const quantity = shopping.quantities?.[key] ?? planned
         const changed = quantity !== planned
@@ -218,7 +225,7 @@ function CurrentWeek({ data, profile, today, owner }) {
         </div>
       </section>
       <section className="card planned-day" aria-labelledby="planned-day-title">
-      <h3 id="planned-day-title">{weekdays[day]} meals · {displayDate(shiftDate(plan.week, day))}</h3>
+      <h3 key={day} id="planned-day-title">{weekdays[day]} meals · {displayDate(shiftDate(plan.week, day))}</h3>
       {profile.dietType==='mixed' && <div className="meal-mode" role="group" aria-label="Meals for this day">
         {[['veg', 'Vegetarian'], ['non_veg', 'Non-vegetarian']].map(([diet, label]) => <button key={diet} type="button" className="btn-ghost sm"
           disabled={busy} aria-pressed={(plan.dayDiets?.[day] ?? 'veg') === diet} onClick={async () => {

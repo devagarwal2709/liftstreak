@@ -2,6 +2,11 @@
 
 Update this file at the end of every checkpoint. Last updated December 19, 2026.
 
+## Nutrition, setup and settings motion — Batch F
+
+- Weekly shopping progress uses the current ingredient and serving keys. Added transitions for meal days, portions, edited quantities, updated totals and save notices. Setup shows a spinner while saving. No changes to storage or nutrient calculations.
+- Verified checking, refreshing, switching serving sizes and unchecking in a guest browser. Checked widths of 320, 390 and 1440 px. Build, bundle limits, syntax, UI types, 196 tests, routes and motion passed locally. Main compressed bundle 183,957 of 184,320 bytes.
+
 ## Workout and exercise motion — Batch E
 
 - Shared exercise jump and position labels for scheduled and custom workouts. Added brief feedback on exercise focus, active sets, logged checks, favourites and completion metrics. Motion preferences remain in effect.

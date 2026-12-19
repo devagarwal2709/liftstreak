@@ -1,3 +1,4 @@
+import { Icon } from '../ui/Icon.jsx'
 import { Field } from '../ui/Controls.jsx'
 import { PageHeader } from '../ui/Layout.jsx'
 import { useEffect, useRef, useState } from 'react'
@@ -303,7 +304,7 @@ function OnboardingForm({ days, saved, saveProfile, nutrition, restart, draftKey
             {!nutrition && step > 0 && <button className="btn-ghost" disabled={saving} type="button" onClick={() => {
               setErrors({}); setSaveError(''); changeStep(step - 1)
             }}>Back</button>}
-            <button className="btn-primary" disabled={saving} type="submit">{saving ? 'Saving…' :
+            <button className="btn-primary" disabled={saving} type="submit">{saving ? <><Icon name="loading" className="ui-spinner" /> Saving…</> :
               !nutrition && step < LAST_STEP ? 'Continue' : editing ? 'Save preferences' : nutrition ? 'Save nutrition setup' : 'Build my plan'}</button>
           </div>
       </form>

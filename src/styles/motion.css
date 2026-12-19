@@ -12,7 +12,8 @@
   }
 
   html:where(:not([data-motion="reduced"])) {
-    .setup-preview, .settings-resets[open] .stack { animation:daily-fade 200ms ease-out; }
+    .nutrition-macros strong,.daily-energy strong,.settings-feedback .notice,
+    .diet-week .notice,.diary-quick-add .notice,.setup-preview, .settings-resets[open] .stack { animation:daily-fade 200ms ease-out; }
     .nutrition-content:not([hidden]), .nutrition-content > .meal-card-heading, .coach-message, .auth-form .notice,
     main.page.home-page > .today-dashboard, .selected-session { animation:daily-fade var(--dur-fade) var(--ease-out); }
     .fav-btn { transition:color var(--dur-fast),background-color var(--dur-fast); }
@@ -106,6 +107,7 @@ html[data-hidden] *, html[data-hidden] *::before, html[data-hidden] *::after {
       background:linear-gradient(90deg,transparent,#ffffff10,transparent);
       animation:shimmer var(--dur-sweep) var(--ease-in-out) both;
     }
+    .shopping-progress .remaining { transition:stroke-dashoffset 300ms var(--ease-out); }
     .rest-clock .remaining { transition:stroke-dashoffset var(--dur-tick) linear; }
     .timer-value.urgent:not([data-paused]) { animation:confirm var(--dur-slow) var(--ease-out); }
     .timer-bar[data-complete] .progress-ring { animation:region var(--dur-slow) var(--ease-out); }
@@ -197,6 +199,7 @@ html[data-hidden] *, html[data-hidden] *::before, html[data-hidden] *::after {
   @keyframes panel-in { from { opacity:.45; transform:translateX(var(--entry,10px)); } }
   html:not([data-motion="reduced"]) {
     form[data-slide=back] { --entry:-10px; }
+    .meal-portion,.shopping-edit,#planned-day-title,
     form[data-slide] :is(.setup-step h2,.question),
     .library-muscles[data-expanded=true],.library-recent,.library-filter-chips,.query-box button {
       animation:panel-in 200ms var(--ease-out);
@@ -233,3 +236,6 @@ html[data-hidden] *, html[data-hidden] *::before, html[data-hidden] *::after {
     .library-card .fav-btn:focus.on { animation:confirm 240ms var(--ease-out); }
   }
 }
+
+.shopping-progress { display:flex; align-items:center; gap:10px; margin-block:12px; }
+.training-setup-page .btn-primary > .ui-spinner { position:static; }

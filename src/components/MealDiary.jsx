@@ -149,7 +149,7 @@ function DailyIntake({ onAdd, busy, entries, targets, date, today, canSetTargets
     </header>
     <div className="daily-energy">
       <div><span className="muted small">Calories logged</span>
-        <p><strong>{entries.length > 0 && energy.missing === entries.length ? 'Unknown' : formatAmount(energy.total, 'kcal')}</strong>
+        <p><strong key={energy.total}>{entries.length > 0 && energy.missing === entries.length ? 'Unknown' : formatAmount(energy.total, 'kcal')}</strong>
           {!knownEnergy && energy.missing < entries.length && <span className="muted small"> · Partial total</span>}</p>
         {!knownEnergy && <p className="muted small">{energy.missing} {energy.missing === 1 ? 'item has' : 'items have'} no calorie data.</p>}
       </div>
@@ -165,7 +165,7 @@ function DailyIntake({ onAdd, busy, entries, targets, date, today, canSetTargets
         const target = targets?.[label.toLowerCase()]
         const known = !entries.length || missing < entries.length
         return <div key={label}><dt>{label}</dt><dd>
-          <strong>{known ? formatAmount(total, 'g') : 'Unknown'}</strong>{target > 0 && <span className="muted small"> / {formatAmount(target, 'g')}</span>}
+          <strong key={total}>{known ? formatAmount(total, 'g') : 'Unknown'}</strong>{target > 0 && <span className="muted small"> / {formatAmount(target, 'g')}</span>}
           {target > 0 && missing === 0 && <progress aria-label={label + ' target progress'} value={Math.min(total, target)} max={target} />}
           {missing > 0 && known && <small className="muted">Partial total</small>}
         </dd></div>
