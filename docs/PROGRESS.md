@@ -2,6 +2,14 @@
 
 Update this file at the end of every checkpoint. Last updated December 19, 2026.
 
+## Motion release verification — Batch H
+
+- Verified local candidate a9ed03b. Production build, 196 tests, lint, UI types, contrast, routes and motion passed. Motion checks include keyboard, touch emulation, interruptions, reduced motion, timers and guest workout completion. Offline replay verified exactly one queued set synced after reconnect.
+- Smoke smoke-sY3hiG covered 23 scenarios at 375, 768 and 1440 px. All 69 measurements passed with zero errors, zero axe findings and 14 warnings matching baseline. Five small SVG targets and nine HTTP warnings remain. Stress stress-xOLmQO covered 92 increased-spacing and long-text measurements with zero errors and 16 warnings matching baseline. Stress does not run axe.
+- Compressed bytes were 183803/184320 main, 3270/6144 muscle explorer, 12586/13312 progress and 3909/5120 Coach. Vite still flags the 510.38 kB minified JS chunk.
+- Compared selected desktop and mobile screenshots with smoke-AukEGM. Local ignored e2e/audit/report/Batch-H-comparison.html links 69 screenshot pairs. Keep both report folders beside the viewer.
+- Physical phone scrolling and deployed preview checks remain unverified. No deployment, dependency, database or app changes.
+
 ## Progress and Coach motion — Batch G
 
 - History and measurement charts select the nearest date across the plot, show a vertical guide and retain keyboard access. Added subtle history bar and Coach prompt transitions.
