@@ -52,14 +52,18 @@ try {
       await check('.forge-hero .page-title em', on ? 'ink' : 'none')
       await check('.plate-seat', on ? 'seat-plate' : 'none')
       assert.equal(await page.locator('.plate-seat').count(), 3)
-      await page.evaluate(() => Promise.all(document.getAnimations().filter(a => a.animationName === 'seat-plate').map(a => a.finished)))
+      assert.equal(await page.locator('.iron').first().evaluate(el => getComputedStyle(el,'::after').animationName), on ? 'steel-flash' : 'none')
+      for (const selector of ['.forge-hero','.scene-light']) {
+        assert.doesNotMatch(await page.locator(selector).evaluate(el => getComputedStyle(el).backgroundImage), /radial-gradient/)
+      }
+      await page.evaluate(() => Promise.all(document.getAnimations().filter(a => ['seat-plate','steel-flash'].includes(a.animationName)).map(a => a.finished)))
       assert.equal(await page.locator('.plate-stack').evaluate(el => el.getAnimations({subtree:true}).length), 0)
       await page.getByRole('button', { name: '5 days' }).click()
       assert.equal(await page.locator('.plate-stack').evaluate(el => el.getAnimations({subtree:true}).length), 0)
       const primary = page.locator('.home-starts .btn-primary')
       await primary.hover({ position:{ x:16, y:14 } })
       await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
-      for (const selector of ['.spot', '.iron', '.home-starts .btn-primary']) {
+      for (const selector of ['.scene-light', '.iron', '.home-starts .btn-primary']) {
         assert.equal(await page.locator(selector).first().evaluate(el => Boolean(el.style.transform || el.style.translate)), on, selector)
       }
       await check('.schedule-preview .sample-week', on ? 'daily-fade' : 'none')

@@ -2,6 +2,12 @@
 
 Update this file at the end of every checkpoint. Last updated December 19, 2026.
 
+## Homepage motion — Batch B
+
+- Removed the radial spotlight on Home and Today and the dashed ring behind the weights. Mouse movement now shifts a soft diagonal reflection. Touch scrolling leaves the plate pose alone.
+- Added a staggered settling motion and short steel reflections on first entry, plus hover and focus feedback on quick links. Reduced motion keeps the static scene.
+- Checked local Home screenshots at 320, 390 and 1440 px. Build, size limits, 196 tests, syntax, UI types, routes and motion checks passed.
+
 ## Navigation and motion — Batch A
 
 - Home and the logo open /home. Returning guests and accounts also have Today at /. First-time visitors keep the shorter menu.

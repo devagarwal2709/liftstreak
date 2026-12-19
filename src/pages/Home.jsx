@@ -63,13 +63,13 @@ function todayAction({ session, plan, today, customDraft, hasWorkoutRecords, has
 }
 
 // Scope pointer work to the illuminated panel. Read geometry before writing transforms.
-function useSpotlight() {
+function useSceneMotion() {
   const ref = useRef(null)
   const allowed = useMotionAllowed()
   useEffect(() => {
     const panel = ref.current
     if (!allowed || !panel) return
-    const lamp = panel.querySelector('.spot')
+    const lamp = panel.querySelector('.scene-light')
     const plates = panel.querySelectorAll('.iron')
     let frame, magnet
     function reset() {
@@ -79,17 +79,18 @@ function useSpotlight() {
       magnet?.style.removeProperty('translate')
     }
     function move({clientX, clientY, target, pointerType}) {
+      if (pointerType !== 'mouse') return
       cancelAnimationFrame(frame)
       frame = requestAnimationFrame(() => {
         const box = panel.getBoundingClientRect()
-        const button = pointerType === 'mouse' && target.closest('a.btn-primary,a.btn-ghost')
+        const button = target.closest('a.btn-primary,a.btn-ghost')
         const rect = button && button.getBoundingClientRect()
         const x = clientX - box.left - box.width/2
         const y = clientY - box.top - box.height/2
-        lamp.style.transform = 'translate('+x+'px,'+y+'px)'
+        lamp.style.transform = 'translateX('+(x*.48-y*.18)+'px)'
         plates.forEach((plate, index) => {
-          const angle = -53 + x/box.width * (18 + index*7)
-          plate.style.transform = 'rotateZ(15deg) rotateX('+(-y/box.height*26)+'deg) rotateY('+angle+'deg)'
+          const angle = -53 + x/box.width * (12 + index*4)
+          plate.style.transform = 'rotateZ(15deg) rotateX('+(-y/box.height*16)+'deg) rotateY('+angle+'deg)'
         })
         if (magnet !== button) magnet?.style.removeProperty('translate')
         magnet = button || null
@@ -97,13 +98,11 @@ function useSpotlight() {
       })
     }
     panel.addEventListener('pointermove', move)
-    panel.addEventListener('pointerdown', move)
     panel.addEventListener('pointerleave', reset)
     panel.addEventListener('pointercancel', reset)
     return () => {
       reset()
       panel.removeEventListener('pointermove', move)
-      panel.removeEventListener('pointerdown', move)
       panel.removeEventListener('pointerleave', reset)
       panel.removeEventListener('pointercancel', reset)
     }
@@ -112,7 +111,7 @@ function useSpotlight() {
 }
 
 function Today({ action, plan, today, history, retryHistory, historyPending, start }) {
-  const spotlight = useSpotlight()
+  const scene = useSceneMotion()
   const [streak, setStreak] = useState(null)
   const rest = action.title === 'Rest day'
   const quickLinks = [[customWorkout, rest || !plan ? 'Log a workout' : 'Log a custom workout'],
@@ -128,7 +127,7 @@ function Today({ action, plan, today, history, retryHistory, historyPending, sta
     }
   }
   return <section className="today-dashboard" aria-labelledby="today-title">
-    <div className="today-feature" ref={spotlight}><span className="spot" aria-hidden="true"/>
+    <div className="today-feature" ref={scene}><span className="scene-light" aria-hidden="true"/>
       <p className="eyebrow">Today · {new Date(today + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'short' })}</p>
       <PageHeader id="today-title" title={action.title} />
       <p className="muted">{action.detail}</p>
@@ -264,14 +263,14 @@ export function PublicHome() {
 
 function Landing() {
   usePageTitle('Home')
-  const spotlight = useSpotlight()
+  const scene = useSceneMotion()
   const [changed, setChanged] = useState(false)
   const [params, setParams] = useSearchParams()
   const days = /^[3-6]$/.test(params.get('days')) ? Number(params.get('days')) : 3
   const split = SPLITS[days]
   return <>
-      <section className="forge-hero" ref={spotlight}>
-        <span className="spot" aria-hidden="true"/>
+      <section className="forge-hero" ref={scene}>
+        <span className="scene-light" aria-hidden="true"/>
         <div className="hero-content">
           <p className="eyebrow hero-eyebrow"><span /> Your first 90 days</p>
           <PageHeader title={<><span>Build a plan.</span><br /><em>Or just lift.</em></>} />

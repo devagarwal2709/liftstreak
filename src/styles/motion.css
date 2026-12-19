@@ -4,7 +4,7 @@
   @keyframes daily-fade { from { opacity:0; } }
   @keyframes saved-point { from { stroke:var(--amber); stroke-width:10; stroke-opacity:.65; } to { stroke:var(--amber); stroke-width:0; stroke-opacity:0; } }
   @keyframes rise-in { from { opacity: 0; transform: translateY(16px); } }
-  @keyframes seat-plate { from { opacity:0; transform:translateX(64px); } }
+  @keyframes seat-plate { from { opacity:0; transform:translate(18%,4%) rotate(8deg); } 78% { transform:translateX(-1%); } }
   @keyframes log-pop {
     0% { transform: scale(0.96); }
     55% { transform: scale(1.015); }
@@ -116,6 +116,11 @@ html[data-hidden] *, html[data-hidden] *::before, html[data-hidden] *::after {
 
 /* Cinematic feedback. The static composition is also the reduced-motion view. */
 @media (prefers-reduced-motion:no-preference) {
+  @keyframes steel-flash {
+    from { transform:rotate(-75deg); opacity:0; }
+    46% { opacity:1; }
+    to { transform:rotate(65deg); opacity:0; }
+  }
   @keyframes ink { from { transform:translateY(.18em) scaleX(.92); opacity:.6; } }
   @keyframes drift { from { transform:translateY(-22px) rotate(-3deg); } to { transform:translateY(24px) rotate(4deg); } }
   @keyframes chapter { from { transform:translateY(25%) scale(.84); opacity:.35; } }
@@ -125,7 +130,12 @@ html[data-hidden] *, html[data-hidden] *::before, html[data-hidden] *::after {
   html:not([data-motion="reduced"]) {
     .forge-hero .page-title :is(span,em), .today-feature h1 { display:inline-block; animation:ink 460ms var(--ease-out) backwards; }
     .forge-hero .page-title em { animation-delay:90ms; }
-    .spot,.iron { transition:transform 320ms var(--ease-out); }
+    .plate-stack[data-enter="true"] .iron::after { animation:steel-flash 420ms var(--ease-out) backwards; }
+    .plate-seat:nth-of-type(2) .iron::after { animation-delay:140ms; }
+    .plate-seat:last-child .iron::after { animation-delay:280ms; }
+    .home-quick-links a span { transition:transform 180ms var(--ease-out); }
+    .home-quick-links a:is(:hover,:focus-visible) span { transform:translateX(3px); }
+    .scene-light,.iron { transition:transform 320ms var(--ease-out); }
     :is(.forge-hero,.today-feature) a { transition:translate 180ms var(--ease-out),transform var(--dur-fast); }
     .week-orbit { animation:orbit 480ms var(--ease-out); }
     .today-week .training-week [aria-current="date"] .week-mark { animation:log-pop 320ms var(--ease-out); }

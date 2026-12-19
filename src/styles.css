@@ -271,7 +271,7 @@ body {
   overflow:hidden;
   border:1px solid #394437;
   border-radius:var(--radius-lg);
-  background:radial-gradient(ellipse at 82% 55%,#35432d,transparent 50%),#171c1a;
+  background:linear-gradient(112deg,#191e1d,#111515 56%,#222a28);
 }
 .hero-content { padding:clamp(24px,4vw,56px) 0 clamp(24px,4vw,56px) clamp(24px,4vw,56px); container-type:inline-size; }
 .page.ui-container .forge-hero .page-title {
@@ -292,8 +292,20 @@ body {
 .iron i { border-radius:50%; background:linear-gradient(155deg,#85928b,#212926 36%,#090d0c 75%); }
 .iron i:last-of-type { border:1px solid #778376; }
 .forge-hero,.today-feature { position:relative; isolation:isolate; overflow:clip; }
-.spot { position:absolute; z-index:-1; pointer-events:none; inset:0; background:radial-gradient(closest-side,#bcff5324,transparent); }
-.plate-scene::before { content:''; position:absolute; inset:4% 12%; border-radius:50%; border:1px dashed #c6f45442; }
+.scene-light {
+  position:absolute; z-index:-1; pointer-events:none; inset:0 -50%;
+  background:linear-gradient(112deg,transparent 38%,#edfaff0a 52%,transparent 64%);
+}
+.plate-scene::before {
+  content:''; position:absolute; inset:0 -10% 0 0;
+  background:repeating-linear-gradient(112deg,#ddeee70a 0 1px,transparent 1px 36px);
+  mask:linear-gradient(90deg,transparent,#000);
+}
+.iron::after {
+  content:''; position:absolute; inset:1%; border-radius:50%; pointer-events:none;
+  background:linear-gradient(115deg,transparent 30%,#ffffff30 49%,transparent 62%);
+  opacity:0;
+}
 .training-story { display:flex; flex-wrap:wrap; justify-content:space-between; padding-block:3vw; margin-bottom:24px; border-block:1px solid var(--border); font:800 clamp(24px,7vw,96px)/1 'Barlow Condensed',sans-serif; letter-spacing:-.04em; text-transform:uppercase; }
 .training-story span:nth-child(2) { color:var(--amber); }
 .week-orbit { flex:none; width:48px; aspect-ratio:1; border-radius:50%; background:conic-gradient(var(--amber) var(--sweep),var(--border) 0); mask:radial-gradient(closest-side,transparent 68%,black 70%); }
@@ -301,7 +313,7 @@ body {
 .finish-burst i { position:absolute; width:4px; height:10px; background:var(--amber); opacity:0; }
 .finish-burst svg { width:100%; }
 @media (max-width:760px) {
-  .forge-hero { grid-template-columns:1fr; row-gap:var(--space-4); background:radial-gradient(ellipse at 65% 80%,#34422d,transparent 50%),#171c1a; }
+  .forge-hero { grid-template-columns:1fr; row-gap:var(--space-4); }
   .hero-content { padding:var(--space-5) var(--space-5) 0; }
   .plate-stack { width:min(82%,332px); margin:auto; }
   .home-starts a { flex:1 1 145px; padding-inline:8px; }
