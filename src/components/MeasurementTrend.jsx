@@ -1,3 +1,4 @@
+import '../styles/trends.css'
 import { useState } from 'react'
 import { displayDate } from '../lib/displayDate.js'
 import { measures, shiftDate } from '../lib/bodyProgress.js'

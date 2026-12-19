@@ -16,6 +16,19 @@ export default function DatedChart({ points, label, unit, measurement = false, s
     x: span ? 77 + 324 * (dayNumber(point.date) - start) / span : 239,
     y: high === low ? 65 : 112 - 94 * (point.value - low) / (high - low),
   }))
+  function inspect(event) {
+    const matrix = event.currentTarget.getScreenCTM()
+    if (!matrix) return
+    const x = (event.clientX - matrix.e) / matrix.a
+    const y = (event.clientY - matrix.f) / matrix.d
+    let nearest = 0
+    coords.forEach((point, i) => {
+      const dx = Math.abs(point.x - x)
+      const best = Math.abs(coords[nearest].x - x)
+      if (dx < best || (dx === best && Math.abs(point.y - y) < Math.abs(coords[nearest].y - y))) nearest = i
+    })
+    setActive(nearest)
+  }
   const index = active != null ? Math.min(active, points.length - 1) : null
   const selected = index == null ? null : points[index]
   return <figure className="dated-chart">
@@ -30,7 +43,12 @@ export default function DatedChart({ points, label, unit, measurement = false, s
         setActive(current => event.key === 'Home' ? 0 : event.key === 'End' ? points.length - 1
           : Math.min(points.length - 1, Math.max(0, (current ?? 0) + (event.key === 'ArrowLeft' ? -1 : 1))))
       }}>
-      <svg className="measurement-chart" viewBox="0 0 420 150" aria-hidden="true">
+      <svg className="measurement-chart" viewBox="0 0 420 150" aria-hidden="true"
+        onPointerDown={inspect} onPointerMove={inspect}
+        onPointerLeave={event => {
+          if (event.pointerType === 'mouse' && document.activeElement !== event.currentTarget.parentElement) setActive(null)
+        }}>
+        {selected && <line x1={coords[index].x} x2={coords[index].x} y1="9" y2="121" strokeDasharray="3 3" />}
         {(low === high ? [[65, low]] : [[18, high], [112, low]]).map(([y, value]) => <g key={y}>
           <line x1="77" y1={y} x2="401" y2={y} />
           <text x="70" y={y + 4} textAnchor="end">{number.format(value)}</text>
@@ -44,14 +62,11 @@ export default function DatedChart({ points, label, unit, measurement = false, s
           fill="none" stroke="var(--amber)" strokeWidth="2" vectorEffect="non-scaling-stroke" />}
         {coords.map((point, i) => <g key={points[i].date}>
           <circle className={points[i].date === savedDate ? "saved-point" : undefined} cx={point.x} cy={point.y} r={i === index ? 6 : 4} fill="var(--amber)" />
-          <circle cx={point.x} cy={point.y} r="13" fill="transparent" onPointerEnter={() => setActive(i)}
-            onPointerLeave={event => { if (document.activeElement !== event.currentTarget.closest('.dated-plot')) setActive(null) }}
-            onPointerDown={() => setActive(i)} />
         </g>)}
       </svg>
     </div>
     <p className="dated-point muted small" role="status">{selected
       ? displayDate(selected.date) + ' · ' + number.format(selected.value) + ' ' + unit
-      : points.length === 1 ? 'One entry in this range.' : 'Hover over a point or focus the chart to see its value.'}</p>
+      : points.length === 1 ? 'One entry in this range.' : 'Tap or hover over the chart, or use the arrow keys.'}</p>
   </figure>
 }

@@ -2,6 +2,12 @@
 
 Update this file at the end of every checkpoint. Last updated December 19, 2026.
 
+## Progress and Coach motion — Batch G
+
+- History and measurement charts select the nearest date across the plot, show a vertical guide and retain keyboard access. Added subtle history bar and Coach prompt transitions.
+- Shared the route loading fallback and moved trend styles to the on-demand progress bundle. Existing limits unchanged. Main compressed bytes 183,803 and progress 12,586 including CSS.
+- Build, size checks, 196 tests, syntax, UI types and routes passed. Motion timed out on homepage hover during parallel checks and passed in isolation. Tested chart selection with simulated touch at 320, 390 and 1440 px. Physical device and deployment checks pending.
+
 ## Nutrition, setup and settings motion — Batch F
 
 - Weekly shopping progress uses the current ingredient and serving keys. Added transitions for meal days, portions, edited quantities, updated totals and save notices. Setup shows a spinner while saving. No changes to storage or nutrient calculations.

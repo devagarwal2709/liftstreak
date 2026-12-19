@@ -12,7 +12,7 @@ const sizes = { app: 0, muscleExplorer: 0, progress: 0, coach: 0 }
 for (const file of files) {
   const bucket = /^MuscleExplorer-.*\.js$/.test(file) ? 'muscleExplorer'
     : /^Coach-.*\.js$/.test(file) ? 'coach'
-    : /^(History|BodyProgress|MeasurementTrend)-.*\.js$/.test(file) ? 'progress' : 'app'
+    : /^(History|BodyProgress|MeasurementTrend)-.*\.(js|css)$/.test(file) ? 'progress' : 'app'
   sizes[bucket] += gzipSync(await readFile(directory + '/' + file)).length
 }
 for (const bucket of Object.keys(budgets)) {

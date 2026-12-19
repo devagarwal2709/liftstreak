@@ -523,10 +523,6 @@ body:has(.modal[open]) { overflow: hidden; }
 .history-pager, .history-filters { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin: 16px 0; }
 .history-pager { justify-content: space-between; }
 .history-filters label { display: grid; gap: 4px; max-width: 100%; }
-.history-bars { list-style: none; padding: 0; margin: 12px 0 20px; }
-.history-bars li { display: grid; grid-template-columns: minmax(90px, 1fr) 2fr auto; align-items: center; gap: 10px; margin: 8px 0; }
-.history-track { height: 8px; background: var(--surface-2); border-radius: 4px; overflow: hidden; }
-.history-track i { display: block; height: 100%; background: var(--amber); }
 .history-page summary { cursor: pointer; padding: 12px 0; }
 .history-page details { border-top: 1px solid var(--border); }
 .history-page details ul { padding-left: 20px; }
@@ -1003,9 +999,6 @@ label.meal-check { display:flex; align-items:center; gap:10px; padding-block:6px
 .progress-table :is(th,td) { text-align:left; padding:8px 5px; border-bottom:1px solid var(--border); }
 .progress-table thead th { color:var(--text-2); }
 .progress-table tbody th { font-weight:500; }
-.measurement-chart { width:100%; min-height:105px; }
-.measurement-chart text { fill:var(--text-2); font-size:14px; }
-.measurement-chart line { stroke:var(--field-border); vector-effect:non-scaling-stroke; }
 .body-progress-layout { display:grid; align-items:start; gap:16px; }
 .body-progress-layout .body-progress-controls { margin:0; min-width:0; }
 .settings-page { max-width:var(--measure-settings); }
@@ -1391,14 +1384,6 @@ html:has(.timer-bar.visible) { scroll-padding-bottom:155px; }
 .progress-calendar-grid > button { gap:var(--space-1); padding:var(--space-1); }
 .calendar-mark { font:600 .75rem var(--font-label); color:var(--text-2); }
 .calendar-selection { padding:var(--space-3); border:1px solid var(--border); border-radius:var(--radius); }
-.measurement-latest { display:flex; gap:var(--space-2); flex-wrap:wrap; align-items:baseline; }
-.measurement-latest strong { color:var(--amber); font:600 clamp(1.1rem,3vw,1.55rem) var(--font-label); }
-.measurement-trend .measurement-filters { margin:0; }
-.dated-chart { margin-block:var(--space-2); }
-.dated-plot { border:1px solid var(--border); border-radius:var(--radius); background:var(--field-bg); }
-.dated-chart figcaption { margin-bottom:var(--space-2); font-weight:600; }
-.dated-chart .measurement-chart { display:block; }
-.dated-point { margin-top:var(--space-2); min-height:2.6em; }
 .adaptive-target[open] p + p { margin-top:var(--space-2); }
 .adaptive-target[open] button { margin-top:var(--space-2); }
 .coach-source {

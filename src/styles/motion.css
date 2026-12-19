@@ -199,11 +199,14 @@ html[data-hidden] *, html[data-hidden] *::before, html[data-hidden] *::after {
   @keyframes panel-in { from { opacity:.45; transform:translateX(var(--entry,10px)); } }
   html:not([data-motion="reduced"]) {
     form[data-slide=back] { --entry:-10px; }
+    .coach-results,.coach-prompts details[open] > .coach-prompts,
     .meal-portion,.shopping-edit,#planned-day-title,
     form[data-slide] :is(.setup-step h2,.question),
     .library-muscles[data-expanded=true],.library-recent,.library-filter-chips,.query-box button {
       animation:panel-in 200ms var(--ease-out);
     }
+    .coach-prompts button svg { transition:transform 160ms ease-out; }
+    .coach-prompts button:is(:hover,:focus-visible) svg { transform:translateX(3px); }
     .today-more summary::after,.today-links a span { transition:transform 180ms var(--ease-out); }
     .today-links a:is(:hover,:focus-visible) span { transform:translateX(3px); }
     @supports (interpolate-size:allow-keywords) {

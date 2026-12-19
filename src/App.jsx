@@ -47,6 +47,13 @@ const pages = {
   '/privacy': ['Privacy and account', 'Review data use, export your records or delete your account.'],
 }
 
+function PendingPage({ label, children, list = true }) {
+  return <Suspense fallback={<main className="page">
+    <h1 className="count-accessible">{label}</h1>
+    <Skeleton label={label} shape={list ? 'list' : 'text'} rows={list ? 6 : 1} />
+  </main>}>{children}</Suspense>
+}
+
 function NotFound() {
   return <Layout><PageHeader title="Page not found" /><p>This link does not lead to a LiftStreak page.</p>
     <div className="btn-row">
@@ -116,14 +123,14 @@ export default function App() {
           <Route path="/home" element={<PublicHome />} />
           <Route path="/onboarding" element={<Onboarding />} />
           <Route path="/plan" element={<Plan />} />
-          <Route path="/body-progress" element={<Suspense fallback={<main className="page"><h1 className="count-accessible">Loading progress…</h1><Skeleton label="Loading progress…" shape="list" rows={6} /></main>}><BodyProgress /></Suspense>} />
-          <Route path="/history" element={<Suspense fallback={<main className="page"><h1 className="count-accessible">Loading history…</h1><Skeleton label="Loading history…" shape="list" rows={6} /></main>}><History /></Suspense>} />
+          <Route path="/body-progress" element={<PendingPage label="Loading progress…"><BodyProgress /></PendingPage>} />
+          <Route path="/history" element={<PendingPage label="Loading history…"><History /></PendingPage>} />
           <Route path="/workout" element={<Workout />} />
-          <Route path="/muscles" element={<Suspense fallback={<main className="page"><h1 className="count-accessible">Opening muscle explorer…</h1><Skeleton label="Opening muscle explorer…" shape="list" rows={6} /></main>}><MuscleExplorer /></Suspense>} />
+          <Route path="/muscles" element={<PendingPage label="Opening muscle explorer…"><MuscleExplorer /></PendingPage>} />
           <Route path="/exercises" element={<Exercises />} />
           <Route path="/exercises/:slug" element={<Exercise />} />
           <Route path="/nutrition" element={<Nutrition />} />
-          <Route path="/coach" element={<Suspense fallback={<main className="page"><h1 className="count-accessible">Opening Coach…</h1><Skeleton label="Opening Coach…" /></main>}><Coach /></Suspense>} />
+          <Route path="/coach" element={<PendingPage label="Opening Coach…" list={false}><Coach /></PendingPage>} />
           <Route path="/login" element={<Auth key="login" mode="login" />} />
           <Route path="/register" element={<Auth key="register" mode="register" />} />
           <Route path="/forgot-password" element={<Auth key="forgot" mode="forgot" />} />
