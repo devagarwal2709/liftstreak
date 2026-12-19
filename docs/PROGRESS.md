@@ -2,6 +2,11 @@
 
 Update this file at the end of every checkpoint. Last updated December 19, 2026.
 
+## Workout and exercise motion — Batch E
+
+- Shared exercise jump and position labels for scheduled and custom workouts. Added brief feedback on exercise focus, active sets, logged checks, favourites and completion metrics. Motion preferences remain in effect.
+- Tested guest navigation both ways, logging and recap with fixture data. Checked custom controls at 320, 390 and 1440 px. Build, size budgets, syntax, UI types, 196 tests, routes and motion checks passed. Main compressed bundle 183,732 of 184,320 bytes.
+
 ## Expandable controls and transitions — Batch D
 
 - Exercise search can clear the query independently and expand muscle chips into rows. Mobile controls use a two-column layout. Today’s More actions expands in place on supported browsers. Training setup slides in the direction of travel while preserving answers and focus.

@@ -212,3 +212,24 @@ html[data-hidden] *, html[data-hidden] *::before, html[data-hidden] *::after {
     }
   }
 }
+
+.logger-nav > span { flex-basis:100%; font-variant-numeric:tabular-nums; }
+.logger-nav button { flex:1 1 145px; min-height:44px; }
+@media(prefers-reduced-motion:no-preference) {
+  html:not([data-motion="reduced"]) {
+    [data-just-logged] .logged-label path {
+      stroke-dasharray:1; animation:tick 280ms var(--ease-out) backwards;
+    }
+    :is(.exercise-card,.custom-gym-lift):focus h3,
+    .set-table .active-set th,.routine-row:focus {
+      animation:panel-in 180ms var(--ease-out);
+    }
+    .workout-recap:has(.finish-burst) .recap-metrics div {
+      animation:rise-in 260ms var(--ease-out) backwards;
+    }
+    .recap-metrics div:nth-child(2) { animation-delay:50ms; }
+    .recap-metrics div:nth-child(n+3) { animation-delay:100ms; }
+    .library-card .fav-btn:active:not(:disabled) { transform:scale(.92); }
+    .library-card .fav-btn:focus.on { animation:confirm 240ms var(--ease-out); }
+  }
+}

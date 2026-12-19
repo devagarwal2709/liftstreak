@@ -17,7 +17,7 @@ import { hasTrainingProfile, scheduledWorkout } from '../lib/workoutPlan.js'
 import { shiftDate } from '../lib/bodyProgress.js'
 import { useVisible } from '../lib/useMotionAllowed.js'
 import { useRestTimer } from '../lib/useRestTimer.js'
-import { ExerciseNavigation, RecapHistoryLink, RestBar, WorkoutRecap, workoutVolume } from '../components/WorkoutTools.jsx'
+import { ExerciseNavigation, focusLift, RecapHistoryLink, RestBar, WorkoutRecap, workoutVolume } from '../components/WorkoutTools.jsx'
 import { beginnerRoutines, previousExerciseResults } from '../lib/routinePresets.js'
 import { clearSetFields, readSetFields, setDraftKey, writeSetFields } from '../lib/workoutDrafts.js'
 
@@ -286,7 +286,7 @@ function Builder({ owner, data, profile, favourites, syncNotice }) {
   }
 
   function jumpToExercise(slug) {
-    document.getElementById('custom-lift-' + slug)?.focus()
+    focusLift('custom-lift-' + slug)
   }
 
   async function undoLastLog() {

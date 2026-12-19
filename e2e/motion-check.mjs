@@ -94,7 +94,8 @@ try {
       await page.evaluate(() => {
         sessionStorage.setItem('gf-routine-draft-guest', JSON.stringify({
           name: 'Test session', sessionId: 'test', startedAt: Date.now(),
-          exercises: [{ slug: 'Barbell_Squat', name: 'Squat', mode: 'weight', primary: ['quadriceps'] }],
+          exercises: [{ slug: 'Barbell_Squat', name: 'Squat', mode: 'weight', primary: ['quadriceps'] },
+            { slug: 'Plank', name: 'Plank', mode: 'time', primary: ['abdominals'] }],
         }))
         sessionStorage.setItem('gf-rest-timer-' + JSON.stringify(['guest', 'custom']), JSON.stringify({
           duration: 60, endsAt: Date.now() + 4000, next: 'Squat',
@@ -104,14 +105,20 @@ try {
       await check('.timer-value.urgent', 'confirm')
       await page.waitForSelector('.timer-bar[data-complete]')
       await check('.rest-clock .progress-ring', 'region')
+      await page.locator('.logger-nav').first().getByRole('button',{name:'Next exercise'}).click()
+      await page.waitForSelector('#custom-lift-Plank:focus')
+      await check('#custom-lift-Plank h3', 'panel-in')
+      await page.locator('.logger-nav').last().getByRole('button',{name:'Previous exercise'}).click()
+      await page.waitForSelector('#custom-lift-Barbell_Squat:focus')
       await page.locator('input[name="reps"]').first().fill('8')
       await page.locator('input[name="weightKg"]').first().fill('20')
       await page.getByRole('button', { name: 'Complete set' }).first().click()
       await check('[data-just-logged]', 'log-pop')
-      await check('[data-just-logged] .logged-label path', 'none')
+      await check('[data-just-logged] .logged-label path', 'tick')
       assert.equal(await page.locator('.timer-value').getAttribute('aria-live'), 'off')
       await page.getByRole('button', { name:'Finish workout', exact:true }).click()
       await check('.finish-burst i', 'burst')
+      await check('.recap-metrics div', 'rise-in')
       await page.emulateMedia({ reducedMotion:'reduce' })
       await check('.finish-burst i', 'none')
       assert.equal(await page.locator('.recap-metrics dd').first().innerText(), '1')

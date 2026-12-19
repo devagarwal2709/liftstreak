@@ -21,7 +21,7 @@ import { useLocalDate } from '../lib/useLocalDate.js'
 import { useAuth } from '../lib/AuthProvider.jsx'
 import { useRestTimer } from '../lib/useRestTimer.js'
 import { adjustWorkout } from '../lib/workoutAdjustments.js'
-import { ExerciseNavigation, RecapHistoryLink, RestBar, WorkoutRecap, workoutVolume } from '../components/WorkoutTools.jsx'
+import { ExerciseNavigation, focusLift, RecapHistoryLink, RestBar, WorkoutRecap, workoutVolume } from '../components/WorkoutTools.jsx'
 import CoachLink from '../components/CoachLink.jsx'
 import { clearSetFields, readSetFields, setDraftKey, writeSetFields } from '../lib/workoutDrafts.js'
 
@@ -470,11 +470,7 @@ function WorkoutDay({ historical, date, preview, data, onDayChange, profile, fav
   }
 
   function jumpToLift(id) {
-    const card = document.getElementById(`lift-${id}`)
-    const fold = card?.closest('details')
-    if (fold) fold.open = true
-    card?.focus({ preventScroll: true })
-    card?.scrollIntoView({ block: 'start', behavior: 'instant' })
+    focusLift('lift-' + id)
   }
 
   if (recapOnly) {

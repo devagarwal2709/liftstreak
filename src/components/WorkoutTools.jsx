@@ -68,8 +68,17 @@ export function RecapHistoryLink({ date, id }) {
   return <Link className="btn-ghost" to={'/history?' + params}>View in History</Link>
 }
 
+export function focusLift(id) {
+  const card = document.getElementById(id)
+  const fold = card?.closest('details')
+  if (fold) fold.open = true
+  card?.focus({ preventScroll: true })
+  card?.scrollIntoView({ block: 'start', behavior: 'instant' })
+}
+
 export function ExerciseNavigation({ index, exercises, jump }) {
   return <div className="logger-nav" role="group" aria-label="Move between exercises">
+    <span className="small muted">Exercise {index + 1} of {exercises.length}</span>
     <button type="button" className="btn-ghost sm" disabled={index === 0} onClick={() => jump(exercises[index - 1])}>← Previous exercise</button>
     <button type="button" className="btn-ghost sm" disabled={index + 1 === exercises.length} onClick={() => jump(exercises[index + 1])}>Next exercise <Icon name="arrow" size={16} /></button>
   </div>
