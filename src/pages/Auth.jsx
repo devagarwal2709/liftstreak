@@ -162,7 +162,7 @@ export default function Auth({ mode }) {
           {mode === 'reset' && !token && <div className="error">This link is missing its token. Request a new one.</div>}
           <div className="auth-feedback">{error && <div className="error" tabIndex={-1} role="alert">{error}</div>}</div>
 
-          {mode === 'register' && <p className="small">If this browser has records and your account is empty, you can choose to import them or skip.</p>}
+          {mode === 'register' && <p className="small">Guest records stay in this browser. If your account is empty, choose Import my data to copy them into your account or Skip to start fresh.</p>}
           {mode === 'register' && <label className="privacy-consent"><input type="checkbox" name="consent" required checked={consent} aria-invalid={!!issues.consent}
             aria-describedby={issues.consent ? 'consent-error' : undefined} onChange={e => { clearIssue('consent'); setConsent(e.target.checked) }} /> I agree to LiftStreak processing my workout and nutrition data as described in the <Link to="/privacy">privacy notice</Link>.</label>}
           {issues.consent && <p id="consent-error" role="alert" className="error">{issues.consent}</p>}

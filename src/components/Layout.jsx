@@ -13,7 +13,7 @@ import BackLink from '../ui/BackLink.jsx'
 import Modal from './Modal.jsx'
 
 
-export default function Layout({ back, backLabel, backState, right, pageClass = '', children }) {
+export default function Layout({ showingLanding = false, back, backLabel, backState, right, pageClass = '', children }) {
   useFormFeedback()
   const { pathname, search, key } = useLocation()
   const navigate = useNavigate()
@@ -43,6 +43,7 @@ export default function Layout({ back, backLabel, backState, right, pageClass = 
   const mode = loading ? recallMode() : visitorMode(user)
   useEffect(() => { if (!loading) rememberMode(mode) }, [loading, mode])
   const links = navLinksFor(mode, pathname)
+  if (pathname === '/' && !showingLanding && mode === 'new') links.splice(1, 0, ['/', 'Today'])
   const [confirming, setConfirming] = useState(false)
   const importCounts = pendingImport && [
     [pendingImport.sessions.length, 'scheduled workout'], [pendingImport.custom.length, 'custom workout record'],
@@ -106,7 +107,7 @@ export default function Layout({ back, backLabel, backState, right, pageClass = 
             aria-controls="site-links" onClick={() => setMenuOpen(!menuOpen)} aria-label="Menu"><span className="menu-bars" aria-hidden="true" /></button>
           <div id="site-links" className={'site-links' + (menuOpen ? ' menu-open' : '')}>
             {links.map(([to, label]) =>
-              to === setupSection || (mode === 'new' && pathname === '/' && to === '/home') || (pathname === '/muscles' && to === '/exercises')
+              to === setupSection || (showingLanding && to === '/home') || (pathname === '/muscles' && to === '/exercises')
                 ? <Link className="active" aria-current="page" to={to} key={to} onClick={() => setMenuOpen(false)}>{label}</Link>
                 : <NavLink end={to === '/'} onClick={() => setMenuOpen(false)} key={to} to={to}>{label}</NavLink>
             )}

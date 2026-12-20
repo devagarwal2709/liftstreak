@@ -1,3 +1,7 @@
+## Walkthrough review A — First use
+
+Today keeps its navigation state during loading. Guest storage and import are explained before signup. Quick actions reflect plan and nutrition setup. Completed training steps reopen for edits. The current tab keeps draft answers when revisiting the same sample week.
+
 # LiftStreak — progress, decisions, backlog
 
 Update this file at the end of every checkpoint. Last updated December 19, 2026.

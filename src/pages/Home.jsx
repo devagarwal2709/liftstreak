@@ -113,11 +113,12 @@ function useSceneMotion() {
 function Today({ action, plan, today, history, retryHistory, historyPending, start }) {
   const scene = useSceneMotion()
   const [streak, setStreak] = useState(null)
+  const { profile } = useAccountData()
   const rest = action.title === 'Rest day'
   const quickLinks = [[customWorkout, rest || !plan ? 'Log a workout' : 'Log a custom workout'],
-    ['/nutrition?view=diary', 'Log food'], ['/history', 'Training history']].filter(([to]) => to !== action.to)
-  const moreLinks = [['/body-progress', 'Log bodyweight'], ['/exercises', 'Browse exercises'],
-    ['/muscles', 'Muscle map'], ['/nutrition?view=plan', 'Meal plan']]
+    ['/nutrition?view=diary', 'Log food'], plan ? ['/history', 'Training history'] : ['/exercises', 'Browse exercises']].filter(([to]) => to !== action.to)
+  const moreLinks = [['/body-progress', 'Log bodyweight'], plan ? ['/exercises', 'Browse exercises'] : ['/history', 'Training history'],
+    ['/muscles', 'Muscle map'], profile?.nutritionMode === 'estimate' ? ['/nutrition?view=plan', 'Meal plan'] : ['/onboarding?setup=nutrition', 'Set up nutrition']]
   let upcoming
   if (plan && action.to.startsWith('/history')) {
     for (let i = 1; i <= 14; i++) {
@@ -227,6 +228,7 @@ export default function Home() {
       ? { title: 'Make a start', label: 'Set up your training', to: '/onboarding', detail: 'Build a routine, log a workout you already do, or set up nutrition on its own.' }
       : null))
   const retryToday = () => setAttempt(value => value + 1)
+  let showingLanding = false
   let content
   if (authError) {
     content = <ViewStatus kind="error" title={authError} retry={() => window.location.reload()}>
@@ -246,10 +248,11 @@ export default function Home() {
       retryHistory={week?.error ? () => setWeekAttempt(value => value + 1) : undefined}
       />
   } else {
+    showingLanding = true
     content = <><Landing /><TrainingNotice /></>
   }
   return (
-    <Layout pageClass="home-page">
+    <Layout showingLanding={showingLanding} pageClass="home-page">
       {(authError || !ready || !current || (current.failed && !customDraft?.sessionId)) &&
         <h1 className="count-accessible">Today</h1>}
       {content}
@@ -262,6 +265,7 @@ export function PublicHome() {
 }
 
 function Landing() {
+  const { user, loading } = useAuth()
   usePageTitle('Home')
   const scene = useSceneMotion()
   const [changed, setChanged] = useState(false)
@@ -279,6 +283,7 @@ function Landing() {
             <Link className="btn-primary" to="/onboarding">Build my plan <Icon name="arrow" size={16} /></Link>
             <Link className="btn-ghost" to={customWorkout}>Log a workout</Link>
           </div>
+          {!loading && !user && <p className="small muted guest-save-note">Try it as a guest. Workouts and meals stay in this browser. <Link className="amber-link" to="/register">Create an account</Link> to sync across devices.</p>}
         </div>
         <div className="plate-scene"><PlateStack /></div>
       </section>

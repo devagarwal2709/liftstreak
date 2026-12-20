@@ -45,7 +45,10 @@ small { font-size: max(12px, 0.875em); }
 }
 .page :is(figcaption button,button[aria-label]:has(> svg:only-child)) { min-width:44px; min-height:44px; }
 .page :is(aside,section) > p + :is(a,button), .ui-card > p + :is(a,button) { margin-top:var(--space-2); }
-.page :is(.home-missed-notice,.training-notice) { flex-direction:column; align-items:start; }
+.page .training-notice { flex-direction:column; align-items:start; }
+.page .home-missed-notice > p + button { margin-top:0; }
+.page .home-missed-notice > p { flex:1 1 20rem; margin:0; }
+.guest-save-note { margin-top:16px; max-width:46ch; }
 .atlas-credit a { text-decoration:underline; text-underline-offset:3px; }
 .anatomy-figure g[role="button"] { cursor:pointer; }
 .anatomy-figure g[role="button"]:focus-visible {

@@ -22,8 +22,8 @@ const QUESTIONS = [
 ]
 const TRAINING_STEPS = [
   { label: 'Goals', title: 'Goal, days and equipment', questions: QUESTIONS.filter(q => q.key !== 'experience') },
-  { label: 'Training', title: 'Experience and time', questions: [QUESTIONS[1]] },
-  { label: 'Final details', title: 'Bodyweight and areas to avoid', questions: [] },
+  { label: 'Experience', title: 'Experience and time', questions: [QUESTIONS[1]] },
+  { label: 'Review', title: 'Bodyweight and areas to avoid', questions: [] },
 ]
 const AREAS_TO_AVOID = ['Knee', 'Hip', 'Ankle', 'Lower back', 'Shoulder', 'Wrist', 'Elbow', 'Neck', 'Other (medical review needed)']
 const LAST_STEP = TRAINING_STEPS.length - 1
@@ -61,6 +61,7 @@ export default function Onboarding() {
 function OnboardingForm({ days, saved, saveProfile, nutrition, restart, draftKey, favourites }) {
   const navigate = useNavigate()
   const editing = nutrition ? saved?.nutritionMode === 'estimate' : hasTrainingProfile(saved) && !restart
+  const [draftFailed, setDraftFailed] = useState(false)
   const [draft] = useState(() => {
     try { return JSON.parse(sessionStorage.getItem(draftKey)) } catch { return null }
   })
@@ -90,12 +91,12 @@ function OnboardingForm({ days, saved, saveProfile, nutrition, restart, draftKey
       bodyweight: saved?.bodyweight || '', unit: saved?.unit || 'kg', injuries: saved?.injuries || '',
       canonicalWeight: saved?.bodyweightKg ?? null,
       ...(draft?.form ?? draft),
-      ...(!nutrition && /^[3-6]$/.test(days) ? { days } : {}),
+      ...(!nutrition && days !== draft?.sourceDays && /^[3-6]$/.test(days) ? { days } : {}),
     }
   })
   useEffect(() => {
-    try { sessionStorage.setItem(draftKey, JSON.stringify({ form, step })) } catch {}
-  }, [draftKey, form, step])
+    try { sessionStorage.setItem(draftKey, JSON.stringify({ form, step, sourceDays: days })) } catch { setDraftFailed(true) }
+  }, [draftKey, form, step, days])
   useEffect(() => {
     if (previousStep.current !== step) stepHeading.current?.focus()
     previousStep.current = step
@@ -186,6 +187,7 @@ function OnboardingForm({ days, saved, saveProfile, nutrition, restart, draftKey
         description={nutrition ? 'Set your food preferences and get daily targets if eligible.' : 'Choose your goal and schedule to preview your first week.'}
         actions={nutrition && <Link className="btn-ghost" to="/nutrition?view=diary">Skip to food diary</Link>} />
 
+      {draftFailed && <p role="alert">This browser couldn’t save your draft. Finish setup before leaving.</p>}
       <form data-slide={direction} className={preview ? "with-preview" : undefined} ref={formElement} onSubmit={submit}>
           {!nutrition && <div className="setup-step">
             <p className="eyebrow">Step {step + 1} of {TRAINING_STEPS.length}</p>
@@ -193,7 +195,10 @@ function OnboardingForm({ days, saved, saveProfile, nutrition, restart, draftKey
             <ol className="setup-progress" aria-label="Training setup steps">
               {TRAINING_STEPS.map(({ label }, index) => <li key={label} aria-current={index === step ? 'step' : undefined}
                 className={index < step ? 'setup-step-complete' : undefined}>
-                {index < step && <span aria-label="Completed">✓</span>} {label}
+                {index < step ? <button type="button" className="amber-link" disabled={saving}
+                  aria-label={'Edit ' + label} onClick={() => {
+                    setErrors({}); setSaveError(''); changeStep(index)
+                  }}>✓ {label}</button> : label}
               </li>)}
             </ol>
           </div>}
@@ -251,6 +256,7 @@ function OnboardingForm({ days, saved, saveProfile, nutrition, restart, draftKey
 
           {preview && <section className="card setup-preview" aria-labelledby="setup-preview-title">
             <h2 id="setup-preview-title">Your training week</h2>
+            <p className="small muted">Week 1 preview · Select a completed step above to revise your answers.</p>
             <p>{preview.name} · {form.days} days a week · {form.sessionMinutes} min per session</p>
             <p className="muted small">{QUESTIONS.filter(q => q.key !== 'days').map(q => q.opts.find(([value]) => value === form[q.key])?.[1]).join(' · ')}</p>
             {form.injuries && <p className="small">Areas to avoid · {form.injuries}</p>}
