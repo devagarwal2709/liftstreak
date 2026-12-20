@@ -63,6 +63,16 @@ router.post('/items', wrap(async (req, res) => {
   await writeAccount(req.userId, tx => append(tx, req.userId, date, type, entries))
   res.json({ ok: true })
 }))
+router.put('/items/:id', wrap(async (req, res) => {
+  const id = uuid.parse(req.params.id)
+  const { date, type, grams } = slot.extend({ grams: item.shape.grams }).parse(req.body)
+  const result = await prisma.mealLogItem.updateMany({
+    where: { id, log: { userId: req.userId, date, mealType: type } },
+    data: { grams },
+  })
+  if (!result.count) return res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Food entry no longer available.' } })
+  res.json({ ok: true })
+}))
 router.delete('/items/:id', wrap(async (req, res) => {
   const id = uuid.parse(req.params.id)
   const { date, type } = slot.parse(req.query)

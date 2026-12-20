@@ -37,6 +37,12 @@ export const guestMeals = {
   addMealItems(date, type, entries) {
     return change(slotKey(date, type), old => old.concat(entries.filter(e => !old.some(item => item.id === e.id))))
   },
+  updateMealItem(date, type, id, grams) {
+    return change(slotKey(date, type), old => {
+      if (!old.some(e => e.id === id)) throw new Error('Food entry no longer available.')
+      return old.map(e => e.id === id ? { ...e, grams } : e)
+    })
+  },
   removeMealItem(date, type, id) { return change(slotKey(date, type), old => old.filter(e => e.id !== id)) },
   saveMealPreset(preset) { return change(presetsKey, old => old.some(p => p.id === preset.id) ? old : [...old, preset]) },
 }
@@ -45,6 +51,7 @@ export const accountMeals = {
   async recentMealFoods(date) { return (await api('GET', '/meals/recent?date=' + date)).items },
   diary: date => api('GET', '/meals?date=' + date),
   addMealItems: (date, type, entries) => api('POST', '/meals/items', { date, type, entries }),
+  updateMealItem: (date, type, id, grams) => api('PUT', '/meals/items/' + id, { date, type, grams }),
   removeMealItem: (date, type, id) => api('DELETE', '/meals/items/' + id + '?' + new URLSearchParams({ date, type })),
   saveMealPreset: preset => api('POST', '/meals/presets', preset),
 }

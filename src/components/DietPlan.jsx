@@ -38,6 +38,7 @@ function SwapPicker({ plan, day, slot, busy, onSwap, servings }) {
   const current = plan.days[day][slot]
   return <div className="diet-swap">
     <h4>Choose a replacement</h4>
+    <p className="muted small">Changes only meal {slot + 1} on {weekdays[day]} this week. Logged food stays the same.</p>
     <div className="meal-pair">
       <label>Active prep time<select ref={firstField} value={maxMinutes} onChange={e => setMaxMinutes(e.target.value)}>
         <option value="">Any time</option><option value="15">Up to 15 min</option><option value="25">Up to 25 min</option><option value="35">Up to 35 min</option>
@@ -114,7 +115,7 @@ function ShoppingList({ plan, shopping, setShopping }) {
       <ProgressRing size={36} value={checkedCount / (rows.length || 1)} />
       <strong>{checkedCount} of {rows.length} items checked</strong>
     </div>
-    <p className="muted small">Amounts cover seven days for {shopping.servings} {shopping.servings === 1 ? 'serving' : 'servings'} per meal and match the cooked plan. Quantity edits apply to this checklist.</p>
+    <p className="muted small">Amounts cover seven days for {shopping.servings} {shopping.servings === 1 ? 'serving' : 'servings'} per meal and match the cooked plan. Editing a quantity changes only this checklist. Recipes and diary entries stay the same.</p>
     <div className="shopping-groups">{groups.filter(([, items]) => items.length > 0).map(([label, items]) => <section key={label}>
       <h4>{label}</h4>
       <ul className="shopping-checklist">{items.map(({ id, name, grams }) => {
@@ -158,7 +159,7 @@ function ShoppingList({ plan, shopping, setShopping }) {
   </details>
 }
 
-function CurrentWeek({ data, profile, today, owner }) {
+function CurrentWeek({ onReview, data, profile, today, owner }) {
   const [plan, setPlan] = useState(null)
   const [busy, setBusy] = useState(true)
   const [error, setError] = useState('')
@@ -234,15 +235,26 @@ function CurrentWeek({ data, profile, today, owner }) {
         try {setPlan(await data.swapMeal(profile,today,{day,diet}));setNotice(label + ' meals saved for ' + weekdays[day] + '.')}
         catch(err){setError(err.message)}finally{setBusy(false)}
       }}>{label}</button>)}</div>}
+      {profile.dietType === 'mixed' && <p className="muted small">Switching replaces this day’s meals only. Your diary and future weeks stay the same.</p>}
       <label className="meal-servings">Servings per meal<select value={shopping.servings} onChange={event => {
         const servings = Number(event.target.value)
         setShopping(current => ({ ...current, servings }))
       }}>{[1, 2, 3, 4, 5, 6].map(n => <option key={n} value={n}>{n}</option>)}</select></label>
+      <p className="muted small">Servings scale the week’s recipes and shopping list. Targets stay per person.</p>
       <p><strong>{Math.round(meals.reduce((n, m) => n + m.calories, 0))} kcal · {Math.round(meals.reduce((n, m) => n + m.protein, 0))} g protein per person</strong>
         <br /><small>Daily targets {plan.inputs.calories} kcal · {plan.inputs.protein} g protein</small></p>
       {meals.map((meal, i) => <details className="meal-transition" key={[day,plan.dayDiets?.[day],i].join('-')}><summary>Meal {i + 1} · {meal.name}</summary>
         <p className="muted small">Estimated {shopping.servings === 1 ? 'per serving' : 'for ' + shopping.servings + ' servings'} · {recipeSummary(meal, shopping.servings)}</p>
         <Ingredients meal={meal} servings={shopping.servings} />
+        {shiftDate(plan.week, day) <= today
+          ? <button type="button" className="btn-primary sm" disabled={busy} onClick={() => onReview({
+            date: shiftDate(plan.week, day), name: meal.name,
+            items: Object.entries(meal.ingredients).map(([id, grams]) => {
+              const { name, calories, protein } = ingredients[id]
+              return { grams, food: { name, source: 'LiftStreak meal plan', sourceId: id, values: { 1008: calories, 1003: protein } } }
+            }),
+          })}>Review one serving in diary →</button>
+          : <p className="muted small">You can log this meal on {displayDate(shiftDate(plan.week, day))}.</p>}
         <SwapPicker key={day + meal.name} plan={plan} day={day} slot={i} busy={busy} onSwap={swap} servings={shopping.servings} />
       </details>)}
       </section>
@@ -253,10 +265,10 @@ function CurrentWeek({ data, profile, today, owner }) {
   </div>
 }
 
-export default function DietPlan() {
+export default function DietPlan({ onReview }) {
   const { data, profile } = useAccountData()
   const { user } = useAuth()
   const [today] = useLocalDate()
   const owner = user?.id ?? 'guest'
-  return <CurrentWeek key={JSON.stringify([owner, weekStart(today), profile])} data={data} profile={profile} today={today} owner={owner} />
+  return <CurrentWeek onReview={onReview} key={JSON.stringify([owner, weekStart(today), profile])} data={data} profile={profile} today={today} owner={owner} />
 }

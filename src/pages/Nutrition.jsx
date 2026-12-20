@@ -61,7 +61,12 @@ function NutritionGuides({ profile }) {
 
 export default function Nutrition() {
   const { ready, error, profile } = useAccountData()
-  const [params] = useSearchParams()
+  const [params, setParams] = useSearchParams()
+  const [planned, setPlanned] = useState(null)
+  function reviewServing(serving) {
+    setPlanned(serving)
+    setParams({ view: 'diary', date: serving.date })
+  }
   const shopping = params.get('view') === 'shopping'
   const planning = shopping || params.get('view') === 'plan'
   function viewLink(view) {
@@ -91,7 +96,7 @@ export default function Nutrition() {
         <Link replace to={viewLink('shopping')} aria-current={shopping ? 'page' : undefined}>Shopping list</Link>
       </nav>
       {(!planning || diaryVisited) && <div hidden={planning} className="nutrition-content">
-        <MealDiary targets={targets} canSetTargets={!restricted} />
+        <MealDiary planned={planned} clearPlanned={() => setPlanned(null)} targets={targets} canSetTargets={!restricted} />
         {targets && <>
           <TargetSettings profile={profile} targets={targets} />
           <NutritionGuides profile={profile} />
@@ -103,7 +108,7 @@ export default function Nutrition() {
           <h2 id="meal-plan-title">{shopping ? 'Shopping list' : 'Weekly meal plan'}</h2>
           {targets && <Link className="nav-link" to="/onboarding?setup=nutrition">Nutrition preferences</Link>}
         </div>
-        {targets ? <DietPlan /> : <section className="card nutrition-targets">
+        {targets ? <DietPlan onReview={reviewServing} /> : <section className="card nutrition-targets">
             <h2>Meal plan and targets</h2>
             <p>{restricted ? 'Talk with a qualified healthcare professional about nutrition targets for your situation.' :
               profile?.nutritionMode === 'estimate' && profile.age && !profile.sex ? 'Food logging is available. To get calorie estimates, choose a sex in your profile.' :

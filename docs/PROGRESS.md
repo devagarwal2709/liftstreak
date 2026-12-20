@@ -1,3 +1,7 @@
+## Walkthrough review D — Nutrition and meal planning
+
+The food diary shows sources, missing nutrients and partial totals. Users can edit grams and undo removals while viewing that day. Saved meals sit beside recent foods. Planned meals open a one-serving review before logging individual ingredients. Meal swaps, day preferences and shopping quantities explain their scope.
+
 ## Walkthrough review C — Exercise discovery
 
 Wide screens use four exercise columns. On phones the filter dialog includes muscle selection and preserves the search when clearing filters. Cards distinguish local stages, videos, publisher links, mapped groups and written instructions. The 2D explorer includes a mobile shortcut to matching exercises and wider recommendation rows.

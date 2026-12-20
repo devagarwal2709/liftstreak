@@ -1,4 +1,5 @@
-import { expect, it } from 'vitest'
+import { guestMeals } from './mealData.js'
+import { expect, it, vi } from 'vitest'
 import { catalogueFood, mealTotals, micronutrients, portionGrams } from './meals.js'
 
 it('scales each food by grams and keeps unknown separate from measured zero', () => {
@@ -39,4 +40,25 @@ it('skips invalid entries without losing measured zeros or valid alternative nut
   ])
   expect(totals[0]).toEqual({ total: 108, missing: 2 })
   expect(totals[3]).toEqual({ total: 0, missing: 2 })
+})
+
+it('edits only the selected diary slot and restores a removed portion once', async () => {
+  const store = new Map()
+  vi.stubGlobal('localStorage', { getItem: key => store.get(key), setItem: (key, value) => store.set(key, value) })
+  try {
+    const date = '2026-12-20'
+    const entry = { id: 'oats', food: { name: 'Oats', values: { 1008: 380 } }, grams: 100 }
+    await guestMeals.addMealItems(date, 'Breakfast', [entry])
+    await expect(guestMeals.updateMealItem(date, 'Lunch', entry.id, 75)).rejects.toThrow()
+    await guestMeals.updateMealItem(date, 'Breakfast', entry.id, 75)
+    const [edited] = (await guestMeals.diary(date)).entries
+    expect(edited).toMatchObject({ ...entry, grams: 75 })
+    await guestMeals.removeMealItem(date, 'Breakfast', entry.id)
+    expect((await guestMeals.diary(date)).entries).toHaveLength(0)
+    await guestMeals.addMealItems(date, 'Breakfast', [edited])
+    await guestMeals.addMealItems(date, 'Breakfast', [edited])
+    expect((await guestMeals.diary(date)).entries).toEqual([edited])
+  } finally {
+    vi.unstubAllGlobals()
+  }
 })

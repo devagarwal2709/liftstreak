@@ -538,7 +538,9 @@ body:has(.modal[open]) { overflow: hidden; }
 .meal-results button { display: grid; text-align: left; width: 100%; color: var(--text); padding: 10px; border-bottom: 1px solid var(--border); }
 .meal-results button:hover { background: var(--amber-dim); }
 .meal-results small { color: var(--text-2); }
-.meal-line { display: flex; justify-content: space-between; gap: 10px; overflow-wrap: anywhere; }
+.meal-line small { display: block; margin-top: 4px; }
+.meal-line > form { flex: 1 1 100%; }
+.meal-line { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; overflow-wrap: anywhere; }
 .meal-diary summary { padding: 8px 0; cursor: pointer; }
 @media (min-width: 600px) { .meal-totals { grid-template-columns: repeat(4,minmax(0,1fr)); } }
 

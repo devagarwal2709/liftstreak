@@ -27,11 +27,13 @@ function mealSummary(items) {
     const { label, unit } = mealSummaryNutrients[index]
     if (missing === items.length) return label + ' unknown'
     const amount = formatAmount(total, unit) + (index === 1 ? ' protein' : '')
-    return missing ? amount + ' known' : amount
+    return missing ? amount + ' (partial)' : amount
   }).join(' · ')
 }
 
-function FoodPicker({ custom, recent, add, busy, meal, date, draft, updateDraft, searchInput, save }) {
+const sourceName = food => food.source === 'GymForge India' ? 'LiftStreak India' : food.source
+
+function FoodPicker({ children, custom, recent, add, busy, meal, date, draft, updateDraft, searchInput, save }) {
   const [query, setQuery] = useState('')
   const [search, setSearch] = useState(null)
   const { choice, portion = '0', quantity = '100' } = draft
@@ -62,6 +64,7 @@ function FoodPicker({ custom, recent, add, busy, meal, date, draft, updateDraft,
   const preview = choice && validPortion ? mealTotals([{ food: choice.food, grams }]) : null
   const savedFoods = custom.filter(preset => preset.name.toLowerCase().includes(term.toLowerCase()))
   return <div className="meal-fields">
+    <p className="muted small">{meal} · {displayDate(date)}</p>
     <label>Find a food<input ref={searchInput} type="search" maxLength="80" placeholder="Try rajma, rice or apple"
       disabled={busy || Boolean(choice)} value={query} onChange={e => setQuery(e.target.value)} /></label>
     {choice && <form className="meal-portion meal-fields" onSubmit={async event => {
@@ -97,8 +100,9 @@ function FoodPicker({ custom, recent, add, busy, meal, date, draft, updateDraft,
     {!choice && !term && recent.length > 0 && <div className="meal-quick"><p className="muted small">Recent foods and portions</p>
       <div className="meal-quick-list">{recent.map(({ food, grams }) =>
         <button className="btn-ghost sm" type="button" key={JSON.stringify([food.source, food.sourceId])}
-          onClick={() => pick(food, [], grams)}>{food.name} · {formatAmount(grams, 'g')}</button>)}</div>
+          onClick={() => pick(food, [], grams)}>{food.name} · {formatAmount(grams, 'g')} · {sourceName(food)}</button>)}</div>
     </div>}
+    {!choice && !term && children}
     {!choice && savedFoods.length > 0 && (term ? <div className="meal-quick-list">{savedFoods.map(preset =>
       <button className="btn-ghost sm" key={preset.id} onClick={() => pick(preset.items[0].food)}>{preset.name} · My food</button>)}</div>
       : <details className="meal-quick"><summary>My saved foods</summary><div className="meal-quick-list">{savedFoods.map(preset =>
@@ -106,7 +110,7 @@ function FoodPicker({ custom, recent, add, busy, meal, date, draft, updateDraft,
     {!choice && term.length >= 2 && (!result ? <p role="status" className="loading-label">Searching foods…</p> : result.error
       ? <p role="alert">{result.error} <button onClick={() => { setSearch(null); setRetry(n => n + 1) }}>Retry search</button></p>
       : <div className="meal-results">{result.foods.map(f => <button key={f.id} onClick={() => pick(catalogueFood(f), f.portions)}>
-        {f.name}<small>{f.brand || f.category || (f.source === 'GymForge India' ? 'LiftStreak India' : f.source)}</small></button>)}
+        {f.name}<small>{[f.brand || f.category, sourceName(f)].filter(Boolean).join(' · ')}</small></button>)}
         {!result.foods.length && <p>{result.live === 'unavailable' ? 'Extended search is unavailable.' : 'No catalogue matches.'} You can add a custom food below.</p>}</div>)}
     <details className="meal-extra"><summary>Barcode or custom food</summary>
       <BarcodeFood pick={pick} disabled={busy} />
@@ -175,7 +179,38 @@ function DailyIntake({ onAdd, busy, entries, targets, date, today, canSetTargets
   </section>
 }
 
-function Day({ date, today, targets, canSetTargets, draft, updateDraft, busy, setBusy }) {
+function DiaryItem({ entry, busy, edit, remove }) {
+  const { food, grams } = entry
+  const [amount, setAmount] = useState(null)
+  const weight = portionGrams(amount)
+  const totals = mealTotals([entry])
+  const missing = macros.filter((_, i) => totals[i].missing).map(m => m.label.toLowerCase())
+  return <div className="meal-line">
+    <span>{food.name} · {formatAmount(grams, 'g')}
+      <small className="muted">{food.source === 'Open Food Facts' && /^\d{8,14}$/.test(food.sourceId)
+        ? <a href={'https://world.openfoodfacts.org/product/' + food.sourceId} target="_blank" rel="noreferrer">Open Food Facts</a>
+        : sourceName(food)}</small>
+      {missing.length > 0 && <small>Unknown: {missing.join(', ')}</small>}
+    </span>
+    {amount === null ? <div className="meal-quick-list">
+      <button className="btn-ghost sm" disabled={busy} onClick={() => setAmount(String(grams))}>Edit portion</button>
+      <button className="amber-link" disabled={busy} aria-label={'Remove ' + food.name} onClick={remove}>Remove</button>
+    </div> : <form className="meal-fields" onSubmit={async event => {
+      event.preventDefault()
+      if (weight && await edit(weight)) setAmount(null)
+    }}>
+      <label>{food.name} (g)<input type="number" step="any" required max={maxMealGrams} value={amount}
+        disabled={busy} onChange={event => setAmount(event.target.value)} /></label>
+      {!weight && <small>Enter more than 0 and up to {maxMealGrams} g.</small>}
+      <div className="meal-quick-list">
+        <button className="btn-primary sm" disabled={busy || !weight}>Save portion</button>
+        <button type="button" className="btn-ghost sm" disabled={busy} onClick={() => setAmount(null)}>Cancel</button>
+      </div>
+    </form>}
+  </div>
+}
+
+function Day({ planned, clearPlanned, date, today, targets, canSetTargets, draft, updateDraft, busy, setBusy }) {
   const { data } = useAccountData()
   const [diary, setDiary] = useState(null)
   const [error, setError] = useState('')
@@ -186,6 +221,7 @@ function Day({ date, today, targets, canSetTargets, draft, updateDraft, busy, se
   const [notice, setNotice] = useState('')
   const [previous, setPrevious] = useState([])
   const [recent, setRecent] = useState([])
+  const [removed, setRemoved] = useState([])
   const [copies, setCopies] = useState({})
   const pending = useRef(null)
   const lock = useRef(false)
@@ -233,7 +269,7 @@ function Day({ date, today, targets, canSetTargets, draft, updateDraft, busy, se
   }
   const addTo = (items, destination, meal, message) => mutate(JSON.stringify(['add', destination, meal, items]), id =>
     data.addMealItems(destination, meal, items.map(({ food, grams }, i) => ({ food, grams, id: id(i) }))), message)
-  const add = items => addTo(items, date, type, 'Added to ' + type.toLowerCase() + '.')
+  const add = items => addTo(items, date, type, 'Added to ' + type.toLowerCase() + ' · ' + displayDate(date) + '.')
   const save = (kind, name, items) => mutate(JSON.stringify([kind, name, items]), id =>
     data.saveMealPreset({ id: id(0), kind, name, items }), kind === 'food' ? 'Custom food saved.' : 'Meal saved for reuse.')
   function focusFood() {
@@ -243,6 +279,20 @@ function Day({ date, today, targets, canSetTargets, draft, updateDraft, busy, se
   if (!diary) return error ? <ViewStatus kind="error" title="Couldn’t load your food diary" retry={() => { setError(''); setRetry(n => n + 1) }}>{error}</ViewStatus> :
     <Skeleton shape="list" label="Loading meals…" />
   return <>
+    {planned?.date === date && <section className="card meal-fields">
+      <h3>{planned.name} · One serving</h3>
+      <p>{displayDate(date)} · {mealSummary(planned.items)}</p>
+      <p className="muted small">{planned.items.map(item => item.food.name + ' ' + formatAmount(item.grams, 'g')).join(' · ')}</p>
+      <p>Logs individual ingredients with estimated calories and protein only.</p>
+      <label>Meal for this serving<select disabled={busy} value={type} onChange={event => setType(event.target.value)}>
+        {mealTypes.map(m => <option key={m}>{m}</option>)}</select></label>
+      <div className="meal-quick-list">
+        <button className="btn-primary" disabled={busy} onClick={async () => {
+          if (await add(planned.items)) clearPlanned()
+        }}>Log one serving to {type.toLowerCase()}</button>
+        <button className="btn-ghost" disabled={busy} onClick={clearPlanned}>Cancel</button>
+      </div>
+    </section>}
     <DailyIntake busy={busy} onAdd={focusFood} entries={diary.entries} date={date} today={today} targets={targets} canSetTargets={canSetTargets} />
     {refreshFailed && <p className="notice" role="status">Your change is saved. <button type="button" className="amber-link" disabled={busy} onClick={async () => {
       setBusy(true)
@@ -255,16 +305,17 @@ function Day({ date, today, targets, canSetTargets, draft, updateDraft, busy, se
         <label>Log to<select value={type} disabled={busy} onChange={e => setType(e.target.value)}>
         {mealTypes.map(m => <option key={m}>{m}</option>)}</select></label></div>
       <FoodPicker custom={diary.presets.filter(p => p.kind === 'food')} recent={recent} add={add}
-        busy={busy} meal={type} date={date} draft={draft} updateDraft={updateDraft} searchInput={searchInput} save={save} />
-      {previous.length > 0 && previous.length <= 100 && <button type="button" className="btn-ghost" disabled={busy} onClick={() => {
-        if (diary.entries.some(item => item.type === 'Breakfast') && !window.confirm('Add the previous breakfast to the existing breakfast on this date?')) return
-        addTo(previous, date, 'Breakfast', 'Breakfast copied from ' + displayDate(shiftDate(date, -1)) + '.')
-      }}>{date === today ? 'Repeat yesterday’s breakfast' : 'Repeat previous day’s breakfast'}</button>}
+        busy={busy} meal={type} date={date} draft={draft} updateDraft={updateDraft} searchInput={searchInput} save={save}>
       {diary.presets.some(p => p.kind === 'meal') && <details className="meal-quick">
         <summary>Saved meals</summary>
         <div className="meal-quick-list">{diary.presets.filter(p => p.kind === 'meal').map(p =>
           <button className="btn-ghost sm" type="button" key={p.id} disabled={busy} onClick={() => add(p.items)}>Log {p.name}</button>)}</div>
       </details>}
+      </FoodPicker>
+      {previous.length > 0 && previous.length <= 100 && <button type="button" className="btn-ghost" disabled={busy} onClick={() => {
+        if (diary.entries.some(item => item.type === 'Breakfast') && !window.confirm('Add the previous breakfast to the existing breakfast on this date?')) return
+        addTo(previous, date, 'Breakfast', 'Breakfast copied from ' + displayDate(shiftDate(date, -1)) + '.')
+      }}>{date === today ? 'Repeat yesterday’s breakfast' : 'Repeat previous day’s breakfast'}</button>}
       {error && <p role="alert" className="error">{error}</p>}
       <p className={notice ? 'notice' : 'count-accessible'} role="status">{notice}</p>
     </section>
@@ -284,9 +335,21 @@ function Day({ date, today, targets, canSetTargets, draft, updateDraft, busy, se
           }}>+ Add food</button></div>
       {!items.length && diary.entries.length > 0 && <p className="muted">No foods logged.</p>}
       {items.length > 0 && <p className="muted small">{mealSummary(items)}</p>}
-      {items.map(e => <div className="meal-line" key={e.id}><span>{e.food.name} · {formatAmount(e.grams, 'g')}
-          {e.food.source === 'Open Food Facts' && /^\d{8,14}$/.test(e.food.sourceId) && <> · <a href={'https://world.openfoodfacts.org/product/' + e.food.sourceId} target="_blank" rel="noreferrer">Open Food Facts</a></>}</span>
-        <button className="amber-link" disabled={busy} aria-label={'Remove ' + e.food.name} onClick={() => mutate('remove' + e.id, () => data.removeMealItem(date, m, e.id), 'Food removed.')}>Remove</button></div>)}
+      {items.map(e => <DiaryItem key={e.id} entry={e} busy={busy}
+        edit={grams => mutate('edit' + e.id, () => data.updateMealItem(date, m, e.id, grams), 'Portion updated.')}
+        remove={async () => {
+          if (await mutate('remove' + e.id, () => data.removeMealItem(date, m, e.id), 'Food removed.')) {
+            setRemoved(old => [...old.filter(row => row.id !== e.id), e])
+          }
+        }} />)}
+      {removed.filter(e => e.type === m).map(({ id, food, grams }) => <div key={id} className="meal-line">
+        <span>{food.name} removed from {m.toLowerCase()}.</span>
+        <button className="amber-link" disabled={busy} onClick={async () => {
+          if (await mutate('undo' + id, () => data.addMealItems(date, m, [{ id, food, grams }]), 'Food restored.')) {
+            setRemoved(old => old.filter(row => row.id !== id))
+          }
+        }}>Undo</button>
+      </div>)}
       {!!items.length && <details className="meal-quick"><summary>Copy {m.toLowerCase()} to another day</summary>
         <form className="meal-fields" onSubmit={event => {
           event.preventDefault()
@@ -316,7 +379,7 @@ function Day({ date, today, targets, canSetTargets, draft, updateDraft, busy, se
   </>
 }
 
-export default function MealDiary({ targets, canSetTargets }) {
+export default function MealDiary({ planned, clearPlanned, targets, canSetTargets }) {
   const [params, setParams] = useSearchParams()
   const { user } = useAuth()
   const diary = useRef(null)
@@ -362,7 +425,7 @@ export default function MealDiary({ targets, canSetTargets }) {
         if (draft.choice) setSwitchTo(next)
         else switchDate(next)
       }} /></label></div>
-    <Day key={date} date={date} today={today} targets={targets} canSetTargets={canSetTargets}
+    <Day planned={planned} clearPlanned={clearPlanned} key={date} date={date} today={today} targets={targets} canSetTargets={canSetTargets}
       draft={draft} updateDraft={updateDraft} busy={busy} setBusy={setBusy} />
     <Modal open={Boolean(switchTo)} titleId="diary-switch-title" descriptionId="diary-switch-copy" onClose={() => setSwitchTo('')}>
       <h2 id="diary-switch-title">Change diary date?</h2>
