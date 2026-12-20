@@ -133,6 +133,8 @@ export function makeupOffer({today,start,plan,profile,sessions,decisions=[],sche
   }else if(safe){
     const restDays=Array.from({length:7},(_,i)=>shiftDate(week,i)).filter(date=>!workoutAt(date) && !occupied(date))
     const to=available.find(date=>restDays.includes(date) && recovered(date,missed.exercises))
+    if (restDays.length <= limits.minRestDays) offer.note = 'Moving this session would leave too few rest days this week.'
+    else if (!to) offer.note = 'No remaining rest day has enough recovery time between workouts for the same muscles.'
     if(to && restDays.length>limits.minRestDays) options.push({kind:'move',changes:[
       change(to,missed,'make-up',missed.exercises.map(ex=>ex.name+' × '+ex.sets))]})
     const changes=[]
@@ -187,6 +189,9 @@ export function makeupOffer({today,start,plan,profile,sessions,decisions=[],sche
     if(unknown || [...totals].some(([m,n])=>n>(budget.get(m) ?? 0)*(1+limits.weeklyMuscleFraction)))
       options.splice(options.indexOf(option),1)
   }
+  if (!offer.note && missedTwice) offer.note = options.length
+    ? 'After two missed sessions, use a lighter return instead of adding more sets.'
+    : 'After two missed sessions, there is no remaining scheduled day for a lighter return.'
   if(!offer.note && !missedTwice && !options.some(o=>o.kind==='move'))
     offer.note='Moving this workout would use the last rest day or leave too little recovery time or weekly capacity.'
   options.push({kind:'skip',changes:[]})

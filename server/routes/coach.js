@@ -126,7 +126,7 @@ router.post('/messages', wrap(async (req, res) => {
           answer=review.active.map(d=>d.source+' · '+d.name+' · '+d.kind+' '+d.changes.map(c=>c.date+' '+c.details.join(', ')).join('; ')).join('\n')
           if(review.offer) answer+=(answer?'\n':'')+'You can review options for '+review.offer.name+' ('+review.offer.source+') on Plan.'
         }else if (intent === 'adherence') {
-          answer = review.planned ? `Across the last 14 days you completed ${review.completed} of ${review.planned} scheduled sessions (${Math.round(100 * review.completed / review.planned)}%). Rest days are excluded.` : 'There are no scheduled sessions to score yet.'
+          answer = review.planned ? `Across the last 14 days you completed ${review.completed} of ${review.planned} scheduled sessions (${Math.round(100 * review.completed / review.planned)}%). Rest days are excluded. Open Plan to review the next scheduled session.` : 'There are no scheduled sessions to score yet. Open Plan to check your training days.'
         } else {
           exercises = matches
           const context = { plan, logs, exercises }
@@ -141,7 +141,7 @@ router.post('/messages', wrap(async (req, res) => {
           }
           if (!answer) {
             const facts = localCoachReply(text, context)
-            answer = notes.length ? ([...( /logs?|history|schedule/i.test(text) ? [facts] : []), ...notes.map(n => n.text + ' (' + n.source + ')')]).join('\n\n') : facts
+            answer = notes.length ? ([...( /logs?|history|schedule|progress|recent|logged/i.test(text) ? [facts] : []), ...notes.map(n => n.text + ' (' + n.source + ')')]).join('\n\n') : facts
           }
         }
       }

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import {
-  dayIndex, generatePlan, legacyWorkout, plannedExercises, planInputs, scheduledWorkout,
+  dayIndex, durationChanges, generatePlan, legacyWorkout, plannedExercises, planInputs, scheduledWorkout,
   workoutAlternatives, workoutComplete,
 } from './workoutPlan.js'
 
@@ -85,4 +85,15 @@ it('keeps each requested training day usable with published movement guides', ()
       }
     }
   }
+})
+
+it('previews changed sets and removed lifts using the same generated schedule', () => {
+  const experienced = { ...profile, experience: 'some' }
+  const changes = durationChanges(experienced, [], 30)
+  expect(changes).toHaveLength(3)
+  expect(changes[0].changes).toEqual(expect.arrayContaining([
+    expect.objectContaining({ from: 3, to: 2 }),
+    expect.objectContaining({ to: 0 }),
+  ]))
+  expect(durationChanges(profile, [], 44)).toEqual([])
 })

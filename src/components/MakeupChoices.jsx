@@ -18,7 +18,7 @@ export default function MakeupChoices({review,busy,act}){
   const offer=review.offer
   return <>
     {offer && <section className={offer.options.length === 1 ? 'makeup-offer single-option' : 'makeup-offer'}><h3>Missed {offer.name} · {displayDate(offer.source)}</h3>
-      <p>{offer.options.length===1?'There’s no suitable make-up session this week. You can skip this workout.':'Choose what fits the rest of your week.'}</p>
+      <p>{offer.options.length===1?'Skip this workout or leave it marked as missed. Neither adds sets to another day.':'Choose what fits the rest of your week.'}</p>
       {offer.note && <p>{offer.note}</p>}
       {offer.options.map(option => {
         const choice = decisionKey(option)
@@ -38,9 +38,11 @@ export default function MakeupChoices({review,busy,act}){
                 <option value="other">Prefer to skip</option><option value="sick">Sick</option><option value="injured">Injured</option><option value="travelling">Travelling</option>
               </select></label>
             </> : <><h4>What will change</h4>
-              {option.kind === 'move' && <p>Move the remaining sets from {offer.name} on {displayDate(offer.source)}.</p>}
+              {option.kind === 'move' && <p>{offer.name} · {displayDate(offer.source)} → {displayDate(option.changes[0].date)}</p>}
               <ul>{option.changes.map(change => <li key={change.date}>
-              <strong>{displayDate(change.date)} · {change.workout?.name ?? offer.name}</strong><p>{change.details.join(' · ')}</p>
+              <strong>{displayDate(change.date)} · {change.workout?.name ?? offer.name}</strong><p>{option.kind === 'move' && change.workout?.exercises?.length
+                ? change.workout.exercises.filter(ex => !ex.timed).map(ex => ex.name + ' × ' + ex.sets + ' sets').join(' · ')
+                : change.details.join(' · ')}</p>
             </li>)}</ul></>}
             <button type="button" className="btn-primary" disabled={busy}
               onClick={() => act('apply', offer.source, { choice, reason: option.kind === 'skip' ? reason : 'other' })}>{confirmLabels[option.kind]}</button>

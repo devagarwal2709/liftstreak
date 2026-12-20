@@ -1,3 +1,4 @@
+import { localCoachReply } from './context.js'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { coachBoundary, recentWindow, reviewCoachReply } from './safety.js'
 import { coachConfig, REPLY_RESERVE_MICROS } from './provider.js'
@@ -100,4 +101,15 @@ it('bounds the optional Groq request and removes emails from context', async () 
   } finally {
     vi.unstubAllGlobals()
   }
+})
+
+it('distinguishes empty, sparse and established logs without counting skipped sessions', () => {
+  const reply = logs => localCoachReply('Recent workouts', { logs })
+  const skipped = { date: '2026-12-20', loggedSetCount: 0 }
+  const workout = { date: '2026-12-18', loggedSetCount: 4, completed: true }
+  expect(reply([skipped])).toContain('no logged sets')
+  expect(reply([skipped, workout])).toContain('too little')
+  const result = reply([skipped, workout, { ...workout, date: '2026-12-15' }])
+  expect(result).toContain('8 sets across 2 sessions')
+  expect(result).toContain('Exercise progress')
 })

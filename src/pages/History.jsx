@@ -231,28 +231,11 @@ export default function History() {
   return <Layout back="/" backLabel="Today" pageClass="history-page"><PageHeader className="page-header progress-heading" title="Training progress" />
     <nav className="nutrition-views" aria-label="Progress views">{views.map(([id, text]) =>
       <Link replace key={id} to={'/history?' + historyParams(params, { view: id })} aria-current={view === id ? 'page' : undefined}>{text}</Link>)}</nav>
-    {view === 'log' && <><WeeklyGoal today={today} revision={retry} />
-    <details className="card"><summary>Log a forgotten workout</summary>
-      <label>Workout date<input type="date" max={today} value={entryDate} onChange={e=>setEntryDate(e.target.value)}/></label>
-      {entryDate && entryDate<=today && <div className="btn-row"><Link className="btn-ghost" to={'/workout?date='+entryDate}>Open scheduled workout</Link>
-        <Link className="btn-ghost" to={'/workout?mode=custom&date='+entryDate}>Open custom workout</Link></div>}
-    </details></>}
     <div className="history-pager"><button className="btn-ghost" disabled={page >= 9999} onClick={() => updateParams({ page: page + 1, date: null, session: null })}>Earlier</button>
       <strong>{label(from)} – {label(to)}</strong><button disabled={!page} className="btn-ghost" onClick={() => updateParams({ page: page - 1, date: null, session: null })}>Later</button></div>
-    <div className="history-filters progress-filters" role="group" aria-label="Workout filters and export">{(view === 'log' || view === 'exercise') && <label>Workouts shown<select value={type} onChange={e => updateParams({ type: e.target.value })}>
+    <div className="history-filters progress-filters" role="group" aria-label="Workout filters">{(view === 'log' || view === 'exercise') && <label>Workouts shown<select value={type} onChange={e => updateParams({ type: e.target.value })}>
       <option value="all">All workouts</option><option value="scheduled">Scheduled only</option><option value="custom">Custom only</option>
     </select></label>}
-      <button type="button" className="btn-ghost" disabled={!history || !bodyResult || bodyResult.error || (!history.days.length && !body.length)}
-        onClick={() => {
-          try {
-            downloadProgressCsv(history.days, body, from, to)
-            setExportNotice({ from, to, type, text: 'CSV download started.' })
-          } catch { setExportNotice({ from, to, type, text: 'Couldn’t start the CSV download. Try again.' }) }
-        }}>Export this period (CSV)</button>
-      <small className="muted">{bodyResult?.error ? 'Reload body measurements before exporting.' :
-        'Includes ' + (type === 'all' ? 'all workouts' : type + ' workouts') + ' and body measurements for this period.'}</small>
-      {bodyResult?.error && <button type="button" className="amber-link" onClick={() => setRetry(n => n + 1)}>Retry measurements</button>}
-      {exportNotice?.from === from && exportNotice.to === to && exportNotice.type === type && <p role="status">{exportNotice.text}</p>}
     </div>
     {view === 'calendar' && history && <ProgressCalendar from={from} to={calendarEnd} days={calendarDays} upcoming={upcoming} selected={openDay}
       onSelect={date => updateParams({ date, session: null, page })}
@@ -282,5 +265,24 @@ export default function History() {
           { state: { historyReturn: '/history?' + params } })} />
         : <Skeleton shape="list" label="Loading measurements…" />}
     <Link className="btn-ghost sm" to="/body-progress">Log a body measurement</Link></>}
+    {view === 'log' && <><WeeklyGoal today={today} revision={retry} />
+    <details className="card"><summary>Log a forgotten workout</summary>
+      <label>Workout date<input type="date" max={today} value={entryDate} onChange={e=>setEntryDate(e.target.value)}/></label>
+      {entryDate && entryDate<=today && <div className="btn-row"><Link className="btn-ghost" to={'/workout?date='+entryDate}>Open scheduled workout</Link>
+        <Link className="btn-ghost" to={'/workout?mode=custom&date='+entryDate}>Open custom workout</Link></div>}
+    </details></>}
+    <div className="history-filters progress-filters" role="group" aria-label="Export progress">
+      <button type="button" className="btn-ghost" disabled={!history || !bodyResult || bodyResult.error || (!history.days.length && !body.length)}
+        onClick={() => {
+          try {
+            downloadProgressCsv(history.days, body, from, to)
+            setExportNotice({ from, to, type, text: 'CSV download started.' })
+          } catch { setExportNotice({ from, to, type, text: 'Couldn’t start the CSV download. Try again.' }) }
+        }}>Export this period (CSV)</button>
+      <small className="muted">{bodyResult?.error ? 'Reload body measurements before exporting.' :
+        'Includes ' + (type === 'all' ? 'all workouts' : type + ' workouts') + ' and body measurements for this period.'}</small>
+      {bodyResult?.error && <button type="button" className="amber-link" onClick={() => setRetry(n => n + 1)}>Retry measurements</button>}
+      {exportNotice?.from === from && exportNotice.to === to && exportNotice.type === type && <p role="status">{exportNotice.text}</p>}
+    </div>
   </Layout>
 }

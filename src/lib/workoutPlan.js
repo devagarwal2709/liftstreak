@@ -224,3 +224,20 @@ export function workoutReplacement(original, slug, profile) {
   const next = prescription(exercise, planInputs(profile), false)
   return { ...next, sets: original.sets, reps: original.reps, repRange: original.repRange, restSeconds: original.restSeconds }
 }
+
+export function durationChanges(profile, favourites, minutes) {
+  const input = planInputs(profile, favourites)
+  const current = generatePlan(input)
+  const proposed = generatePlan({ ...input, minutes })
+  return current.days.flatMap((day, index) => {
+    const before = new Map(day.exercises.map(ex => [ex.id, ex]))
+    const after = new Map(proposed.days[index].exercises.map(ex => [ex.id, ex]))
+    const changes = []
+    for (const id of new Set([...before.keys(), ...after.keys()])) {
+      const from = before.get(id)?.sets ?? 0
+      const to = after.get(id)?.sets ?? 0
+      if (from !== to) changes.push({ id, name: (before.get(id) ?? after.get(id)).name, from, to })
+    }
+    return changes.length ? [{ index, name: day.name, changes }] : []
+  })
+}

@@ -81,7 +81,7 @@ export default function Plan() {
       </p>}
 
       <section className="plan-schedule" aria-labelledby="plan-schedule-title">
-        <h2 className="section-heading" id="plan-schedule-title">Weekly schedule</h2>
+        <h2 className="section-heading" id="plan-schedule-title">This week</h2>
         <TrainingWeek days={displayedDays} today={today} history={historyError ? null : history} start={p.planStartDate} />
         {sessions.length > 0 && <details className="plan-session-list">
           <summary>View session exercises</summary>
@@ -96,6 +96,7 @@ export default function Plan() {
         </details>}
       </section>
 
+      <TrainingReview key={today} today={today} plan={plan} onPlanChange={()=>setRetry(n=>n+1)} />
       <section className="plan-card" aria-labelledby="plan-overview-title">
         <div className="between">
           <div><h2 id="plan-overview-title">Plan overview</h2><p className="muted">{sessions.map(day => DAYS[day.index]).join(' · ') || 'No training days scheduled'}</p></div>
@@ -112,7 +113,6 @@ export default function Plan() {
         </details>}
       </section>
 
-      <TrainingReview key={today} today={today} plan={plan} onPlanChange={()=>setRetry(n=>n+1)} />
 
       <div className="card spaced">
         <div className="between"><h2>Nutrition targets</h2><Link to="/nutrition" className="amber-link">Full breakdown <Icon name="arrow" size={16} /></Link></div>

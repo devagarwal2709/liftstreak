@@ -76,6 +76,6 @@ export function UpcomingWorkoutMove({ options, busy, act }) {
         <button type="button" className="btn-primary" disabled={busy}
           onClick={() => act('moveUpcoming', source, { target })}>Confirm move</button>
       </div>}
-    </> : <p className="muted">No upcoming workout can move to a rest day this week.</p>}
+    </> : <p className="muted">No available rest day fits this week’s recovery limits. Keep your current schedule or edit your usual training days for future weeks.</p>}
   </details>
 }

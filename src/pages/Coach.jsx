@@ -10,6 +10,7 @@ import { useAuth } from '../lib/AuthProvider.jsx'
 import { api, authenticatedFetch } from '../lib/api.js'
 import { routeWithReturn } from '../lib/routes.js'
 
+import { durationChanges, hasTrainingProfile } from '../lib/workoutPlan.js'
 import { useAccountData } from '../lib/accountData.jsx'
 const STARTERS = [
   ['My training plan', 'Show my current workout plan.'],
@@ -102,8 +103,21 @@ export default function Coach() {
   )
 }
 
+function DurationPreview({ profile, favourites, minutes }) {
+  const days = useMemo(() => durationChanges(profile, favourites, minutes), [profile, favourites, minutes])
+  return <section className="duration-preview">
+    <h4>Changes to a usual week</h4>
+    {days.length ? days.map(day => <div key={day.index}>
+      <strong>{['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][day.index]} · {day.name}</strong>
+      <ul>{day.changes.map(ex => <li key={ex.id}>{ex.name} · {ex.from} → {ex.to} sets</li>)}</ul>
+    </div>) : <p>The time budget changes. Exercises and sets stay the same.</p>}
+    <p className="small muted">Started workouts keep their saved exercises. Individual rescheduled days may differ.</p>
+  </section>
+}
+
 function CoachChat({ context, clearContext }) {
-  const { reload } = useAccountData()
+  const { reload, profile, favourites } = useAccountData()
+  const canPreview = proposal => hasTrainingProfile(profile) && (profile.sessionMinutes ?? 45) === (proposal.from ?? 45)
   const [deciding, setDeciding] = useState(false)
   async function decide(id, approve) {
     setDeciding(true)
@@ -298,12 +312,15 @@ function CoachChat({ context, clearContext }) {
                 ? <div className="coach-proposal">
                     <h3>Proposed workout duration</h3>
                     <dl>
-                      <div><dt>Current plan</dt><dd>{message.proposal.from} min</dd></div>
+                      <div><dt>Current plan</dt><dd>{message.proposal.from ?? 45} min</dd></div>
                       <div><dt>Suggested plan</dt><dd>{message.proposal.to} min</dd></div>
                     </dl>
-                    <p className="small">{Math.abs(message.proposal.to - message.proposal.from)} minutes {message.proposal.to < message.proposal.from ? 'less' : 'more'} per future scheduled workout.</p>
+                    <p className="small">{Math.abs(message.proposal.to - (message.proposal.from ?? 45))} minutes {message.proposal.to < (message.proposal.from ?? 45) ? 'less' : 'more'} per future scheduled workout.</p>
+                    {canPreview(message.proposal)
+                      ? <DurationPreview profile={profile} favourites={favourites} minutes={message.proposal.to} />
+                      : <p>Current plan unavailable or changed. Open Plan and request a new preview.</p>}
                     <div className="coach-actions">
-                      <button className="btn-ghost" disabled={deciding || busy} onClick={() => decide(message.id, true)}>Apply change</button>
+                      <button className="btn-ghost" disabled={deciding || busy || !canPreview(message.proposal)} onClick={() => decide(message.id, true)}>Apply change</button>
                       <button className="btn-ghost" disabled={deciding || busy} onClick={() => decide(message.id, false)}>Keep current plan</button>
                     </div>
                   </div>

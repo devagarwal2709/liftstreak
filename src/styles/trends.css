@@ -4,6 +4,10 @@
 .history-track i { display: block; height: 100%; background: var(--amber); }
 .measurement-chart { width:100%; min-height:105px; }
 .measurement-chart text { fill:var(--text-2); font-size:14px; }
+@media (max-width: 600px) {
+  .dated-plot .measurement-chart text { font-size: 20px; }
+  .dated-plot .measurement-chart g text { font-size: 17px; }
+}
 .measurement-chart line { stroke:var(--field-border); vector-effect:non-scaling-stroke; }
 .measurement-latest { display:flex; gap:var(--space-2); flex-wrap:wrap; align-items:baseline; }
 .measurement-latest strong { color:var(--amber); font:600 clamp(1.1rem,3vw,1.55rem) var(--font-label); }

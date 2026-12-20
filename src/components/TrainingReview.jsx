@@ -70,7 +70,7 @@ export default function TrainingReview({ today, plan, onPlanChange }) {
   const due = reminderDue(review, now)
   const reminderPath = scheduledWorkout(plan, today) ? '/workout' : '/workout?mode=custom'
   useBrowserReminders(notification, due, reminderPath)
-  return <section className="card training-review" aria-labelledby="training-review-title"><h2 id="training-review-title" ref={reviewHeading} tabIndex={-1}>Training check-in and adjustments</h2>
+  return <section className="card training-review" aria-labelledby="training-review-title"><h2 id="training-review-title" ref={reviewHeading} tabIndex={-1}>Schedule and check-in</h2>
     {error && <p role="alert" className="error">{error} <button onClick={() => { setError(''); setRetry(n => n + 1) }}>Retry</button></p>}
     {!review ? !error && <p role="status" className="loading-label">Loading training history…</p> : <>
       <div className="hairline-grid two"><div><strong>{review.planned ? Math.round(100 * review.completed / review.planned) + '%' : '—'}</strong>
@@ -80,8 +80,8 @@ export default function TrainingReview({ today, plan, onPlanChange }) {
       <MakeupChoices review={review} busy={busy} act={act}/>
       {notice && <p className="notice" role="status">{notice}</p>}
       {reviewingMissed && !review.offer && <p className="muted">There’s no missed workout to review right now.</p>}
-      <UsualTrainingDays key={profile.days} profile={profile}/>
       <UpcomingWorkoutMove options={review.upcoming ?? []} busy={busy} act={act}/>
+      <UsualTrainingDays key={profile.days} profile={profile}/>
       {review.recovery && !review.offer && <div><h3>Ease back in</h3><p>Your last two scheduled sessions were missed. Today you can do one easy set of each of up to two lifts.</p>
         <button className="btn-ghost" disabled={busy} onClick={() => act('recovery')}>Start easy return</button></div>}
       <details><summary>Weekly review · week of {displayDate(review.weekly.start)}</summary>

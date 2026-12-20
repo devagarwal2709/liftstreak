@@ -1,3 +1,9 @@
+## Walkthrough review E — Plan changes, progress and Coach
+
+This week and schedule changes precede the plan overview. Missed workouts show move dates, sets and recovery constraints. History puts workouts before goals and export. Charts mark gaps and show dated values. Coach distinguishes sparse logs and previews usual weekly set changes before duration approval.
+
+Build and 199 tests passed. Local Chromium checked plan, history, exercise and body charts and Coach at 375 and 1440 pixels with fixture data.
+
 ## Walkthrough review D — Nutrition and meal planning
 
 The food diary shows sources, missing nutrients and partial totals. Users can edit grams and undo removals while viewing that day. Saved meals sit beside recent foods. Planned meals open a one-serving review before logging individual ingredients. Meal swaps, day preferences and shopping quantities explain their scope.

@@ -47,7 +47,7 @@ export async function contextualCoachReply(db, userId, context, today) {
   const recommendation = progress.suggestion ? name + ' · Suggested load ' + progress.suggestion.weightKg + ' kg. ' + progress.suggestion.reason +
     ' Planned session used: ' + progress.suggestionBasis.date + ' at ' + progress.suggestionBasis.weight + ' kg.' :
     'Use your last logged set on ' + name + ' as a reference. Follow the rep range in your workout and choose a manageable load.'
-  return recommendation + '\n' + evidence
+  return name + ' · Last logged set: ' + setText({ reps: last.reps, weightKg: last.weight }) + '.\n' + recommendation + '\n' + evidence
 }
 
 export async function getProfile(db, userId) {
@@ -103,11 +103,15 @@ export async function searchExercises(db, question) {
 
 export function localCoachReply(question, { plan, logs, exercises }) {
   if (/\b(logs?|history|progress|recent|last|logged)\b/i.test(question)) {
-    if (!logs.length) return 'You have no logged sessions in the last 14 days. Log a set on the Workout page to get started.'
-    const completed = new Set(logs.filter(log => log.completed).map(log=>log.date)).size
-    const sets = logs.reduce((total, log) => total + log.loggedSetCount, 0)
-    return 'In the last 14 days you logged ' + sets + ' sets across ' + logs.length +
-      ' sessions. Completed training days: ' + completed + '. Your latest log was ' + logs[0].date + '.'
+    const recorded = logs.filter(log => log.loggedSetCount > 0)
+    if (!recorded.length) return 'You have no logged sets in the last 14 days. Log a set on the Workout page to get started.'
+    const completed = new Set(recorded.filter(log => log.completed).map(log=>log.date)).size
+    const sets = recorded.reduce((total, log) => total + log.loggedSetCount, 0)
+    return 'In the last 14 days you logged ' + sets + ' sets across ' + recorded.length +
+      (recorded.length === 1 ? ' session.' : ' sessions.') + ' Completed training days: ' + completed + '. Your latest log was ' + recorded[0].date + '.' +
+      (new Set(recorded.map(log => log.date)).size < 2
+        ? ' One training day is too little to compare progress. Log another workout on a different day.'
+        : ' Open History → Exercise progress and compare your last two entries for the same lift.')
   }
   if (/\b(plan|week|schedule|next session|what should i train)\b/i.test(question)) {
     if (!plan) return 'Finish onboarding to see your weekly split here.'

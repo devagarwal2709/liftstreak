@@ -1880,3 +1880,7 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
   .library-card .target-preview svg { height:56px; }
   .library-card .exercise-preview img { max-height:54px; }
 }
+
+.duration-preview { margin-block: 1rem; padding-block: .75rem; border-block: 1px solid var(--border); }
+.duration-preview ul { padding-inline-start: 1.2rem; margin: .25rem 0 .75rem; }
+.duration-preview h4 { margin-bottom: .6rem; }
