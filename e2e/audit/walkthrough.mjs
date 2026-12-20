@@ -307,8 +307,8 @@ try {
   await sequence('Exercise discovery',async()=>{
     await snap('24-library','Exercise library','Search by name or alias. Choose a muscle chip, sort by name, or open More filters for equipment, level and exercise type. The star saves a favourite. Explore muscles opens the interactive map.',null,'/exercises','.library-card')
     await click('More filters')
-    await snap('25-library-filters','Filter and sort exercises','Choose an experience level or exercise type. Sort by changes the name order. Tap an active filter chip to remove it, or Clear all to reset the search.','#library-filters')
-    await click('Close filters')
+    await snap('25-library-filters','Filter and sort exercises','Choose muscle, equipment, experience or exercise type. Show results closes the picker. Clear filters keeps the search. Tap an active filter chip to remove it, or Clear all to reset the search.','#library-filters')
+    await click('Show results')
     await input('.library-search input','OHP');await until("document.querySelector('.library-card-link')?.textContent.toLowerCase().includes('press')",'alias')
     await snap('26-alias-search','Search by an alias','Searching for OHP can find overhead press movements. Click the exercise name for its guide, or click the star to save it without leaving the list.')
     await snap('27-favourites','Favourites view','The star names which exercise is saved. Open a guide and return to retain the filters and loaded results when those results are still valid.',null,'/exercises?favOnly=1','.library-card')

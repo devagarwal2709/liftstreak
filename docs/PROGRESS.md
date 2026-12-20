@@ -1,3 +1,7 @@
+## Walkthrough review C — Exercise discovery
+
+Wide screens use four exercise columns. On phones the filter dialog includes muscle selection and preserves the search when clearing filters. Cards distinguish local stages, videos, publisher links, mapped groups and written instructions. The 2D explorer includes a mobile shortcut to matching exercises and wider recommendation rows.
+
 ## Walkthrough review B — Workout logging
 
 Dated scheduled workouts open on their saved results before editing. Log same set saves immediately. Local pending changes share one retry banner with an account-wide count. Training days and explicit schedule credit are explained separately. On mobile the set table comes before the anatomy preview.

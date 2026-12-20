@@ -127,6 +127,11 @@ export default function MuscleExplorer() {
             </optgroup>)}
           </select>
         </label>
+        <button type="button" className="atlas-jump btn-ghost" onClick={() => {
+          const heading = document.getElementById('matching-exercises')
+          heading.focus({ preventScroll: true })
+          heading.scrollIntoView({ block: 'start' })
+        }}>Exercises for {titleCase(query)} ↓</button>
         <div className="atlas-map-views" role="group" aria-label="Body view">
           {['Front', 'Back'].map((label, index) => <button type="button" key={label} aria-pressed={side === index}
             onClick={() => setParams({ ...Object.fromEntries(params), side: label.toLowerCase() }, { replace: true })}>{label}</button>)}
@@ -154,13 +159,13 @@ export default function MuscleExplorer() {
           </> : <p>No mapped assisting regions for this muscle. Select Primary Focus to return to its details.</p>}
         </div>
         <section className="atlas-recommendations" aria-label="Exercise recommendations">
-          <div className="atlas-recommendation-title"><h3>Exercises for {titleCase(query)}</h3>
+          <div className="atlas-recommendation-title"><h3 id="matching-exercises" tabIndex={-1}>Exercises for {titleCase(query)}</h3>
             <Link to={'/exercises?muscle=' + query}>View all <span aria-hidden="true"><Icon name="arrow" size={16} /></span></Link>
           </div>
           {result?.query !== query ? <p role="status">Loading exercises…</p> : result.error ?
             <button type="button" className="btn-ghost" onClick={() => retry(n => n + 1)}>Retry exercise search</button> :
             result.items.length ? <div className="atlas-exercises">{result.items.map(item =>
-              <Link className="atlas-exercise" key={item.slug} to={'/exercises/' + encodeURIComponent(item.slug)} state={{ from: '/muscles?muscle=' + muscle, explorerMuscle: muscle }}>
+              <Link className="atlas-exercise" key={item.slug} to={'/exercises/' + encodeURIComponent(item.slug)} state={{ from: '/muscles?' + params.toString(), explorerMuscle: muscle, explorerSearch: params.toString() }}>
                 <ExercisePreview slug={item.slug} equipment={item.equipment} primary={item.primary} compact />
                 <strong>{item.name}</strong><small>{titleCase(item.equipment || item.category)}</small>
               </Link>)}</div> : <p>No matching exercises.</p>}

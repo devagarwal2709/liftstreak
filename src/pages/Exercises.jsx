@@ -105,7 +105,7 @@ export default function Exercises() {
   const { muscle, equipment, level, category, favOnly } = f
   const browseOwner = favOnly ? user?.id ?? 'guest' : ''
   const activeFilters = Object.entries({ muscle, equipment, level, category }).filter(([, value]) => value)
-  const advancedCount = [equipment, level, category].filter(Boolean).length
+  const advancedCount = activeFilters.length
   const filteredFavourites = favOnly ? favourites : undefined
   const savedKey = filteredFavourites?.join(',')
   const favouriteSource = favOnly ? data : null
@@ -238,11 +238,16 @@ export default function Exercises() {
           {meta && <Modal open={filtersOpen} titleId="library-filters" onClose={()=>setFiltersOpen(false)}>
             <h2 id="library-filters">Filter exercises</h2>
             <div className="library-advanced-filters">
+              <Filter label="Muscle group" choices={meta.muscles} value={muscle} change={value => set('muscle', value)} />
               <Filter label="Equipment" choices={meta.equipment} value={equipment} change={value => set('equipment', value)} />
               <Filter label="Experience level" choices={meta.levels} value={level} change={value => set('level', value)} />
               {meta.categories?.length > 0 && <Filter label="Exercise type" choices={meta.categories} value={category} change={value => set('category', value)} />}
             </div>
-            <button type="button" className="btn-primary" onClick={()=>setFiltersOpen(false)}>Close filters</button>
+            <div className="btn-row filter-actions">
+              <button type="button" className="btn-primary" onClick={() => setFiltersOpen(false)}>Show results</button>
+              <button type="button" className="btn-ghost" disabled={!advancedCount && !favOnly}
+                onClick={() => updateFilters({ muscle: '', equipment: '', level: '', category: '', favOnly: false })}>Clear filters</button>
+            </div>
           </Modal>}
         </div>
         {meta?.muscles?.length > 0 && <div id="muscle-options" data-expanded={expanded} className="library-muscles" role="group" aria-label="Muscle group">
@@ -286,7 +291,7 @@ export default function Exercises() {
                 rememberBrowse({ search, key, items, total, savedKey, meta, owner: browseOwner, slug: e.slug,
                   top: event.currentTarget.getBoundingClientRect().top })
               }}>
-              <ExercisePreview slug={e.slug} equipment={e.equipment} primary={e.primary} />
+              <ExercisePreview library slug={e.slug} equipment={e.equipment} primary={e.primary} />
               <div className="library-card-copy">
                 <h2 className="row-name">{e.name}</h2>
                 <p>{[e.primary.map(titleCase).join(', '), titleCase(e.equipment)].filter(Boolean).join(' · ')}</p>

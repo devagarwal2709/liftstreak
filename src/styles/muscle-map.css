@@ -29,3 +29,22 @@
 svg.atlas-thumbnail-map { fill:#93989b; stroke:none; background:#0c1010; }
 svg.atlas-thumbnail-map [data-role="primary"] { fill:#ff796c; stroke:none; }
 svg.atlas-thumbnail-map [data-role="assisting"] { fill:#ad6260; stroke:#ffd0c8; stroke-width:6; stroke-dasharray:12 8; }
+
+.atlas-stage .atlas-jump { display:none; }
+#matching-exercises { scroll-margin-top:calc(var(--site-nav-h,72px) + 20px); }
+@media (max-width:1080px) {
+  .atlas-stage .atlas-jump { display:flex; justify-content:center; margin-top:8px; }
+}
+@media (min-width:1081px), (max-width:650px) {
+  .atlas-information .atlas-exercises { grid-template-columns:1fr; }
+  .atlas-exercises .atlas-exercise {
+    display:grid; grid-template-columns:84px minmax(0,1fr); grid-template-rows:auto auto;
+    align-items:end; gap:4px 8px;
+  }
+  .atlas-exercises .atlas-exercise small { align-self:start; }
+  .atlas-exercises .atlas-exercise .exercise-preview {
+    grid-row:1 / 3; min-height:0; height:86px; aspect-ratio:auto; padding:4px;
+  }
+  .atlas-exercises .exercise-preview :is(span,small) { display:none; }
+  .atlas-exercises .target-preview svg { height:74px; }
+}

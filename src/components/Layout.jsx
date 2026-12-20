@@ -140,7 +140,7 @@ export default function Layout({ showingLanding = false, back, backLabel, backSt
       {!['/','/home','/plan','/privacy','/login','/register','/forgot-password','/reset-password','/onboarding'].includes(pathname) && <TrainingNotice/>}
       <PageContainer main ref={content} className={'page ' + pageClass}
         variant={['/login','/register','/forgot-password','/reset-password'].includes(pathname) ? 'narrow'
-          : ['/onboarding','/settings','/privacy','/coach'].includes(pathname) || pathname.startsWith('/exercises') ? 'reading' : 'app'}>
+          : ['/onboarding','/settings','/privacy','/coach'].includes(pathname) || pathname.startsWith('/exercises/') ? 'reading' : 'app'}>
         {(back || right) && <div className="page-tools">
           {back && <BackLink fallback={back} label={backLabel} state={backState} />}
           {right}
