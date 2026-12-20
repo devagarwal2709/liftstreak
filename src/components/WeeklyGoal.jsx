@@ -27,6 +27,7 @@ export default function WeeklyGoal({ today, revision }) {
   return <section className="card weekly-goal">
     <div>
       <h2>Weekly training goal</h2>
+      <p className="muted small">Scheduled and custom sets count toward one training day per date.</p>
       <p>{count} {count === 1 ? 'day' : 'days'} logged this week{summary.goal > 0 && ' · Goal ' + summary.goal}</p>
       {summary.goal > 0 && <progress aria-label="Training days toward weekly goal" value={Math.min(summary.goal, count)} max={summary.goal} />}
       {summary.goal > 0 && count >= summary.goal && <p className="progress-milestone">Weekly goal reached</p>}

@@ -352,7 +352,7 @@ function AccountData({ children, loading, user }) {
   const data = useMemo(() => user && navigator.locks && window.indexedDB
     ? offlineData(serverData, user.id, setNotice) : user ? serverData : guestData, [user])
   useEffect(() => {
-    const sync = () => data.sync?.().catch(err => setNotice('Sync pending: ' + err.message))
+    const sync = () => data.sync?.().catch(() => setNotice('Couldn’t check offline storage. Reopen this tab to retry.'))
     if (!data.sync) return
     sync()
     const timer = setInterval(() => { if (navigator.onLine && !document.hidden) sync() }, 15000)

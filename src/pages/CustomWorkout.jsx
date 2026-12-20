@@ -61,7 +61,7 @@ function Builder({ owner, data, profile, favourites, syncNotice }) {
   const recapRef = useRef(null)
   const [pendingSets, setPendingSets] = useState(0)
   const [queuedSets, setQueuedSets] = useState(null)
-  const [retryingSync, setRetryingSync] = useState(false)
+
   const [lastLog, setLastLog] = useState(null)
   const [loadedSession, setLoadedSession] = useState(null)
   const [retrySets, setRetrySets] = useState(0)
@@ -365,24 +365,17 @@ function Builder({ owner, data, profile, favourites, syncNotice }) {
     </div>
     {(logged.length > 0 || pendingSets > 0) && <div className="workout-sync muted small">
       <span role="status">
-      {pendingSets || retryingSync ? 'Saving or syncing…' : owner === 'guest' ? 'Saved on this device' :
-        queuedSets ? 'Saved on this device · Sync pending' : data.pendingCustomSets && queuedSets === null ? 'Checking sync status…' : 'Synced to your account'}
+      {pendingSets ? 'Saving or syncing…' : owner === 'guest' ? 'Saved on this device' :
+        queuedSets || syncNotice === 'Offline sets synced.' ? null : data.pendingCustomSets && queuedSets === null ? 'Checking sync status…' : 'Synced to your account'}
       </span>
-      {lastLog && <button type="button" className="amber-link" disabled={busy || pendingSets > 0 || retryingSync}
+      {lastLog && <button type="button" className="amber-link" disabled={busy || pendingSets > 0}
         onClick={undoLastLog}>Undo last log</button>}
-      {queuedSets > 0 && data.sync && <button className="amber-link" disabled={retryingSync} onClick={async () => {
-        setRetryingSync(true)
-        setError('')
-        try {
-          await data.sync()
-          setQueuedSets(await data.pendingCustomSets(chosenDate, draft.sessionId))
-        } catch (err) { setError(err.message) }
-        finally { setRetryingSync(false) }
-      }}>Try sync again</button>}
+
     </div>}
     {logged.length > 0 && <details className="session-options"><summary>Session options</summary>
     <div className="btn-row">
     <button className="btn-ghost is-destructive" disabled={busy || pendingSets > 0} onClick={() => { setError(''); setResetOpen(true) }}>Reset this workout</button>
+    {scheduled && <p className="muted small">This day counts toward your weekly goal. Choose whether this workout also completes the scheduled session.</p>}
     {scheduled && <button className="btn-ghost" disabled={busy || pendingSets > 0 || draft.credited} onClick={async()=>{
       setBusy(true)
       try {
@@ -695,13 +688,13 @@ function SetLogger({ navigation, exercise, session, data, saved, lastSession, on
           {timed && <button type="button" className="btn-ghost" disabled={busy} onClick={toggleTimer}>
             {start === null ? 'Start timer' : <>Stop timer <span aria-hidden="true">· {Math.max(0, Math.floor((now - start) / 1000))} s</span></>}
           </button>}
-          <button className="btn-ghost" disabled={busy || start!==null}>{saving && !editing ? 'Saving…' :
+          <button className="btn-primary" disabled={busy || start!==null}>{saving && !editing ? 'Saving…' :
             exercise.mode === 'time' ? 'Log hold' : exercise.mode === 'distance' ? 'Log distance' : 'Complete set'}</button>
         </form>
       </div>
     </div>
     {last && <button type="button" className="btn-ghost" disabled={busy || start !== null}
-      onClick={() => save(last)}>Repeat last set · {setText(last)}</button>}
+      onClick={() => save(last)}>Log same set · {setText(last)}</button>}
     <p className="count-accessible" role="status">{saved.length} {saved.length === 1 ? 'set' : 'sets'} saved for {exercise.name}</p>
     {navigation}
     {!editing && error && <p className="error" role="alert">{error}</p>}

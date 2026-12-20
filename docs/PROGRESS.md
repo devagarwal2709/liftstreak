@@ -1,3 +1,7 @@
+## Walkthrough review B — Workout logging
+
+Dated scheduled workouts open on their saved results before editing. Log same set saves immediately. Local pending changes share one retry banner with an account-wide count. Training days and explicit schedule credit are explained separately. On mobile the set table comes before the anatomy preview.
+
 ## Walkthrough review A — First use
 
 Today keeps its navigation state during loading. Guest storage and import are explained before signup. Quick actions reflect plan and nutrition setup. Completed training steps reopen for edits. The current tab keeps draft answers when revisiting the same sample week.

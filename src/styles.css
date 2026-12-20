@@ -1827,3 +1827,32 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
     @starting-style { .site-links.menu-open { opacity:0; transform:translateY(-6px) } }
   }
 }
+
+/* Keep set entry near the top of a live session. */
+.page.ui-container.workout-page .workout-heading { padding-block:10px 16px; margin:0; }
+.workout-heading .gym-actions { display:inline-flex; margin:8px 12px 0 0; vertical-align:top; max-width:100%; }
+.workout-heading .session-options:not([open]) { display:inline-block; margin-top:8px; vertical-align:top; }
+.workout-heading .workout-sync:empty { display:none; }
+.warmup-tip { color:var(--text-2); margin-bottom:8px; }
+.warmup-tip summary { cursor:pointer; padding-block:10px; }
+.sync-queue { padding:12px 16px; border:1px solid var(--amber); border-radius:var(--radius); }
+.sync-queue details { margin-inline-start:auto; }
+.sync-queue summary { cursor:pointer; padding-block:12px; }
+@media (max-width:760px) {
+  .logger-entry > :is(.set-table,.custom-entry-fields) { grid-row:1; }
+  .workout-heading .gym-actions { margin:8px 6px 0 0; }
+  .workout-heading .active-lift-name { display:none; }
+  .workout-page .session-index { display:flex; flex-direction:column; gap:6px; }
+  .workout-page .session-mobile-exercise { display:block; }
+  .workout-page .session-mobile-exercise select { font-size:1rem; }
+  .workout-page .session-layout { gap:8px; }
+  .workout-page .working-label { position:absolute; clip-path:inset(50%); }
+  .workout-page .session-log .exercise-card { padding:12px; }
+  .workout-page .session-log .exercise-top { gap:4px 8px; }
+  .workout-page .session-log .exercise-top .grow { flex-basis:150px; }
+  .rest-actions { grid-template-columns:repeat(6,minmax(0,1fr)); }
+  .rest-actions > button { grid-column:span 2; }
+  .rest-actions > button:is(:first-child,:last-child) { grid-column:span 3; }
+  .rest-actions > button:last-child { grid-row:1; grid-column:4 / -1; }
+  .session-log .warmup-tip + .gap-top { margin-top:4px; }
+}

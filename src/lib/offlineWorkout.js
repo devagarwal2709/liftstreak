@@ -26,8 +26,17 @@ export function offlineData(server, owner, notice) {
   const pending = async () => (await transaction(['queue'], 'readonly', tx => tx.objectStore('queue').getAll())).filter(row => row.owner === owner)
   const save = (date, session) => transaction(['workouts'], 'readwrite', tx => tx.objectStore('workouts').put(session,cacheKey(owner,date)))
   const locked = action => navigator.locks.request('gymforge-workout-' + owner, action)
-  async function drain() {
-    for (const row of await pending()) {
+  async function showPending(error) {
+    const rows = await pending()
+    const sets = rows.filter(row => !row.custom || row.custom.kind === 'set').length
+    const other = rows.length - sets
+    const reason = error instanceof TypeError ? 'Will retry when connected.' : error.message
+    notice('Sync pending · ' + sets + (sets === 1 ? ' set' : ' sets') +
+      (other ? ' and ' + other + ' other changes' : '') + ' saved on this device. ' + reason)
+  }
+  async function drain(newSet = false) {
+    const rows = await pending()
+    for (const row of rows) {
       if (row.custom) {
         await server.saveCustom(row.custom, owner)
         await transaction(['queue'], 'readwrite', tx => tx.objectStore('queue').delete(row.key))
@@ -40,6 +49,7 @@ export function offlineData(server, owner, notice) {
         tx.objectStore('workouts').put(updated,cacheKey(owner,date))
       })
     }
+    if (rows.length > (newSet ? 1 : 0)) notice('Offline sets synced.')
   }
   const customKey = row => [owner,'custom',row.kind,row.date,row.id]
   return { ...server,
@@ -97,7 +107,7 @@ export function offlineData(server, owner, notice) {
             if (!alreadyQueued) tx.objectStore('queue').add({ owner, custom:row })
             tx.objectStore('workouts').put(row,customKey(row))
           })
-          notice('Saved on this device. Your custom workout will sync when you reconnect.')
+          await showPending(err)
           return { ...row, syncPending: true }
         }
         await transaction(['workouts'],'readwrite',tx => tx.objectStore('workouts').put(row,customKey(row)))
@@ -116,9 +126,11 @@ export function offlineData(server, owner, notice) {
       })
     },
     sync: () => locked(async () => {
-      if (!(await pending()).length) return
-      await drain()
-      notice('Offline sets synced.')
+      try {
+        await drain()
+      } catch (err) {
+        await showPending(err)
+      }
     }),
     async loadWorkout(date) {
       return locked(async () => {
@@ -145,10 +157,10 @@ export function offlineData(server, owner, notice) {
           tx.objectStore('workouts').put(view,cacheKey(owner,date))
         })
         try {
-          await drain()
+          await drain(true)
           return await read(date)
         } catch (err) {
-          notice(err instanceof TypeError ? 'Saved on this device. Sets will sync when you reconnect.' : 'Set queued. Sync needs attention: ' + err.message)
+          await showPending(err)
           return { ...view, syncPending: true }
         }
       })

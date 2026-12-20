@@ -37,7 +37,7 @@ function Card({ navigation, restTimer, ex, data, active, onTap, onEdit, onSwap, 
   const repeatable = lastHere ?? last
   const nextIndex = data.sets.findIndex(set => !set.done)
   const fields = draftKey && nextIndex >= 0 ? readSetFields(draftKey(nextIndex)) : {}
-  const weightSource = repeatable?.weight != null && (lastHere ? 'last set' : 'last session')
+  const weightSource = repeatable?.weight != null && (lastHere ? 'last set in this workout' : 'previous session')
   return (
     <section id={`lift-${ex.id}`} tabIndex={-1} aria-label={ex.name} className={'exercise-card' + (all ? ' done' : active ? ' active' : '')}>
       <div className="exercise-top">
@@ -94,7 +94,7 @@ function Card({ navigation, restTimer, ex, data, active, onTap, onEdit, onSwap, 
       </div>
 
       {onRepeat && nextIndex >= 0 && repeatable && <button type="button" className="btn-ghost sm workout-swap" disabled={saving}
-        onClick={() => onRepeat(ex.id, nextIndex, repeatable)}>Repeat last set · {repeatable.reps} reps{repeatable.weight != null ? ' · ' + loadFormat.format(repeatable.weight) + ' kg' : ''}</button>}
+        onClick={() => onRepeat(ex.id, nextIndex, repeatable)}>Log same set · {repeatable.reps} reps{repeatable.weight != null ? ' · ' + loadFormat.format(repeatable.weight) + ' kg' : ''}</button>}
       {(ex.cue || date || onSwap || target) && <details className="form-cue"><summary>Exercise details</summary>
         {target && <div className="workout-suggestion">
           <strong>{target.kind === 'deload' ? 'Lighter session' : 'Suggested weight'} · {loadFormat.format(target.weightKg)} kg</strong>
@@ -134,7 +134,7 @@ function WorkoutDay({ historical, date, preview, data, onDayChange, profile, fav
   const { user } = useAuth()
   const { state } = useLocation()
   const [params, setParams] = useSearchParams()
-  const [retryingSync, setRetryingSync] = useState(false)
+  const [editingPast, setEditingPast] = useState(false)
   const [savedHere, setSavedHere] = useState(false)
   const [setFeedback, setSetFeedback] = useState('')
   const [lastLog, setLastLog] = useState(null)
@@ -185,7 +185,7 @@ function WorkoutDay({ historical, date, preview, data, onDayChange, profile, fav
   }, [data, date, lifts, profile, progressRetry])
 
   useEffect(() => {
-    if (!notice?.includes('synced')) return
+    if (notice !== 'Offline sets synced.') return
     setSession(current => current?.syncPending ? { ...current, syncPending: false } : current)
   }, [notice])
 
@@ -473,6 +473,24 @@ function WorkoutDay({ historical, date, preview, data, onDayChange, profile, fav
     focusLift('lift-' + id)
   }
 
+  if (historical && !editingPast && !recapOnly) {
+    return <Layout back="/history" backLabel="History" pageClass="workout-page">
+      <PageHeader title={'Workout on ' + displayDate(date)} />
+      <h2>{prescription.name}</h2>
+      <p className="muted">{loggedSets} of {totalSets} working sets logged</p>
+      {exercises.map(ex => {
+        const sets = entries[ex.id].sets
+        if (!sets.some(set => set.done)) return null
+        return <section className="card" key={ex.id}>
+          <h3>{ex.name}</h3>
+          {sets.map((set, i) => set.done && <p key={i}>Set {i + 1} · {ex.timed ? 'Warm-up complete' : set.reps + ' reps'}
+            {set.weight != null && ' · ' + loadFormat.format(set.weight) + ' kg'}
+            {set.rpe != null && ' · RPE ' + set.rpe}</p>)}
+        </section>
+      })}
+      <button className="btn-primary" onClick={() => setEditingPast(true)}>{completed ? 'Edit session' : 'Finish logging'}</button>
+    </Layout>
+  }
   if (recapOnly) {
     return <Layout back="/history" backLabel="History" pageClass="workout-page">
       {saveError && <p className="error" role="alert">{saveError}</p>}
@@ -481,30 +499,22 @@ function WorkoutDay({ historical, date, preview, data, onDayChange, profile, fav
   }
 
   return (
-    <Layout back="/plan" backLabel="My plan" right={<Link className="btn-ghost sm" to="/workout?mode=custom">Custom workout</Link>} pageClass="workout-page">
+    <Layout back={historical ? "/history" : "/plan"} backLabel={historical ? "History" : "My plan"} right={historical ? <button className="btn-ghost sm" disabled={saving} onClick={() => setEditingPast(false)}>Review session</button> : <Link className="btn-ghost sm" to="/workout?mode=custom">Custom workout</Link>} pageClass="workout-page">
       <header className="workout-heading">
-        <p className="eyebrow">{historical ? date : weekday} · Week {planWeek(profile?.planStartDate, date)}</p>
+        <p className="eyebrow">{historical ? "Editing " + displayDate(date) : weekday} · Week {planWeek(profile?.planStartDate, date)}</p>
         <PageHeader title={prescription.name} />
         <p className="muted">{main.length} {main.length === 1 ? 'exercise' : 'exercises'} · {loggedSets} of {totalSets} working sets logged{prescription.recovery ? ' · Keep the effort easy' : prescription.shortened && ' · Shortened'}</p>
         <div className="gym-actions btn-row">
-          {nextLift && <button type="button" className="btn-ghost" onClick={() => jumpToLift(nextLift.id)}>Next exercise · {nextLift.name}</button>}
+          {nextLift && <button type="button" className="btn-ghost" onClick={() => jumpToLift(nextLift.id)}>Active set<span className="active-lift-name"> · {nextLift.name}</span></button>}
         </div>
-        {(saving || retryingSync || savedHere || session.syncPending) && <div className="muted small workout-sync">
+        {(saving || savedHere || session.syncPending) && <div className="muted small workout-sync">
           <span role="status">
-          {!saving && !retryingSync && setFeedback && <span className="set-feedback" key={setFeedback}>{setFeedback} </span>}
-          {saving || retryingSync ? 'Saving or syncing…' : session.syncPending ? 'Saved on this device · Sync pending' : user ? 'Synced to your account' : 'Saved on this device'}
+          {!saving && setFeedback && <span className="set-feedback" key={setFeedback}>{setFeedback} </span>}
+          {saving ? 'Saving or syncing…' : session.syncPending || notice === 'Offline sets synced.' ? null : user ? 'Synced to your account' : 'Saved on this device'}
           </span>
-          {lastLog && <button type="button" className="amber-link" disabled={saving || retryingSync}
+          {lastLog && <button type="button" className="amber-link" disabled={saving}
             onClick={() => undoLog(lastLog.id, lastLog.idx)}>Undo last log</button>}
-          {session.syncPending && data.sync && <button type="button" className="amber-link" disabled={saving || retryingSync} onClick={async () => {
-            setRetryingSync(true)
-            setSaveError('')
-            try {
-              await data.sync()
-              setSession(await data.loadWorkout(date, profile, favourites))
-            } catch (error) { setSaveError(error.message) }
-            finally { setRetryingSync(false) }
-          }}>Try sync again</button>}
+
         </div>}
         {(doneCount < main.length || recorded > 0) && <details className="session-options" onKeyDown={event => {
           if (event.key !== 'Escape' || !event.currentTarget.open) return
@@ -527,9 +537,9 @@ function WorkoutDay({ historical, date, preview, data, onDayChange, profile, fav
       <div className="session-layout">
       <aside className="session-index" aria-label="Session overview">
         <progress aria-label="Main sets logged" value={loggedSets} max={totalSets} />
-        <label className="session-mobile-exercise">Jump to exercise
+        <label className="session-mobile-exercise"><span className="count-accessible">Jump to exercise</span>
           <select value="" onChange={event => jumpToLift(event.target.value)}>
-            <option value="" disabled>Choose an exercise</option>
+            <option value="" disabled>Jump to exercise</option>
             {exercises.map(ex => <option key={ex.id} value={ex.id}>{ex.name} · {entries[ex.id].sets.filter(set => set.done).length}/{entries[ex.id].sets.length}</option>)}
           </select>
         </label>
@@ -541,14 +551,14 @@ function WorkoutDay({ historical, date, preview, data, onDayChange, profile, fav
         <button className="amber-link" onClick={() => { setProgressError(''); setProgressRetry(value => value + 1) }}>Try again</button>
       </p>}
 
-      <h2 className="mono-label">Warm up</h2>
+      {exercises.some(ex => ex.timed) && <h2 className="mono-label">Warm up</h2>}
       {exercises.some(ex => ex.timed) ? <div className="exercise-list">
         {exercises.filter(ex => ex.timed).map(ex =>
           <Card key={ex.id} ex={ex} data={entries[ex.id]} active={firstUndone === ex.id} onTap={tap} onEdit={undoLog} saving={saving} lastLog={lastLog} />
         )}
-      </div> : <p className="muted para">Start with a few minutes of easy movement and practise each exercise lightly before your working sets.</p>}
+      </div> : <details className="warmup-tip"><summary>Warm-up tips</summary><p>Start with a few minutes of easy movement and practise each exercise lightly before your working sets.</p></details>}
 
-      <h2 className="mono-label gap-top">Working sets</h2>
+      <h2 className="mono-label gap-top working-label">Working sets</h2>
       <div className="exercise-list">
         {main.map((ex, index) => {
           const options = workoutAlternatives(ex.id, profile).filter(option => !entries[option.slug])

@@ -44,6 +44,8 @@ export default function Layout({ showingLanding = false, back, backLabel, backSt
   useEffect(() => { if (!loading) rememberMode(mode) }, [loading, mode])
   const links = navLinksFor(mode, pathname)
   if (pathname === '/' && !showingLanding && mode === 'new') links.splice(1, 0, ['/', 'Today'])
+  const [syncing, setSyncing] = useState(false)
+  const [syncError, setSyncError] = useState('')
   const [confirming, setConfirming] = useState(false)
   const importCounts = pendingImport && [
     [pendingImport.sessions.length, 'scheduled workout'], [pendingImport.custom.length, 'custom workout record'],
@@ -144,13 +146,24 @@ export default function Layout({ showingLanding = false, back, backLabel, backSt
           {right}
         </div>}
         {error && <p className="error" role="alert">{error} <button className="amber-link" onClick={reload}>Try again</button></p>}
-        {notice && <p className="notice" role="status">{notice}</p>}
-        {data.discardPending && /Sync needs attention|Sync pending/i.test(notice) && <button className="btn-ghost" onClick={async () => {
-          if (window.confirm('Discard all unsynced sets for this account on this device and reload your saved workout?')) {
+        {data.sync && notice.startsWith('Sync pending') ? <div className="workout-sync sync-queue">
+          <span role="status">{syncing ? 'Syncing…' : notice}</span>
+          <button className="amber-link" disabled={syncing} onClick={async () => {
+            setSyncing(true)
+            setSyncError('')
+            try { await data.sync() }
+            catch { setSyncError('Couldn’t check offline storage. Reopen this tab to retry.') }
+            finally { setSyncing(false) }
+          }}>Try sync again</button>
+          {syncError && <span role="alert">{syncError}</span>}
+          <details><summary>Sync options</summary>
+          <button className="btn-ghost is-destructive" disabled={syncing} onClick={async () => {
+          if (window.confirm('Discard all unsynced changes for this account on this device and reload your saved workout?')) {
             await data.discardPending()
             window.location.reload()
           }
-        }}>Discard unsynced sets</button>}
+        }}>Discard unsynced changes</button></details>
+        </div> : notice && <p className="notice" role="status">{notice}</p>}
         {children}
       </PageContainer>
       <footer className="site-footer">

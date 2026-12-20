@@ -330,7 +330,7 @@ try {
     await snap('33-usual-days','Set usual training days','Choose the correct number of weekdays and save. Move an upcoming workout shows available dates for a future session. Changes appear in the week view.','.training-schedule-editor[open]')
   })
   await sequence('Scheduled workout states',async()=>{
-    await snap('34-workout','Scheduled workout','The session sidebar jumps to each lift. Next exercise moves to the active lift. How to opens the exercise guide. Custom workout switches to the manual builder.',null,'/workout','.session-log')
+    await snap('34-workout','Scheduled workout','The session sidebar jumps to each lift. Active set jumps to the current lift. How to opens the exercise guide. Custom workout switches to the manual builder.',null,'/workout','.session-log')
     const queue = page.locator('.queued-lift')
     if (await queue.count()) {
       const id = await queue.first().locator('.exercise-card').getAttribute('id')
@@ -529,7 +529,7 @@ try {
     ]) {await open('Session options');await click(button);await snap(id,title,copy,'dialog[open]');await key('Escape')}
   })
   await snap('104-workout-preview','Scheduled workout preview','A day link from the plan opens the workout prescription in preview mode. Use the exercise guide links to explore individual movements.',null,'/workout?day=1','main h1')
-  await snap('105-history-date','Revisit a dated workout','History links open the recorded date. Review the available set details and editing controls for that session.',null,'/workout?date='+prev,'main h1')
+  await snap('105-history-date','Revisit a dated workout','History links open the recorded date. Review saved sets, then choose Edit session or Finish logging.',null,'/workout?date='+prev,'main h1')
   await setAccount('guest');await snap('106-guest-coach','Coach as a guest','The guest screen explains account access. Follow Log in to continue with an account and saved coaching history.',null,'/coach','main h1')
   }
   if(batch==='extra2'){

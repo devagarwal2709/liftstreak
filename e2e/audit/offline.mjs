@@ -83,7 +83,7 @@ try {
   await until('document.querySelector(".gym-actions")','Signed-in workout cached')
   await until('navigator.serviceWorker.controller','Public app shell cached')
   await send('Network.emulateNetworkConditions',{offline:true,latency:0,downloadThroughput:0,uploadThroughput:0})
-  await evaluate('Array.from(document.querySelectorAll("button")).find(b=>b.textContent.includes("Repeat last set")).click()')
+  await evaluate('Array.from(document.querySelectorAll("button")).find(b=>b.textContent.includes("Log same set")).click()')
   await until('document.querySelector(".workout-sync")?.textContent.includes("Sync pending") && document.querySelectorAll(".done-set").length===2','Set saved locally while offline')
   assert.equal(session.sets.length,1)
   await send('Page.reload')
@@ -94,8 +94,12 @@ try {
     : measure(id,id,'active')
   await pause(150)
   await shot('87-sync-pending')
+  for (let attempt = 0; attempt < 2; attempt++) {
+    await page.getByRole('button', {name:'Try sync again'}).click()
+    await until('document.querySelector(".sync-queue")?.textContent.includes("1 set saved")', 'Retry keeps one queued set')
+    assert.equal(session.sets.length,1)
+  }
   await send('Network.emulateNetworkConditions',{offline:false,latency:0,downloadThroughput:-1,uploadThroughput:-1})
-  await evaluate('Array.from(document.querySelectorAll(".workout-sync button")).find(b => b.textContent === "Try sync again")?.click()')
   await until('document.body.textContent.includes("Offline sets synced.") || document.querySelector(".workout-sync")?.textContent.includes("Synced to your account")','Queued set synced')
   await pause(150)
   await evaluate('window.scrollTo(0,0)')
