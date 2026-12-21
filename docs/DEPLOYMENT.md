@@ -136,11 +136,11 @@ After Prisma reports success, run `git push origin main`. Once Vercel shows Read
 ## Checkpoint 18 training check-ins
 
 1. Run `powershell -ExecutionPolicy Bypass -File .\scripts\deploy-foods.ps1 -MigrationOnly` in the project terminal. At the prompt, copy the direct Neon URL with pooling off and press Enter.
-2. Generate a scheduler secret into the Windows clipboard with `node -p "require('crypto').randomBytes(32).toString('hex')" | Set-Clipboard`. In Vercel → GymForge → Settings → Environment Variables add `CRON_SECRET` for Production and paste the clipboard value. Save it before the next deploy.
+2. Generate a scheduler secret into the Windows clipboard with `node -p "require('crypto').randomBytes(32).toString('hex')" | Set-Clipboard`. In Vercel → liftstreak → Settings → Environment Variables add `CRON_SECRET` for Production and paste the clipboard value. Save it before the next deploy.
 3. Run `git push origin main`. When Vercel shows Ready, open Plan → Training check-in. Enable reminders and check the displayed local time. Check the daily invocation in the Vercel cron logs. Plan also checks for a due reminder when opened.
 4. To verify recovery on an eligible account, open Plan on a scheduled training day after two missed sessions. Choose Start easy return, finish the shortened workout and revisit Plan to check adherence.
 
-The daily cron prepares in-app notifications. Reminders are visible on Plan at or after the user's training time. [Vercel cron authentication](https://vercel.com/docs/cron-jobs/manage-cron-jobs)
+The daily cron calls GET `/api/v1/behaviour/schedule` at 00:00 UTC. Check the Production deployment logs for a scheduled 200 response after setup or secret rotation. A manual visit without authorization should return 401, which alone cannot prove the secret is configured. Never paste the secret in a URL, chat or screenshot. Concurrent runs keep one notification per account and local date. The daily cron prepares in-app notifications. Reminders are visible on Plan at or after the user's training time. [Vercel cron authentication](https://vercel.com/docs/cron-jobs/manage-cron-jobs)
 
 ### Checkpoint 19
 
@@ -167,3 +167,7 @@ git push origin main
 ```
 
 On the deployed site open Workout → Custom workout. Search for forearm plank and shoulder taps, save a named routine, log one timed hold and one rep set, then open History.
+
+## Coach and reminder integration checks
+
+Run `node scripts/check-coach-reminders.mjs` with PostgreSQL client and server tools on PATH. On Windows you can first set `$env:PG_BIN = "C:\Program Files\PostgreSQL\18\bin"` to your installed version. The script creates a temporary loopback database, applies the project migrations there, runs the Express routes with simulated AI responses and removes the temporary cluster. It does not require production credentials.

@@ -57,9 +57,11 @@ export function coachConfig(env = process.env) {
       const result = await response.json()
       if (result.status !== 'completed') throw new Error('Coach provider did not complete the answer')
       const text = result.output?.flatMap(item => item.content || [])
-        .filter(part => part.type === 'output_text').map(part => part.text).join('\n').trim()
-      if (!text) throw new Error('Coach provider returned no text')
-      return text
+        .filter(part => part.type === 'output_text').map(part => part.text)
+      if (!text?.length || text.some(part => typeof part !== 'string' || !part.trim())) {
+        throw new Error('Coach provider returned invalid text')
+      }
+      return text.join('\n').trim()
     },
   }
 }

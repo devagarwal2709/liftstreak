@@ -1,3 +1,7 @@
+## Implementation roadmap F — Coach, privacy and scheduled reminders
+
+Clarified optional external AI data sharing and rejected malformed provider text. The isolated PostgreSQL API checks cover AI success and fallback, timeout, chat ownership, disconnect cleanup, limits, concurrent reservations, UTC month rollover, reminder authorization, local dates, duplicate calls and Plan recovery. All passed alongside 215 unit tests, build and lint. The live scheduler returned 401 without credentials. Vercel Production secret presence and scheduled 200 logs still need verification. No schema change.
+
 ## Implementation roadmap E - Responsive UI and accessibility
 
 Front and back figures retain direct selection and offer keyboard and touch buttons under each figure. These cover chest, front and rear shoulders, biceps and abdominals, plus the other mapped regions. Selecting a rear shoulder keeps the back view. Updated the static 404, recap wrapping and exercise guide links.

@@ -27,7 +27,11 @@ export default function Privacy() {
   return <Layout back={user?.privacyConsentAt === null ? null : "/"} backLabel="Today" pageClass="privacy-page"><PageHeader title="Privacy and account" />
     <p>Guest records stay in this browser. Log in to sync account records across devices.</p>
     <p>LiftStreak stores your email for login and password recovery. Your profile, body measurements, meals, workouts and Coach chats support your plans and progress.</p>
-    <p>Vercel hosts the app, Neon stores account records and Brevo delivers reset emails. When AI is enabled, Coach sends your question and relevant training or nutrition records to the configured AI provider.</p>
+    <p>Vercel hosts the app, Neon stores account records and Brevo delivers reset emails.</p>
+    <h2>What Coach shares</h2>
+    <p>LiftStreak can answer questions locally. When AI is enabled and used for a reply, we send your question to a separate AI provider (OpenAI or Groq, depending on configuration) to generate the answer.</p>
+    <p>Depending on your question and available records, this may include recent chat messages, your workout plan, recent sets and weights, matching exercises and a summary of how often you completed planned workouts. Food or nutrition questions may also include relevant meal and nutrient summaries.</p>
+    <h2>Storage and deletion</h2>
     <p>Workout sets saved offline stay on this device until they sync. Use your own browser for private training. Account deletion removes live records. Encrypted backup copies expire under the backup retention schedule.</p>
     {user?.privacyConsentAt === null && <button className="btn-primary" disabled={accepting} onClick={consent}>
       {accepting ? 'Saving your preference…' : 'I agree to this use of my data'}

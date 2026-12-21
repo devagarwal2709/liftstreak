@@ -51,7 +51,7 @@ router.get('/conversations/:id', wrap(async (req, res) => {
   res.json({ ...conversation, messages: conversation.messages.reverse() })
 }))
 
-async function reserveReply(tx, cap, reserve, now) {
+export async function reserveReply(tx, cap, reserve, now) {
   if (cap < reserve) return false
   const month = now.toISOString().slice(0, 7)
   const reserved = await tx.$queryRaw`
