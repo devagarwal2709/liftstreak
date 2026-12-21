@@ -50,13 +50,21 @@ small { font-size: max(12px, 0.875em); }
 .page .home-missed-notice > p { flex:1 1 20rem; margin:0; }
 .guest-save-note { margin-top:16px; max-width:46ch; }
 .atlas-credit a { text-decoration:underline; text-underline-offset:3px; }
-.anatomy-figure g[role="button"] { cursor:pointer; }
-.anatomy-figure g[role="button"]:focus-visible {
-  outline:3px solid var(--color-focus); outline-offset:3px;
+.training-effect a.amber-link {
+  display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px;
 }
-.anatomy-figure g[role="button"]:focus-visible use[data-role] {
-  stroke:var(--color-focus); stroke-width:8; stroke-dasharray:none;
+.map-controls { margin-top:8px; }
+.map-controls summary, .map-controls button {
+  min-height:44px; min-width:44px; padding:10px 8px; cursor:pointer;
+  color:var(--text); font:inherit; font-size:var(--text-sm); overflow-wrap:anywhere;
 }
+.map-controls summary { color:var(--amber); }
+.map-controls > div { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,110px),1fr)); gap:6px; }
+.map-controls button { background:var(--field-bg); border:1px solid var(--control-border); border-radius:var(--radius-md); }
+.map-controls button[aria-pressed="true"] { background:var(--amber); border-color:var(--amber); color:var(--bg); font-weight:700; }
+.map-controls :is(summary,button):focus-visible { outline:3px solid var(--color-focus); outline-offset:2px; }
+.anatomy-figure svg use[data-role] { cursor:pointer; }
+.anatomy-figure svg use[data-selected] { stroke:#fff; stroke-width:5; stroke-dasharray:none; }
 @media (max-width:540px) {
   .schedule-preview .sample-week { grid-template-columns:repeat(4,minmax(0,1fr)); }
 }
@@ -65,16 +73,16 @@ small { font-size: max(12px, 0.875em); }
 .logger-entry .exercise-preview:has(.target-preview,.basic-preview) { height:auto; min-height:96px; aspect-ratio:auto; }
 .logger-entry .target-preview { height:auto; }
 .logger-entry .target-preview svg { height:110px; }
-/* Keep both figures large enough for the smallest selectable paths. */
+/* Let each view follow the available width without extra vertical padding. */
 @media (max-width:1080px) {
   .atlas-layout { grid-template-columns:minmax(0,1fr); grid-template-areas:"heading" "side" "stage" "details"; }
   .atlas-sidebar > a { width:auto; display:inline-flex; }
   .atlas-group-list,.atlas-subgroups { display:flex; gap:var(--space-1); flex-wrap:wrap; }
   .atlas-sidebar button { width:auto; }
-  .atlas-stage .anatomy-figure svg { min-height:660px; }
+
 }
 @media (max-width:768px) {
   .muscle-map .anatomy-layout { grid-template-columns:minmax(0,1fr); }
   .anatomy-canvas { padding-inline:8px; }
-  .muscle-map .anatomy-figure svg { height:580px; max-height:none; }
+  .muscle-map .anatomy-figure svg { height:auto; aspect-ratio:1 / 2; max-height:580px; }
 }

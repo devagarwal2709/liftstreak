@@ -841,7 +841,9 @@ details > summary:hover { color: var(--amber); }
 .workout-options button { display:grid; gap:3px; justify-items:start; text-align:left; }
 .workout-options small { color:var(--text-2); }
 .workout-change-preview { padding-inline-start:20px; }
-.workout-recap { display:grid; justify-items:start; gap:8px; margin-block:18px; }
+.workout-recap { display:grid; grid-template-columns:minmax(0,1fr); overflow-wrap:anywhere; justify-items:start; gap:8px; margin-block:18px; }
+.workout-recap > *, .training-effect > * { min-width:0; max-width:100%; }
+.workout-recap .amber-link, .training-effect .amber-link { white-space:normal; overflow-wrap:anywhere; }
 .workout-recap h2 { font-size:clamp(25px,4vw,36px); }
 .workout-recap .eyebrow { margin:0; }
 .workout-plate-fields { margin-block:14px; }
@@ -1488,7 +1490,7 @@ html:has(.timer-bar.visible) { scroll-padding-bottom:155px; }
 .anatomy-figure svg [data-role="assisting"] { fill:#ad6260; stroke:#ffd0c8; stroke-width:3; stroke-dasharray:6 4; }
 .anatomy-figure svg [data-selected] { stroke:#fff; stroke-width:3; }
 .anatomy-details { display:grid; align-content:start; gap:16px; }
-.training-effect { display:grid; gap:8px; }
+.training-effect { display:grid; grid-template-columns:minmax(0,1fr); gap:8px; }
 .anatomy-key { display:flex; justify-content:center; flex-wrap:wrap; gap:8px 20px; margin-top:16px; font-size:.875rem; }
 .anatomy-key span::before { content:""; display:inline-block; width:12px; height:12px; margin-right:6px; background:#ff796c; border-radius:3px; }
 .anatomy-key span + span::before { background:#ad6260; border:1px dashed #ffd0c8; }

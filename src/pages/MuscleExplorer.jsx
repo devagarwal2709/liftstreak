@@ -93,8 +93,8 @@ export default function MuscleExplorer() {
     return () => { active = false }
   }, [query, muscle, example, attempt])
 
-  function select(value) {
-    setParams({ muscle: value }, { replace: true })
+  function select(value, view) {
+    setParams(view ? { muscle: value, side: view } : { muscle: value }, { replace: true })
   }
 
   return <Layout back="/exercises" backLabel="Library" pageClass="muscle-map-page">

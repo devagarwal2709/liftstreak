@@ -1,5 +1,5 @@
 /* Flat muscle map in the explorer: same artwork and colours as the exercise guides, bigger, and clickable. */
-.atlas-map-pair { display:flex; justify-content:center; align-items:center; gap:clamp(8px, 4vw, 72px); flex:1; padding:8px 0; }
+.atlas-map-pair { display:flex; justify-content:center; align-items:flex-start; gap:clamp(8px, 4vw, 72px); flex:1; padding:8px 0; }
 .atlas-stage .anatomy-figure { flex:0 1 340px; }
 .atlas-stage .anatomy-figure svg { height:clamp(420px, 62vh, 700px); }
 .atlas-stage .anatomy-figure figcaption { margin-top:8px; color:var(--text-2); font-size:0.875rem; }
@@ -13,7 +13,7 @@
 .atlas-picker { display:none; }
 /* Enlarge the anatomy proportionally on touch layouts. */
 @media (max-width: 860px) {
-  .atlas-stage .anatomy-figure svg { height: min(640px, calc(200vw - 80px)); }
+  .atlas-stage .anatomy-figure svg { height:auto; aspect-ratio:1 / 2; max-height:640px; }
   .atlas-map-pair { gap: 12px; }
 }
 @media (max-width:650px) {

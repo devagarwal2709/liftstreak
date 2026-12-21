@@ -1,3 +1,9 @@
+## Implementation roadmap E - Responsive UI and accessibility
+
+Front and back figures retain direct selection and offer keyboard and touch buttons under each figure. These cover chest, front and rear shoulders, biceps and abdominals, plus the other mapped regions. Selecting a rear shoulder keeps the back view. Updated the static 404, recap wrapping and exercise guide links.
+
+Checked local fixtures at 320, 375, 768 and 1440px, both reduced-motion settings and modal focus return. Added map size and keyboard checks to the walkthrough. Build, lint and 215 tests passed. Smoke audit recorded 69 measurements, zero errors and zero Axe violations. 13 warnings included simulated service failures and spacing flags on the Today notice. Retested the map and guide after the final link layout adjustment.
+
 ## Implementation roadmap D — Browser and offline reliability
 
 Guest history validates each custom record independently and leaves unreadable records untouched. Offline profile recovery checks the training fields and owner. Cached workout requests carry the account ID for server verification.

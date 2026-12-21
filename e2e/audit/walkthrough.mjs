@@ -493,6 +493,25 @@ try {
   await snap('92-explorer-routine','Choose a routine destination','Choose a saved routine and confirm, or add this exercise to the current routine draft. The builder lets you reorder exercises before logging.','.guide-workout-choice')
   await viewport(390,844)
   await snap('93-mobile-explorer','Mobile muscle explorer','Switch between Front and Back, or scroll down to use the muscle selector and exercise links.',null,'/muscles?muscle=calves','.atlas-layout')
+  for (const width of [320, 375, 768, 1440]) {
+    await viewport(width, 850)
+    for (const side of ['Front', 'Back']) {
+      if (width < 650) await page.locator('.atlas-map-views button').filter({ hasText: side }).click()
+      const controls = page.locator('.map-controls').filter({ hasText: side + ' muscles' })
+      const summary = controls.locator('summary')
+      await summary.press('Enter')
+      const targets = controls.locator('button')
+      const sizes = await targets.evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().toJSON()))
+      if (!sizes.length || sizes.some(rect => rect.width < 44 || rect.height < 44)) {
+        throw new Error(side + ' muscle target too small at ' + width)
+      }
+      const shoulder = targets.filter({ hasText: 'Shoulders' })
+      await shoulder.press('Space')
+      await page.waitForSelector('.map-controls button[aria-pressed=true]:focus-visible')
+      if (await shoulder.getAttribute('aria-pressed') !== 'true') throw new Error('Shoulder selection failed')
+      await summary.press('Enter')
+    }
+  }
   section='Navigation and recovery'
   await viewport(1440,970)
   await snap('94-missing-route','Unknown page','An unrecognised address opens this recovery page. Choose Go to Today.',null,'/page-not-found','main h1')
