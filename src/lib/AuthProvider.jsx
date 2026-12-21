@@ -48,6 +48,11 @@ export function AuthProvider({ children }) {
     } catch {}
     setUser(null)
   }
+  useEffect(() => {
+    window.addEventListener('liftstreak:session-expired', forgetSession)
+    return () => window.removeEventListener('liftstreak:session-expired', forgetSession)
+  }, [])
+
   const logout = async () => {
     await api('POST', '/auth/logout')
     forgetSession()

@@ -1,3 +1,9 @@
+## Implementation roadmap A — Authentication and security
+
+Refresh claims and replacement inserts share a transaction and account lock. Only the winner sets cookies. Recent conflicts check the shared browser session before retrying. Late 401s reuse a completed refresh. A rejected refresh clears account state while network failures preserve offline access.
+
+Local verification passed with 202 tests, lint, build and disposable PostgreSQL 18 route tests for concurrency, rollback, expiry, replay, logout and reset. Account checks passed and the new database test is wired into CI. Guest login, registration and forgot-password forms rendered at 375 and 1440px with simulated signed-out API responses. Local Git history had no tracked .env. Use .env.example only for placeholders.
+
 ## Walkthrough review F — Shared UI and accessibility
 
 Training edits and restart are together. Nutrition resets explain retained records. Account export and permanent deletion have separate sections. In-app reminders explain browser alerts. Shared controls, confirmation layouts, focus spacing and feedback motion respect narrow screens and reduced motion.

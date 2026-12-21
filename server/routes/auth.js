@@ -22,12 +22,16 @@ const newPassword = z.string()
 // Used so a wrong email takes as long to reject as a wrong password (no account-guessing by timing)
 const DUMMY_HASH = await hashPassword('not-a-real-password')
 
-// Creates a refresh token in the database and sets both cookies
-async function startSession(res, userId) {
+async function createRefreshToken(db, userId) {
   const refresh = randomToken()
-  await prisma.refreshToken.create({
+  await db.refreshToken.create({
     data: { userId, tokenHash: sha256(refresh), expiresAt: new Date(Date.now() + REFRESH_DAYS * 86400000) },
   })
+  return refresh
+}
+
+async function startSession(res, userId) {
+  const refresh = await createRefreshToken(prisma, userId)
   setAuthCookies(res, signAccess(userId), refresh)
 }
 
@@ -59,7 +63,7 @@ router.post('/refresh', wrap(async (req, res) => {
   if (!raw) return fail(res, 401, 'UNAUTHORIZED', 'Please log in')
 
   const record = await prisma.refreshToken.findUnique({ where: { tokenHash: sha256(raw) } })
-  if (!record || record.expiresAt < new Date()) {
+  if (!record || record.expiresAt <= new Date()) {
     clearAuthCookies(res)
     return fail(res, 401, 'UNAUTHORIZED', 'Please log in')
   }
@@ -67,14 +71,27 @@ router.post('/refresh', wrap(async (req, res) => {
     // An already-used token came back. A few seconds late = two tabs racing, so just refuse.
     // Much later = possibly stolen, so end every session for this user.
     if (Date.now() - record.revokedAt.getTime() > 10000) {
-      await prisma.refreshToken.updateMany({ where: { userId: record.userId, revokedAt: null }, data: { revokedAt: new Date() } })
+      await writeAccount(record.userId, tx => tx.refreshToken.updateMany({ where: { userId: record.userId, revokedAt: null }, data: { revokedAt: new Date() } }))
       clearAuthCookies(res)
+    } else {
+      return fail(res, 401, 'REFRESH_CONFLICT', 'Session changed')
     }
     return fail(res, 401, 'UNAUTHORIZED', 'Please log in')
   }
 
-  await prisma.refreshToken.update({ where: { id: record.id }, data: { revokedAt: new Date() } })
-  await startSession(res, record.userId)
+  // Share the account lock with password resets. A stale read cannot win twice.
+  const replacement = await writeAccount(record.userId, async tx => {
+    const now = new Date()
+    const claimed = await tx.refreshToken.updateMany({
+      where: { id: record.id, revokedAt: null, expiresAt: { gt: now } },
+      data: { revokedAt: now },
+    })
+    if (claimed.count !== 1) return null
+    return createRefreshToken(tx, record.userId)
+  })
+  // A losing tab must not overwrite the winner's cookies.
+  if (!replacement) return fail(res, 401, 'REFRESH_CONFLICT', 'Session changed')
+  setAuthCookies(res, signAccess(record.userId), replacement)
   res.json({ ok: true })
 }))
 

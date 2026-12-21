@@ -55,7 +55,9 @@ jobs:
         env:
           JWT_SECRET: ci-account-test
           GYMFORGE_TEST_DATABASE: disposable
-        run: node scripts/check-account-controls.js
+        run: |
+          node scripts/check-account-controls.js
+          node scripts/check-refresh.js
       - name: Restore an independent copy and verify a saved account
         env:
           PG_CONTAINER: ${{ job.services.postgres.id }}
