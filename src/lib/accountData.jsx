@@ -1,7 +1,7 @@
 import { createContext, Fragment, useCallback, useContext, useMemo, useEffect, useState } from 'react'
 import { customSessions, combineDays } from './customSessions.js'
 import { guestCustom, guestCustomEntries } from './customWorkoutData.js'
-import { offlineData } from './offlineWorkout.js'
+import { offlineData, cacheWorkoutProfile, readWorkoutProfile } from './offlineWorkout.js'
 import { SPLITS } from '../data.js'
 import { librarySlug } from '../data/workoutExercises.js'
 import { useAuth } from './AuthProvider.jsx'
@@ -271,14 +271,14 @@ const serverData = {
     const result = save ? await api('POST', '/diet-plans/generate', { date }) : await api('GET', '/diet-plans/current?date=' + date)
     return result.plan
   },
-  async getPlan() {
-    const result = await api('GET', '/plans/current')
-    return result.needsGeneration ? (await api('POST', '/plans/generate', { date: dateKey() })).plan : result.plan
+  async getPlan(_profile, _favourites, owner) {
+    const result = await api('GET', '/plans/current', undefined, owner)
+    return result.needsGeneration ? (await api('POST', '/plans/generate', { date: dateKey() }, owner)).plan : result.plan
   },
-  async loadWorkout(date) {
-    const { sessions } = await api('GET', `/sessions?from=${date}&to=${date}`)
+  async loadWorkout(date, _profile, _favourites, owner) {
+    const { sessions } = await api('GET', `/sessions?from=${date}&to=${date}`, undefined, owner)
     if (sessions[0]) return serverWorkout(sessions[0])
-    const plan = await serverData.getPlan()
+    const plan = await serverData.getPlan(undefined, undefined, owner)
     return serverWorkout(null, scheduledWorkout(plan, date), plan)
   },
   async saveSet(date, session, id, index, { done, weight, reps, rpe }, owner) {
@@ -371,22 +371,22 @@ function AccountData({ children, loading, user }) {
   const reload = useCallback(async (cachedAccount = null) => {
     setError('')
     try {
-      const account = user && cachedAccount?.user?.id === user.id ? cachedAccount : api('GET', '/me')
-      const [me, favourites] = await Promise.all([account, api('GET', '/exercises/favourites')])
+      const account = user && cachedAccount?.user?.id === user.id ? cachedAccount : api('GET', '/me', undefined, user?.id)
+      const [me, favourites] = await Promise.all([account, api('GET', '/exercises/favourites', undefined, user?.id)])
       let pendingImport = null
       if (me.canImport) {
         try { pendingImport = getBrowserImport() } catch { setNotice('Browser data could not be read for import.') }
       }
-      const { unit, days, experience, goal, equipment, planStartDate } = me.profile ?? {}
-      sessionStorage.setItem('gf-offline-workout-profile', JSON.stringify({ owner: me.user.id, unit, days, experience, goal, equipment, planStartDate }))
+      if (me.user.id !== user.id) throw new Error('Account changed. Refresh to continue.')
+      cacheWorkoutProfile(user.id, me.profile)
       setSnapshot({
         profile: profileView(me.profile),
         favourites: favourites.slugs,
         pendingImport,
       })
     } catch (err) {
-      const cached = JSON.parse(sessionStorage.getItem('gf-offline-workout-profile') || 'null')
-      if (err instanceof TypeError && cached?.owner === user?.id) {
+      const cached = err instanceof TypeError ? readWorkoutProfile(user?.id) : null
+      if (cached) {
         setSnapshot({ profile: cached, favourites: [], pendingImport: null })
         setNotice('Offline. Your saved workout is available on this device.')
       } else setError(err.message)

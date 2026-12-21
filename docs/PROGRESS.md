@@ -1,3 +1,9 @@
+## Implementation roadmap D — Browser and offline reliability
+
+Guest history validates each custom record independently and leaves unreadable records untouched. Offline profile recovery checks the training fields and owner. Cached workout requests carry the account ID for server verification.
+
+215 unit tests, production build, syntax check and offline Chromium audit passed. The audit uses real IndexedDB with a simulated server for offline refresh, reconnect, lost responses, repeated sync, owner isolation and account cleanup. Reviewed the server upsert by session, exercise and set number. No live database writes or migration.
+
 ## Implementation roadmap C — Workout progression
 
 Scheduled sessions now support rep guidance for null loads and load guidance for weighted sets. Two comparable upper-target sessions at manageable effort prompt a voluntary variation review. Coach and workout cards distinguish the modes. Custom logs contribute records only.

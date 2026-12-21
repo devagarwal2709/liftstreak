@@ -1,3 +1,5 @@
+import { validDateKey } from './displayDate.js'
+
 const prefix = 'gf_custom_workout_'
 export const customDraftKey = owner => 'gf-routine-draft-' + owner
 
@@ -12,13 +14,57 @@ export function appendWorkoutExercise(exercises, exercise) {
   return [...exercises, exercise]
 }
 
-export function guestCustomEntries() {
-  const rows = []
-  for (let i=0; i<localStorage.length; i++) {
-    const key = localStorage.key(i)
-    if (key?.startsWith(prefix)) rows.push(JSON.parse(localStorage.getItem(key)))
+// Mirror the custom-workout API without loading its server schema into the app.
+const object = value => value !== null && typeof value === 'object' && !Array.isArray(value)
+const text = (value, max) => typeof value === 'string' && value.trim().length > 0 && value.length <= max
+const uuid = value => typeof value === 'string' && /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(value)
+const modes = { reps: ['reps'], weight: ['reps', 'weightKg'], time: ['seconds'], distance: ['seconds', 'distanceKm'] }
+
+function movement(value) {
+  return object(value) && text(value.slug, 200) && text(value.name, 100) &&
+    typeof value.mode === 'string' && Object.hasOwn(modes, value.mode) &&
+    (value.primary === undefined || (Array.isArray(value.primary) && value.primary.length <= 12 &&
+      value.primary.every(label => text(label, 60))))
+}
+
+function validEntry(row, key) {
+  if (!object(row) || !uuid(row.id) || key !== prefix + row.id || typeof row.date !== 'string' ||
+      !validDateKey(row.date) || !object(row.payload)) return false
+  const p = row.payload
+  switch (row.kind) {
+    case 'movement': return movement(p)
+    case 'routine': return text(p.name, 100) && Array.isArray(p.exercises) &&
+      p.exercises.length > 0 && p.exercises.length <= 40 && p.exercises.every(movement)
+    case 'credit': return uuid(p.sessionId)
+    case 'set': {
+      if (!uuid(p.sessionId) || !text(p.sessionName, 100) || !movement(p.exercise) ||
+          !Number.isSafeInteger(p.loggedAt) || p.loggedAt < 0) return false
+      const checks = {
+        reps: Number.isInteger(p.reps) && p.reps >= 1 && p.reps <= 10000,
+        weightKg: Number.isFinite(p.weightKg) && p.weightKg >= 0 && p.weightKg <= 2000,
+        seconds: Number.isInteger(p.seconds) && p.seconds >= 1 && p.seconds <= 86400,
+        distanceKm: Number.isFinite(p.distanceKm) && p.distanceKm > 0 && p.distanceKm <= 1000,
+      }
+      return Object.keys(checks).every(field => modes[p.exercise.mode].includes(field) ? checks[field] : !(field in p))
+    }
+    default: return false
   }
-  return rows
+}
+
+function readEntry(key) {
+  try {
+    const row = JSON.parse(localStorage.getItem(key))
+    return validEntry(row, key) ? row : null
+  } catch { return null }
+}
+
+export function guestCustomEntries() {
+  const keys = []
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i)
+    if (key?.startsWith(prefix)) keys.push(key)
+  }
+  return keys.map(readEntry).filter(Boolean)
 }
 
 export const guestCustom = {
@@ -30,7 +76,7 @@ export const guestCustom = {
     return this.saveCustom(row)
   },
   async addRoutineExercise(row, exercise) {
-    const saved = JSON.parse(localStorage.getItem(prefix + row.id) ?? 'null')
+    const saved = readEntry(prefix + row.id)
     if (saved?.kind !== 'routine') throw new Error('This routine was already removed.')
     return this.saveCustom({
       ...saved, payload: { ...saved.payload, exercises: appendWorkoutExercise(saved.payload.exercises, exercise) },

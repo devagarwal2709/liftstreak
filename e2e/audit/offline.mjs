@@ -106,4 +106,59 @@ try {
   await pause(140)
   await shot('88-sync-complete')
   assert.equal(session.sets.length, 2, 'Reconnect must append exactly one queued set')
+
+  // Real IndexedDB in a separate, disposable browser context. Simulate a committed
+  // write whose acknowledgement never reaches the client.
+  const sandbox = await browser.newPage({ serviceWorkers: 'block' })
+  await sandbox.route(url + '/**', route => {
+    const path = new URL(route.request().url()).pathname
+    if (['/offlineWorkout.js', '/displayDate.js'].includes(path)) {
+      return route.fulfill({ path: 'src/lib' + path, contentType: 'text/javascript' })
+    }
+    return route.fulfill({ contentType: 'text/html', body: '<title>Queue test</title>' })
+  })
+  await sandbox.goto(url)
+  const results = await sandbox.evaluate(async () => {
+    const { offlineData, clearOffline } = await import('/offlineWorkout.js')
+    const date = '2026-12-01'
+    const view = { id: 'session', entries: { Pushups: { sets: [{ id: 'one' }, { id: 'two' }] } } }
+    const writes = []
+    let online = true
+    const server = {
+      async saveSet(day, workout, slug, index, patch, owner) {
+        if (!online) throw new TypeError('Offline')
+        writes.push([owner, day, workout.id, slug, index, workout.entries[slug].sets[index].id, patch.reps])
+        if (writes.length === 2) throw new TypeError('Lost response')
+        return workout
+      },
+      async loadWorkout() { throw new TypeError('Offline') },
+    }
+    const client = owner => offlineData(server, owner, () => {})
+    const log = (owner, index) => client(owner).saveSet(date, view, 'Pushups', index, { done: true, reps: 10 })
+    await log('a', 0)
+    await client('a').sync()
+    const onlineCount = writes.length
+    const lost = await log('a', 1)
+    await client('b').sync()
+    const afterSwitch = writes.length
+    await client('a').sync()
+    await client('a').sync()
+    online = false
+    await log('a', 0)
+    await log('b', 0)
+    await clearOffline('a')
+    const cleared = await client('a').loadWorkout(date).then(() => false, () => true)
+    const otherPending = (await client('b').loadWorkout(date)).syncPending
+    online = true
+    await client('a').sync()
+    await client('b').sync()
+    return { onlineCount, pending: lost.syncPending, afterSwitch, writes, cleared, otherPending }
+  })
+  assert.equal(results.onlineCount, 1)
+  assert.equal(results.pending, true)
+  assert.equal(results.afterSwitch, 2)
+  assert.deepEqual(results.writes[1], results.writes[2], 'Retry must address the same server upsert slot')
+  assert.deepEqual(results.writes.map(write => write[0]), ['a', 'a', 'a', 'b'])
+  assert.equal(results.cleared, true)
+  assert.equal(results.otherPending, true)
 } finally { await browser.close();server.closeAllConnections();server.close() }

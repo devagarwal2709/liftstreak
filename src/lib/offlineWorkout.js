@@ -1,3 +1,34 @@
+import { validDateKey } from './displayDate.js'
+
+const profileKey = 'gf-offline-workout-profile'
+
+export function cacheWorkoutProfile(owner, profile) {
+  try {
+    if (!profile) return sessionStorage.removeItem(profileKey)
+    const { unit, days, experience, goal, equipment, planStartDate } = profile
+    sessionStorage.setItem(profileKey, JSON.stringify({ owner, unit, days, experience, goal, equipment, planStartDate }))
+  } catch { /* Browser storage is optional while connected. */ }
+}
+
+export function readWorkoutProfile(owner) {
+  if (!owner) return null
+  try {
+    const cached = JSON.parse(sessionStorage.getItem(profileKey))
+    if (cached && typeof cached.owner === 'string' && cached.owner !== owner) return null
+    if (cached?.owner === owner && ['kg', 'lbs'].includes(cached.unit) &&
+        ['3', '4', '5', '6'].includes(cached.days) &&
+        ['never', 'under_6mo', 'over_6mo'].includes(cached.experience) &&
+        ['build_muscle', 'get_stronger', 'lose_fat'].includes(cached.goal) &&
+        ['home_gym', 'full_gym', 'bodyweight'].includes(cached.equipment) &&
+        (cached.planStartDate == null || validDateKey(cached.planStartDate))) {
+      const { unit, days, experience, goal, equipment, planStartDate } = cached
+      return { unit, days, experience, goal, equipment, planStartDate }
+    }
+  } catch { /* Fall through to the normal connection error. */ }
+  try { sessionStorage.removeItem(profileKey) } catch {}
+  return null
+}
+
 // Each transaction is durable before the UI reports an offline save.
 let database
 function open() {
@@ -137,7 +168,7 @@ export function offlineData(server, owner, notice) {
         const rows = (await pending()).filter(row => !row.custom && row.date === date)
         if (rows.length) return { ...rows.at(-1).view, syncPending: true }
         try {
-          const session = await server.loadWorkout(date)
+          const session = await server.loadWorkout(date, undefined, undefined, owner)
           await save(date, session)
           return session
         } catch (err) {
@@ -167,7 +198,7 @@ export function offlineData(server, owner, notice) {
     },
     async resetWorkout(date,session,count) { return locked(async()=>{
       await drain()
-      const current=await server.loadWorkout(date)
+      const current=await server.loadWorkout(date, undefined, undefined, owner)
       if(current.adjustmentVersion!==session.adjustmentVersion)throw new Error('Refresh before resetting this workout.')
       const cleared=await server.resetWorkout(date,current,count,owner)
       await save(date,cleared)
