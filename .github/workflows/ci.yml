@@ -80,7 +80,7 @@ jobs:
           node scripts/check-deployment.js
       - name: Upload audit evidence on failure
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: liftstreak-smoke-report
           path: e2e/audit/report/
