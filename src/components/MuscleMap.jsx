@@ -5,15 +5,17 @@ import { Link } from 'react-router-dom'
 import { regions } from '../data/exerciseAnatomy.js'
 
 const effects = {
+  'calves-back': 'Raise the heel as you press through the ball of the foot.',
+  'forearms-front': 'Help hold the weight and steady the wrist.',
   chest: 'Brings the upper arm across the chest during pressing.',
   deltoids: 'Help move the upper arm forward during pressing.',
-  triceps: 'Straighten the elbow as you press.',
+  triceps: 'Straighten the elbow during presses and extensions.',
   quads: 'Straighten the knees as you rise.',
   glutes: 'Extend the hips as you stand.',
   hamstrings: 'Assist hip extension during the lift.',
   erectors: 'Help keep the trunk steady under load.',
   lats: 'Draw the upper arms toward the torso during a pull.',
-  biceps: 'Bend the elbows during a pull.',
+  biceps: 'Bend the elbows during pulls and curls.',
   traps: 'Help control the shoulder blades during a pull.',
   abs: 'Flex the trunk or brace it during a hold.',
   obliques: 'Brace the sides of the trunk and resist rotation.',

@@ -6,7 +6,7 @@ import { planGuides } from '../data/planGuides.js'
 import { exerciseAnatomy } from '../data/exerciseAnatomy.js'
 
 const eligible = catalogue.filter(ex => planGuides[ex.slug] && exerciseAnatomy[ex.slug]?.[0].length)
-export const PLAN_VERSION = 3
+export const PLAN_VERSION = 4
 export const plannedExercises = new Map(catalogue.map(exercise => [exercise.slug, exercise]))
 const equipment = {
   bodyweight: ['body only', 'none'],
@@ -35,7 +35,7 @@ const templates = {
   upper: [['horizontalPush', 'horizontalPull', 'verticalPush', 'verticalPull', 'core'], ['verticalPull', 'horizontalPush', 'horizontalPull', 'verticalPush', 'core']],
   lower: [['squat', 'hinge', 'core', 'accessory'], ['hinge', 'squat', 'core', 'accessory']],
   push: [['horizontalPush', 'verticalPush', 'core', 'accessory'], ['verticalPush', 'horizontalPush', 'core', 'accessory']],
-  pull: [['horizontalPull', 'verticalPull', 'hinge', 'core'], ['verticalPull', 'horizontalPull', 'hinge', 'core']],
+  pull: [['horizontalPull', 'verticalPull', 'hinge', 'accessory', 'core'], ['verticalPull', 'horizontalPull', 'hinge', 'accessory', 'core']],
   legs: [['squat', 'hinge', 'core', 'accessory'], ['hinge', 'squat', 'core', 'accessory']],
 }
 const accessoryMuscles = { legs: ['calves'], lower: ['calves'], push: ['shoulders', 'triceps'], pull: ['biceps'] }
@@ -73,6 +73,8 @@ export function planInputs(profile, favourites = []) {
 }
 
 function allowed(exercise, input) {
+  if (input.restricted && (!input.omit.length || exercise.pattern === 'accessory')) return false
+  if (input.omit.includes(exercise.pattern)) return false
   return equipment[input.equipment]?.includes(exercise.equipment) &&
     (input.equipment === 'full_gym' || !pullupBar.has(exercise.slug)) &&
     (input.equipment !== 'bodyweight' || !benchOrChair.has(exercise.slug)) &&
@@ -105,40 +107,51 @@ export function generatePlan(input) {
   const minutes = input.minutes
   const limit = minutes <= 20 ? 2 : minutes <= 30 ? 3 : minutes <= 45 ? 4 : 5
   const uses = new Map()
-  const candidates = eligible.filter(e => allowed(e, input) && !input.omit.includes(e.pattern) && (!limited || e.pattern !== 'accessory'))
+  const candidates = eligible.filter(e => allowed(e, input))
+  const missing = new Set()
+  const short = []
+  let trainingIndex = 0
   const days = split.schedule.map((label, index) => {
     if (label === 'Rest' || paused) return { index, name: 'Rest', exercises: [] }
+    const weekday = input.weekdays?.[trainingIndex++] ?? index
     const session = split.sessions.find(([day]) => day.startsWith(DAYS[index]))
     const variant = label === 'Full Body' && index === 4 ? 2 : session[1].endsWith(' B') ? 1 : 0
     const kind = label === 'Full Body' ? 'full' : label.toLowerCase()
-    // Without a pull-up bar or weights, use short full-body sessions for the requested days.
     const slots = bodyweight ? templates.full[index % templates.full.length] : templates[kind][variant]
     const exercises = []
     const trained = new Set()
     for (const slot of slots) {
+      if (input.omit.includes(slot)) continue
       const choices = candidates.filter(e => e.pattern === slot &&
         (slot !== 'accessory' || e.primary.some(muscle => accessoryMuscles[kind]?.includes(muscle))))
-      const score = e => (input.favourites.includes(e.slug) ? 3 : 0) -
-        (uses.get(e.slug) ?? 0) * 2 + e.primary.filter(muscle => !trained.has(muscle)).length -
-        (e.level === 'beginner' ? 0 : 1) +
-        (slot !== 'core' && input.equipment !== 'bodyweight' && !['body only', 'none'].includes(e.equipment) ? 2 : 0)
-      choices.sort((a, b) => score(b) - score(a))
-      const choice = choices[0]
-      if (!choice) continue
-      uses.set(choice.slug, (uses.get(choice.slug) ?? 0) + 1)
-      choice.primary.forEach(muscle => trained.add(muscle))
-      exercises.push(prescription(choice, input, input.favourites.includes(choice.slug)))
+      if (!choices.length) {
+        if (slot !== 'accessory') missing.add(movement[slot][0].toLowerCase())
+        continue
+      }
+      // Count the actual replacement, not the lift that it displaced.
+      const options = choices.map(original => {
+        const target = choices.find(other => other.slug === input.swaps?.[original.slug])
+        const reason = target && alternativeReason(original, target)
+        const exercise = reason ? target : original
+        const favourite = input.favourites.includes(original.slug) || input.favourites.includes(exercise.slug)
+        const weighted = !['body only', 'none'].includes(exercise.equipment)
+        const score = (reason ? 6 : 0) + (favourite ? 4 : 0) +
+          (weighted && slot !== 'core' ? 2 : 0) + (exercise.level === 'beginner' ? 1 : 0)
+        return { exercise, reason, score, uses: uses.get(exercise.slug) ?? 0,
+          coverage: exercise.primary.filter(muscle => !trained.has(muscle)).length }
+      })
+      options.sort((a, b) => a.uses - b.uses || b.coverage - a.coverage || b.score - a.score ||
+        (a.exercise.slug < b.exercise.slug ? -1 : a.exercise.slug > b.exercise.slug ? 1 : 0))
+      const { exercise, reason, uses: count } = options[0]
+      uses.set(exercise.slug, count + 1)
+      exercise.primary.forEach(muscle => trained.add(muscle))
+      const lift = prescription(exercise, input, input.favourites.includes(exercise.slug))
+      if (reason) lift.reason = 'Your saved alternative. ' + reason
+      exercises.push(lift)
       if (exercises.length >= limit) break
     }
-    const used = new Set(exercises.map(exercise => exercise.id))
-    const preferred = exercises.map(exercise => {
-      const alternative = candidates.find(candidate => candidate.slug === input.swaps?.[exercise.id])
-      if (!alternative || used.has(alternative.slug) || !alternativeReason(plannedExercises.get(exercise.id), alternative)) return exercise
-      used.add(alternative.slug)
-      const replacement = prescription(alternative, input, false)
-      return { ...replacement, reason: 'Your saved alternative. ' + alternativeReason(plannedExercises.get(exercise.id), alternative) }
-    })
-    return { index, name: preferred.length ? bodyweight ? 'Bodyweight full body' : session[1] : 'Rest', exercises: preferred }
+    if (exercises.length < Math.min(3, limit)) short.push(DAYS[weekday])
+    return { index, name: exercises.length ? bodyweight ? 'Bodyweight full body' : session[1] : 'Rest', exercises }
   })
   const reasons = [
     input.days + ' selected days per week · up to ' + minutes + ' minutes per workout.',
@@ -148,8 +161,13 @@ export function generatePlan(input) {
   if (limited) reasons.push(paused
     ? 'LiftStreak couldn’t match your injury note to movements it can exclude. Ask a qualified professional which movements to avoid before starting a plan.'
     : 'Excluded movement patterns: ' + input.omit.map(pattern=>movement[pattern][0]).join(', ') + '. Ask a qualified professional which exercises suit you before training around an injury.')
-  const training = days.filter(day => day.exercises.length)
-  const schedule = input.weekdays?.length === training.length ? days.map(({ index }) => {
+  if (missing.size) reasons.push('Coverage: No suitable exercise for ' + [...missing].join(', ') + ' with your current setup.')
+  if (bodyweight && !paused && !missing.size) reasons.push('Coverage: Pulling exercises need a bar or weights. They are left out of this plan.')
+  if (short.length) {
+    reasons.push('Coverage: Limited exercise selection on ' + short.join(', ') + '. Check your equipment and restrictions.')
+  }
+  const training = days.filter(day => split.schedule[day.index] !== 'Rest')
+  const schedule = input.weekdays?.length === Number(input.days) ? days.map(({ index }) => {
     const position = input.weekdays.indexOf(index)
     return position < 0 ? { index, name: 'Rest', exercises: [] } : { ...training[position], index }
   }) : days
@@ -204,9 +222,12 @@ export function catalogueTag(exercise) {
 }
 
 export function alternativeReason(from, to) {
-  if (from.slug === to.slug || from.pattern !== to.pattern || to.level !== 'beginner') return null
-  if (from.pattern === 'accessory' && !from.primary.some(muscle => to.primary.includes(muscle))) return null
-  if (pullupBar.has(to.slug)) return null
+  if (!from || !to || from.slug === to.slug || from.pattern !== to.pattern) return null
+  if (!eligible.includes(to)) return null
+  const primary = exerciseAnatomy[from.slug]?.[0] ?? []
+  if (!from.primary.some(muscle => to.primary.includes(muscle)) &&
+      !primary.some(region => exerciseAnatomy[to.slug][0].includes(region))) return null
+  if (pullupBar.has(to.slug) || (to.level !== 'beginner' && from.level === 'beginner')) return null
   return 'Same ' + movement[from.pattern][0].toLowerCase() + ' pattern. Uses ' + to.equipment + '.'
 }
 

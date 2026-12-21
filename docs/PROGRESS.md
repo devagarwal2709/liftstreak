@@ -1,3 +1,9 @@
+## Implementation roadmap B — Workout plan coverage
+
+Expanded eligible movements from 12 to 37 of 67. Version 4 balances patterns and weekly variety, checks swaps before saving future preferences and flags limited coverage. See PLAN-COVERAGE.md for sources. Independent instructor review remains pending.
+
+Verified 432 profile combinations and six-day guest plan layouts at 375 and 1440 pixels for all three equipment choices. No database migration.
+
 ## Implementation roadmap A — Authentication and security
 
 Refresh claims and replacement inserts share a transaction and account lock. Only the winner sets cookies. Recent conflicts check the shared browser session before retrying. Late 401s reuse a completed refresh. A rejected refresh clears account state while network failures preserve offline access.

@@ -11,6 +11,10 @@ for (const [slug, source] of Object.entries(planGuides)) {
   const candidate = pool.find(item => item.slug === slug)
   const mapping = exerciseAnatomy[slug]
   if (!entry?.instructions?.length || !candidate?.pattern || candidate.equipment !== entry.equipment ||
+      candidate.name !== entry.name || candidate.level !== entry.level ||
+      JSON.stringify(candidate.primary) !== JSON.stringify(entry.primary) ||
+      JSON.stringify(candidate.secondary) !== JSON.stringify(entry.secondary) ||
+      new Set(mapping?.flat()).size !== mapping?.flat().length ||
       !mapping?.[0]?.length || new URL(source).protocol !== 'https:') {
     throw new Error('Incomplete plan guide for ' + slug)
   }

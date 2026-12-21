@@ -39,6 +39,7 @@ export function adjustWorkout(session, sets, action, profile) {
   }
   const original = exercises.find(exercise => exercise.id === action.from)
   if (!original || original.timed) return { error: 'Choose an exercise from this workout.' }
+  if (exercises.some(exercise => exercise.id === action.to)) return { error: 'This exercise is already in your workout.' }
   const replacement = workoutReplacement(original, action.to, profile)
   if (!replacement) return { error: 'This alternative does not fit your current workout preferences.' }
   const swapPreference = action.scope === 'future' || action.scope === 'both' ? { [original.id]: replacement.id } : null
@@ -48,7 +49,6 @@ export function adjustWorkout(session, sets, action, profile) {
     }
   }
   if (action.scope === 'future') return { prescription, skipped, swapPreference }
-  if (exercises.some(exercise => exercise.id === action.to)) return { error: 'This exercise is already in your workout.' }
   const kept = Math.max(0, ...sets.filter(set => set.exerciseSlug === original.id && set.done).map(set => set.setNumber))
   if (kept >= original.sets) return { error: 'There are no remaining sets of this exercise to swap.' }
   if (kept && exercises.length >= 8) return { error: 'This workout already has eight exercises. You can still save a swap for future workouts.' }

@@ -12,7 +12,7 @@ import { guestMeals, accountMeals } from './mealData.js'
 import { api } from './api.js'
 import { keepAdaptiveMaintenance, NUTRITION_FIELDS, nutritionTargets } from './nutrition.js'
 import { fetchExercises } from './library.js'
-import { generatePlan, hasTrainingProfile, legacyWorkout, planInputs, scheduledWorkout, workoutComplete } from './workoutPlan.js'
+import { PLAN_VERSION, generatePlan, hasTrainingProfile, legacyWorkout, planInputs, scheduledWorkout, workoutComplete } from './workoutPlan.js'
 import { adjustWorkout } from './workoutAdjustments.js'
 import { progressWindow, workoutProgress } from './workoutProgress.js'
 import {
@@ -168,7 +168,7 @@ const guestData = {
   async getPlan(profile, favourites) {
     const plan = hasTrainingProfile(profile) ? generatePlan(planInputs(profile, favourites)) : null
     rememberSchedule(plan)
-    return plan && guestWeekPlan({...plan,version:JSON.stringify(planInputs(profile,favourites))},profile)
+    return plan && guestWeekPlan({...plan,version:JSON.stringify([PLAN_VERSION,planInputs(profile,favourites)])},profile)
   },
   async loadWorkout(date, profile, favourites) {
     const saved = read(sessionKey(date))

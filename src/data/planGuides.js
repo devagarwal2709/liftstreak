@@ -1,5 +1,7 @@
 // Publisher-hosted demonstrations checked against the corresponding catalogue variants.
 const ace = 'https://www.acefitness.org/resources/everyone/exercise-library/'
+const strengthLog = 'https://www.strengthlog.com/'
+const muscleStrength = 'https://www.muscleandstrength.com/exercises/'
 export const planGuides = {
   Bodyweight_Squat: 'https://www.crossfit.com/essentials/the-air-squat',
   'One-Arm_Dumbbell_Row': ace + '126/single-arm-row/',
@@ -13,4 +15,29 @@ export const planGuides = {
   Barbell_Deadlift: 'https://www.crossfit.com/essentials/the-deadlift-crossfit-foundational-movement',
   Pullups: 'https://www.crossfit.com/essentials/the-strict-pull-up',
   'Barbell_Bench_Press_-_Medium_Grip': ace + '5/chest-press/',
+  'Dumbbell_Squat': strengthLog + 'dumbbell-squat/',
+  'Dumbbell_Lunges': strengthLog + 'dumbbell-lunge/',
+  'Leg_Press': strengthLog + 'leg-press/',
+  'Bodyweight_Walking_Lunge': muscleStrength + 'bodyweight-walking-lunge.html',
+  'Dumbbell_Rear_Lunge': strengthLog + 'reverse-dumbbell-lunge/',
+  'Stiff-Legged_Dumbbell_Deadlift': muscleStrength + 'dumbbell-stiff-leg-deadlift.html',
+  'Romanian_Deadlift': strengthLog + 'romanian-deadlift/',
+  'Barbell_Hip_Thrust': strengthLog + 'hip-thrust/',
+  'Dumbbell_Bench_Press': strengthLog + 'dumbbell-chest-press/',
+  'Machine_Bench_Press': strengthLog + 'machine-chest-press/',
+  'Push-Up_Wide': 'https://www.muscleandstrength.com/node/3832',
+  'Bent_Over_Two-Dumbbell_Row': muscleStrength + 'bent-over-dumbbell-row.html',
+  'Bent_Over_Barbell_Row': strengthLog + 'barbell-row/',
+  'Seated_Cable_Rows': strengthLog + 'cable-close-grip-seated-row/',
+  'Dumbbell_Shoulder_Press': strengthLog + 'seated-dumbbell-shoulder-press/',
+  'Leverage_Shoulder_Press': strengthLog + 'machine-shoulder-press/',
+  'Wide-Grip_Lat_Pulldown': strengthLog + 'lat-pulldown-with-pronated-grip/',
+  'One_Arm_Lat_Pulldown': strengthLog + 'one-handed-lat-pulldown/',
+  'Dead_Bug': strengthLog + 'dead-bugs/',
+  'Cable_Crunch': strengthLog + 'cable-crunch/',
+  'Seated_Calf_Raise': muscleStrength + 'seated-calf-raise.html',
+  'Hammer_Curls': strengthLog + 'hammer-curl/',
+  'Dumbbell_Bicep_Curl': strengthLog + 'dumbbell-curl/',
+  'Barbell_Curl': strengthLog + 'barbell-curl/',
+  'Tricep_Dumbbell_Kickback': muscleStrength + 'bent-over-dumbbell-kickback.html',
 }

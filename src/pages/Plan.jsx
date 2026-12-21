@@ -53,6 +53,7 @@ export default function Plan() {
   const todaysRecord = history?.find(session => session.date === today)
   const status = scheduledSessionStatus(todaysRecord)
   const todayIdx = dayIndex(today)
+  const coverage = plan.reasons.filter(reason => reason.startsWith('Coverage: '))
   const displayedDays=currentWeekDays(plan,today)
   const sessions = displayedDays.filter(day => day.exercises.length)
   const recap = status === 'Completed' || status === 'Finished early'
@@ -80,6 +81,10 @@ export default function Plan() {
         {historyError} <button className="amber-link" onClick={() => { setHistoryError(''); setRetry(value => value + 1) }}>Try again</button>
       </p>}
 
+      {coverage.length > 0 && <aside className="notice" aria-label="Plan coverage">
+        <strong>Plan limits</strong>
+        {coverage.map(reason => <p key={reason}>{reason.slice('Coverage: '.length)}</p>)}
+      </aside>}
       <section className="plan-schedule" aria-labelledby="plan-schedule-title">
         <h2 className="section-heading" id="plan-schedule-title">This week</h2>
         <TrainingWeek days={displayedDays} today={today} history={historyError ? null : history} start={p.planStartDate} />
@@ -109,7 +114,7 @@ export default function Plan() {
         </div>
         {plan.reasons.length > 0 && <details className="plan-reasons">
           <summary>Why this plan?</summary>
-          {plan.reasons.map(reason => <p className="muted" key={reason}>{reason}</p>)}
+          {plan.reasons.filter(reason => !coverage.includes(reason)).map(reason => <p className="muted" key={reason}>{reason}</p>)}
         </details>}
       </section>
 
