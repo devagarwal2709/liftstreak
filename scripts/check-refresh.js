@@ -76,6 +76,11 @@ try {
   assert.equal(await active(), 0)
 
   const beforeReset = await login()
+  const stale = randomToken()
+  await prisma.passwordReset.create({ data: { userId, tokenHash: sha256(stale), expiresAt: new Date(0) } })
+  const rejected = await post('/reset', '', { token: stale, password: 'New1' + randomToken() })
+  assert.equal(rejected.status, 400)
+  assert.equal((await rejected.json()).error.code, 'INVALID_TOKEN')
   const token = randomToken()
   await prisma.passwordReset.create({ data: { userId, tokenHash: sha256(token), expiresAt: new Date(Date.now() + 60000) } })
   assert.equal((await post('/reset', '', { token, password: 'New1' + randomToken() })).status, 200)

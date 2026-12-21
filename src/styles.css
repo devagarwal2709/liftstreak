@@ -916,6 +916,7 @@ body:has(.timer-bar.visible) { padding-bottom:132px; }
 .meal-pantry { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr)); gap:6px; }
 label.meal-check { display:flex; align-items:center; gap:10px; padding-block:6px; min-height:44px; cursor:pointer; }
 .auth-form .privacy-consent { display:block; min-height:44px; cursor:pointer; }
+.privacy-consent a, .meal-extra small a { display:inline-block; min-height:24px; line-height:24px; }
 .privacy-consent a { text-decoration:underline; text-underline-offset:3px; }
 .meal-check input { width:1rem; min-width:1rem; height:1rem; }
 .diet-week .shopping-checklist { list-style:none; padding-inline-start:0; }
@@ -1457,6 +1458,8 @@ html:has(.timer-bar.visible) { scroll-padding-bottom:155px; }
     position:sticky; top:86px; z-index:1; padding-block:var(--space-2); background:var(--surface);
   }
 }
+/* Keep long food forms clear of the pinned meal selector. */
+.diary-quick-add:has(.meal-portion, details[open]) .meal-destination { position:static; }
 /* Workflow repair Batch 5: history results and preferences */
 .history-chart-grid { display:grid; align-items:start; gap:var(--space-4); }
 .history-chart-grid > * { min-width:0; }

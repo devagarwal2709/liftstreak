@@ -19,8 +19,14 @@ export function inspectLayout() {
   // Which edge a fixed or sticky ancestor is stuck to: 'top' (a header) or 'bottom' (an action bar), else null.
   const layerEdge = node => {
     for (let n = node; n && n !== document.body; n = n.parentElement) {
-      const p = getComputedStyle(n).position
-      if (p === 'fixed' || p === 'sticky') return n.getBoundingClientRect().top < innerHeight / 2 ? 'top' : 'bottom'
+      const style = getComputedStyle(n)
+      // Sticky elements move with the page until they reach their inset.
+      if (style.position === 'sticky') {
+        const rect = n.getBoundingClientRect()
+        if (Math.abs(rect.top - parseFloat(style.top)) < 1) return 'top'
+        if (Math.abs(innerHeight - rect.bottom - parseFloat(style.bottom)) < 1) return 'bottom'
+      }
+      if (style.position === 'fixed') return n.getBoundingClientRect().top < innerHeight / 2 ? 'top' : 'bottom'
     }
     return null
   }
@@ -113,6 +119,15 @@ export function inspectLayout() {
           // Tight display headings have glyph boxes taller than their line pitch, so compare the line boxes instead.
           let b=box
           if(lineHeight>0 && box.height>lineHeight+1){const cut=(box.height-lineHeight)/2;b={x:box.x,y:box.y+cut,left:box.left,right:box.right,top:box.top+cut,bottom:box.bottom-cut,width:box.width,height:lineHeight}}
+          // Text ranges include lines outside a scrolled container's visible area.
+          for (let parent=el.parentElement; parent && parent!==document.body; parent=parent.parentElement) {
+            const style=getComputedStyle(parent)
+            if (!/auto|scroll/.test(style.overflowY)) continue
+            const bounds=parent.getBoundingClientRect()
+            const top=Math.max(b.top,bounds.top), bottom=Math.min(b.bottom,bounds.bottom)
+            b={left:b.left,right:b.right,width:b.width,top,bottom,height:bottom-top}
+          }
+          if (b.height<=0) continue
           text.push({el,box:b,edge:layerEdge(el),pop:inPopover(el)})
         }
       }

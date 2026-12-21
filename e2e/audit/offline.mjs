@@ -60,7 +60,7 @@ const server = createServer(async (req, res) => {
     return
   }
   try {
-    const file = join(output, req.headers['sec-fetch-mode'] === 'navigate' && !extname(path) ? 'index.html' : path)
+    const file = join(output, path === '/' || (req.headers['sec-fetch-mode'] === 'navigate' && !extname(path)) ? 'index.html' : path)
     res.writeHead(200, { 'Content-Type': types[extname(file)] ?? 'application/octet-stream' }).end(await readFile(file))
   } catch {
     res.end()
@@ -82,6 +82,10 @@ try {
   await send('Network.enable')
   await until('document.querySelector(".gym-actions")','Signed-in workout cached')
   await until('navigator.serviceWorker.controller','Public app shell cached')
+  assert.ok(await page.evaluate(async () => {
+    const nutrition = document.querySelector('link[rel="prefetch"][href*="/assets/Nutrition-"]')
+    return !!nutrition && !!(await caches.match(nutrition.href))
+  }), 'Nutrition module cached before first visit')
   await send('Network.emulateNetworkConditions',{offline:true,latency:0,downloadThroughput:0,uploadThroughput:0})
   await evaluate('Array.from(document.querySelectorAll("button")).find(b=>b.textContent.includes("Log same set")).click()')
   await until('document.querySelector(".workout-sync")?.textContent.includes("Sync pending") && document.querySelectorAll(".done-set").length===2','Set saved locally while offline')

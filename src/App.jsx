@@ -14,9 +14,9 @@ import Onboarding from './pages/Onboarding.jsx'
 import Plan from './pages/Plan.jsx'
 import Workout from './pages/Workout.jsx'
 import Exercise from './pages/Exercise.jsx'
-import Nutrition from './pages/Nutrition.jsx'
 import Auth from './pages/Auth.jsx'
 import Exercises from './pages/Exercises.jsx'
+const Nutrition = lazy(() => import('./pages/Nutrition.jsx'))
 const Coach = lazy(() => import('./pages/Coach.jsx'))
 
 const MuscleExplorer = lazy(() => import('./pages/MuscleExplorer.jsx'))
@@ -129,7 +129,7 @@ export default function App() {
           <Route path="/muscles" element={<PendingPage label="Opening muscle explorer…"><MuscleExplorer /></PendingPage>} />
           <Route path="/exercises" element={<Exercises />} />
           <Route path="/exercises/:slug" element={<Exercise />} />
-          <Route path="/nutrition" element={<Nutrition />} />
+          <Route path="/nutrition" element={<PendingPage label="Opening nutrition…"><Nutrition /></PendingPage>} />
           <Route path="/coach" element={<PendingPage label="Opening Coach…" list={false}><Coach /></PendingPage>} />
           <Route path="/login" element={<Auth key="login" mode="login" />} />
           <Route path="/register" element={<Auth key="register" mode="register" />} />

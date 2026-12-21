@@ -182,10 +182,9 @@ html[data-hidden] *, html[data-hidden] *::before, html[data-hidden] *::after {
 }
 
 /* Expand secondary controls in place and keep primary actions in reach. */
-.query-box { position:relative; min-width:0; }
-.query-box input:not(:placeholder-shown) { padding-right:44px; }
+.query-box { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px; min-width:0; }
 .query-box input::-webkit-search-cancel-button { display:none; }
-.query-box button { position:absolute; right:0; top:0; height:100%; width:44px; color:var(--amber); font-size:22px; }
+.query-box button { min-height:44px; width:44px; color:var(--amber); font-size:22px; }
 .library-muscles[data-expanded=true] { flex-wrap:wrap; }
 @media(max-width:600px) {
   .library-toolbar { display:grid; width:100%; grid-template-columns:repeat(2,minmax(0,1fr)); }

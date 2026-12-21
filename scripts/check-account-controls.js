@@ -16,6 +16,11 @@ try {
  assert.equal(reg.status,201)
  cookie=reg.headers.getSetCookie().map(s=>s.split(';')[0]).join('; ')
  assert.equal((await call('GET','/me',null,{'X-Workout-Owner':'wrong'})).status,409)
+ const guest={action:'import',profile:null,sessions:[],favourites:['Pushups']}
+ const transfer=()=>call('POST','/me/local-import',guest)
+ assert.equal((await (await transfer()).json()).imported,true)
+ assert.equal((await (await transfer()).json()).imported,false)
+ assert.deepEqual((await (await call('GET','/exercises/favourites')).json()).slugs,['Pushups'])
  const exp=await call('GET','/privacy/export')
  assert.equal(exp.status,200)
  const data=await exp.json();assert.equal(data.email,account.email);assert.ok(data.privacyConsentAt);assert.equal(data.passwordHash,undefined)

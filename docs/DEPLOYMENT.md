@@ -1,73 +1,23 @@
-# Deploy GymForge
+# Deploy LiftStreak
 
-## Trial deployment on Vercel
+## Production on Vercel
 
-1. Push the Vercel configuration and API entry point to GitHub. Keep Render live while testing.
-2. In Vercel, select **Add New → Project** and import `devagarwal2709/liftstreak`. Use the repository root and the **Vite** preset. The included configuration builds assets into `dist` and packages the API as a Node function. Use Node.js 22.x or a supported newer LTS. [Import repository](https://vercel.com/docs/git) · [Vite hosting](https://vercel.com/docs/frameworks/frontend/vite)
-3. Add `DATABASE_URL` from the same Neon project, `BREVO_API_KEY` and `BREVO_SENDER_EMAIL` from the existing Brevo setup, and a fresh randomly generated `JWT_SECRET`. Add these for the **Production** environment. Keep Vercel's system variables exposed and leave `APP_URL` unset to use the stable Vercel project domain. [Vercel environment variables](https://vercel.com/docs/environment-variables)
-4. Deploy. On the stable `.vercel.app` URL, check `/api/v1/health`, log in to an existing account, and verify saved workouts and Exercises. Request a reset and check that the link opens the Vercel URL.
-5. After verification, disable the GymForge Blueprint's Auto Sync on Render and suspend the GymForge web service for a reversible cutover. Once the Vercel URL is in use and the rollback is no longer needed, disconnect the GymForge Blueprint and delete only the old GymForge web service. Neon and Brevo still support the Vercel deployment. [Render Blueprints](https://render.com/docs/infrastructure-as-code) · [Suspend a service](https://render.com/changelog/suspend-and-resume-services-in-bulk-from-the-render-dashboard)
+[Live app](https://liftstreak.vercel.app/) · [Health check](https://liftstreak.vercel.app/api/v1/health) · [Launch checks](LAUNCH.md)
 
-The trial uses the already migrated Neon database. After retiring Render, apply future migrations to Neon before deploying code that needs them. A custom domain can be attached to the Vercel project. Use the chosen public domain consistently for login and reset links. [Vercel domains](https://vercel.com/docs/domains/working-with-domains/add-a-domain)
+1. Use the existing Vercel project **liftstreak** linked to the GitHub repository **devagarwal2709/liftstreak**. For a new installation, import the repository root using the Vite preset and Node 22.12 or newer on the 22.x line. Avoid creating a second project for the same production URL.
+2. Configure the Production environment using [the template](../.env.example). Set DATABASE_URL to the Neon runtime connection, JWT_SECRET to an independent random value, and BREVO_API_KEY and BREVO_SENDER_EMAIL for password recovery. Set APP_URL to the exact HTTPS origin or let Vercel provide the stable production domain. Use a separate database for previews. Never expose server keys through VITE variables.
+3. For a fresh database or a pending migration only, run `npm run db:production` from Windows on a trusted machine with the direct Neon migration URL. The helper stores a Windows-encrypted copy under the current user. Use `npm run db:production -- -Refresh` after rotating the credential. On other platforms set DATABASE_URL in a secure migration environment and run `npm run db:deploy`. Back up an existing database first.
+4. In a dedicated process configured for the intended database run `npm run db:bootstrap` for initial exercise data. Use `node server/seed.js` to update an existing catalogue after reviewing obsolete slugs. For the food import see below. These are separate from the Vercel build.
+5. Review the release checks in [README](../README.md). After approval, push the intended commit to main. Vercel generates Prisma Client, builds dist, and serves the API through api/index.js. Verify that the Production deployment commit matches the intended Git commit. Redeploy after changing environment variables.
+6. Confirm health returns status ok and db up. Refresh /plan and /muscles?muscle=biceps directly. Use a test account to check login, saved records and a reset email on the intended domain. Check the scheduled request as described below. If rollback is needed, verify database compatibility before promoting a previous deployment.
 
-## Deploy checkpoint 8 on Vercel
+## Optional services
 
-1. From the GymForge project in VS Code, apply the Coach migration to the same Neon database Vercel uses before pushing the checkpoint to the production branch. In PowerShell, use Neon's direct connection URL. The prompt hides the value and the command removes it from the terminal environment afterwards.
+Coach works locally by default. Set either COACH_GROQ_API_KEY or COACH_OPENAI_API_KEY and an explicit positive COACH_MONTHLY_BUDGET_CENTS to enable external responses. Groq takes precedence. Reservations count attempted requests in the UTC month, including failures. Provider charges and limits are separate. Use 0 to keep Coach local. SENTRY_DSN is optional.
 
-   ```powershell
-   $neon = Read-Host 'Paste the direct Neon connection URL' -AsSecureString
-   $env:DATABASE_URL = [System.Net.NetworkCredential]::new('', $neon).Password
-   try { npm.cmd run db:deploy } finally { Remove-Item Env:DATABASE_URL }
-   ```
+## Catalogue and historical migration notes
 
-2. Push the checkpoint and wait for the Vercel deployment. Log in, open **Coach**, send a suggested question and reopen the saved chat after refreshing. Try signing up or resetting a test password with a value such as `TrainingDay8`.
-3. For AI-generated answers, open **Vercel → GymForge → Settings → Environment Variables** and add `COACH_OPENAI_API_KEY` and `COACH_MONTHLY_BUDGET_CENTS` for Production. Use a dedicated OpenAI API key and a positive budget in USD cents, such as `100` for a $1 monthly app budget. Redeploy after saving. The budget counts reservations for attempted requests. It applies to requests sent through GymForge.
-4. Open **Coach** on the production URL. Look for **AI coach enabled** and send a new training question. Confirm the request appears in the OpenAI project usage dashboard.
-
-## Deploy checkpoint 9 on Vercel
-
-1. Apply `20261129120000_smart_workout_plans` to the production Neon database with `npm.cmd run db:deploy`, using the direct Neon URL as in checkpoint 8. The migration adds the plan tables and populates alternatives for the existing exercise library.
-2. Push the checkpoint commit to `main` and wait for Vercel's Production deployment to show Ready. Checkpoint 9 uses the existing Vercel settings and does not call a paid provider.
-3. Log in, open **Plan → Edit answers**, choose **Bodyweight** and **20 minutes**, then save. Open **Plan → Workout**. You should see a short equipment-free routine on training days, or a preview link on rest days. Open a lift's explanation, log a set on a training day, and reload to check the saved set.
-
-## Deploy checkpoint 10 on Vercel
-
-1. Apply `20261129160000_workout_progression` to production Neon with `npm.cmd run db:deploy` and the same direct Neon connection URL. The PowerShell `Deploy-CoachDb` helper, if still open from the previous checkpoint, applies every pending migration.
-2. Push the checkpoint commit to `main`. In Vercel's **Deployments** page, wait for the new Production deployment to show **Ready**.
-3. On a training day, open **Workout** and swap a lift before logging its first set. Log a set, add optional effort, edit it, and reload. Try shortening, then skipping and resuming an unfinished workout. The suggestions and PR badges use earlier logs of the same exercise.
-
-## Render deployment
-
-Render runs the Vite build and Express API on one HTTPS origin. Neon hosts PostgreSQL, and Brevo delivers password-reset email. App links use direct paths such as /plan. Serve index.html for client routes after resolving API and static files. Old hash bookmarks and reset links are converted on first load.
-
-## First deployment
-
-1. In Neon, create a PostgreSQL project near the Render region you plan to use. Copy the direct connection string with TLS enabled into Render as the service's DATABASE_URL.
-2. In Brevo, verify an email address you already control and create an API key. In Render, set BREVO_API_KEY to that key and BREVO_SENDER_EMAIL to the verified email address.
-3. Commit and push the deployment changes. In Render, create a Blueprint from the GitHub repository and select the branch containing render.yaml. Enter the database and email settings when prompted. The Blueprint generates JWT_SECRET.
-4. Use the Render HTTPS address shown on the service page. If you add a custom domain, set APP_URL to that domain's HTTPS origin with no path. Render supplies its own URL automatically when APP_URL is absent.
-5. Open /api/v1/health on the deployed address and confirm the database reports up. Register with an address you control, log out and back in, open Exercises, and request a password reset. Open the delivered link and confirm the new password works.
-
-Render Free sleeps after 15 minutes of inactivity. Neon and Brevo have separate free allowances. Brevo can temporarily use its own sending address when your verified email is on a free provider. [Render Free](https://render.com/docs/free) · [Neon plans](https://neon.com/pricing) · [Brevo free plan](https://help.brevo.com/hc/en-us/articles/208580669-FAQs-What-are-the-limits-of-the-Free-plan) · [Brevo sender rules](https://help.brevo.com/hc/en-us/articles/14925263522578-Comply-with-Gmail-Yahoo-and-Microsoft-s-requirements-for-email-senders)
-
-## Switch an existing deployment to Brevo
-
-1. In Brevo, open **Settings → Senders, Domains, IPs → Senders → Add a sender**. Use GymForge as the name and enter an email address you can check. Enter the verification code Brevo sends. [Brevo sender setup](https://help.brevo.com/hc/en-us/articles/208836149-Create-a-new-sender-From-name-and-From-email)
-2. In Brevo, open **Settings → SMTP & API → API Keys & MCP → Generate API key**. Give the key access to send transactional email. Copy it to the Render service's **Environment** page as BREVO_API_KEY. Under BREVO_SENDER_EMAIL, enter the verified address alone, for example you@gmail.com. Add both settings before pushing the provider switch. [Brevo API keys](https://help.brevo.com/hc/en-us/articles/209467485-Create-and-manage-your-API-keys)
-3. Push the updated code and wait for Render to deploy it. Register with an inbox different from the sender address, request a reset, and sign in with the new password.
-4. After the test succeeds, remove RESEND_API_KEY and RESET_EMAIL_FROM from the Render service's Environment page. The Blueprint leaves old environment variables in place until you remove them. [Render environment variable reference](https://render.com/docs/blueprint-spec)
-
-## Deploys and database updates
-
-GitHub Actions checks JavaScript syntax, runs Vitest, builds the frontend, applies migrations to a temporary PostgreSQL database, and checks the production app and API. Render deploys after the linked branch's checks pass. At startup the app applies pending Prisma migrations and seeds an empty exercise library. To update an already seeded library, run node server/seed.js in a process configured with the intended database connection.
-
-Exercise instructions remain available in production. Exercise photos are omitted because the upstream repository's software license does not establish provenance for each individual photo. [Upstream license](https://github.com/yuhonas/free-exercise-db/blob/main/LICENSE.md)
-
-## Checkpoint 7 verification
-
-The production build, migrations, 876-exercise bootstrap, login, and secure cookie settings passed against disposable PostgreSQL. The password-reset flow passed with a simulated Brevo response, including the cooldown, a concurrent token reuse attempt, and login with the new password. Real delivery needs a test from the deployed app after Brevo sender setup.
-
-The dependency audit prompted updates to Zod, React Router, Vite, and Vitest. Four reported entries remain in the Prisma 6 CLI dependency chain, stemming from advisories for DeepmergeTS and Effect. Keep the migration toolchain on trusted project input. [DeepmergeTS advisory](https://github.com/advisories/GHSA-ggr8-5vv4-36mx) · [Effect advisory](https://github.com/advisories/GHSA-7589-6fvf-x4pw)
+The following checkpoint notes document individual releases. A current database needs only pending migrations. For a new installation apply the entire migration history once. The former Render configuration is historical.
 
 ## Checkpoint 12 food catalogue
 

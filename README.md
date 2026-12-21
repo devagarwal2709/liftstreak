@@ -1,146 +1,101 @@
-# GymForge
+# LiftStreak
 
-A personalized fitness platform for gym beginners — takes someone from zero to a working, personalized workout plan in under two minutes.
+[Open LiftStreak](https://liftstreak.vercel.app/) · [Explore exercises](https://liftstreak.vercel.app/exercises) · [View the muscle map](https://liftstreak.vercel.app/muscles)
 
-**Live:** https://devagarwal2709.github.io/gymforge/
+LiftStreak is a full-stack fitness app for people starting their first training routine or tracking one they already follow. Choose a weekly plan, record sets and meals, then use your history to decide what to do next.
 
-| Home | Onboarding | Plan |
-|:---:|:---:|:---:|
-| ![Home](screenshots/home.png) | ![Onboarding](screenshots/onboarding.png) | ![Plan](screenshots/plan.png) |
+## Try it
 
-| Workout | Nutrition | Exercise |
-|:---:|:---:|:---:|
-| ![Workout](screenshots/workout.png) | ![Nutrition](screenshots/nutrition.png) | ![Exercise](screenshots/exercise.png) |
+- **Plan a week.** Choose three to six days, equipment, goals and experience. Review coverage warnings, swap a movement or adjust a missed session.
+- **Learn a movement.** Search exercises by name or alias, filter the library, save favourites and select muscles on the front or back map.
+- **Train.** Log weight, reps or timed work, run a rest timer and see suggestions based on previous sets. Build a custom routine or record a one-off session.
+- **Track food.** Set up nutrition, browse foods, log portions and generate meal plans with preferences and exclusions.
+- **Review progress.** Check exercise records, training history, adherence and dated body measurements.
+- **Ask Coach.** Local answers work without a paid key. Optional external AI can use relevant records. See [Privacy](https://liftstreak.vercel.app/privacy) for details.
 
----
+Guests save in the current browser. An eligible account can import guest activity once. Signing in enables cross-device sync, account export and deletion. For offline logging, open the workout online first in a browser with IndexedDB and Web Locks. Reconnect under the same account and check the sync indicator before clearing browser data.
 
-## Problem
+## How it works
 
-Gym beginners don't lack exercise information — they lack a clear answer to "what do I do today?" GymForge solves that with a short onboarding flow that generates a personalized split, nutrition target, and daily workout session, all tracked without a backend.
-
----
-
-## Features
-
-- **6-question onboarding** — goal, experience, days/week, equipment, bodyweight, injuries
-- **Auto-generated workout split** — Full Body / Upper-Lower / Push-Pull-Legs based on days available
-- **Daily session builder** — cycles through A/B (or A/B/C) sessions based on sessions completed that week
-- **Interactive workout logging** — tap a set, log weight, rest timer with Web Audio API beep, progress fills as you go
-- **Nutrition calculator** — TDEE via the Mifflin-St Jeor formula, with a full BMR → TDEE → goal-adjusted breakdown and a high-protein food guide (Indian foods included)
-- **Streak tracking** — 7-day streak counter, all stored in localStorage
-- **Exercise detail pages** — muscles worked, step-by-step form, coaching cues, common mistakes, beginner alternatives
-
----
-
-## Tech Stack
-
-Plain HTML, CSS, and JavaScript — no frameworks, no build tools, no backend. Each of the 6 pages is self-contained (HTML + CSS + JS together) and runs directly in the browser or via VS Code Live Server.
-
-| File | Purpose |
+| Layer | Implementation |
 |---|---|
-| `index.html` | Homepage |
-| `onboarding.html` | 6-question intake form, saves profile + calculates nutrition |
-| `plan.html` | Shows the generated split, weekly calendar, and streak |
-| `workout.html` | Daily session — set logging, rest timer, progress tracking |
-| `exercise.html` | Exercise detail page (currently hardcoded to Barbell Back Squat) |
-| `nutrition.html` | Personalized calorie/macro breakdown |
+| Interface | React 18, Vite, React Router, CSS and Lucide icons in `src/` |
+| Storage | `src/lib/accountData.jsx` selects guest storage or authenticated API access. IndexedDB stores queued workouts. |
+| API | Node.js and Express 4 in `server/`, Zod validation, REST under `/api/v1`, streamed Coach replies |
+| Accounts | Argon2id password hashes, JWT access cookies, rotating refresh tokens and Brevo reset emails |
+| Database | PostgreSQL through Prisma 6, schema and migration history in `prisma/` |
+| Hosting | Vercel serves the frontend and routes API requests through `api/index.js`. Neon hosts production PostgreSQL. |
+| Quality | Vitest, Playwright, Axe, TypeScript checks for shared UI and GitHub Actions |
 
----
+## Run locally in PowerShell
 
-## Design System
+Use Node.js 22.12+ on the 22.x line, npm, Git and PostgreSQL 16 or newer. Put PostgreSQL command-line tools on PATH. If you already extracted the source ZIP, start in its root and skip the first two lines.
 
-**Colors**
-```
-
---bg #111314 --amber #F5A623 (primary accent)
---surface #1C1F21 --text #F0EFED
---surface-2 #242729 --text-2 #8A8F94
---border #2C3033 --text-3 #555C62
---danger #E05A5A --green #4CAF7D --blue #6AB4F5 --purple #B4A8F5
-
-```
-
-**Type**
-- Barlow Condensed (700/800, uppercase) — headlines
-- Inter (400/500/600) — body text
-- JetBrains Mono — labels, numbers, stats
-
-**Rules**
-- Mobile-first, max content width 720px
-- Cards: 12px radius, 1px border, no box-shadow
-- Sticky nav with blur + 88% opacity on every page
-- Active-voice microcopy — no "Submit", no "Welcome"
-
----
-
-## Data Model
-
-All data lives in `localStorage` — no backend, no accounts (yet).
-
-```javascript
-// gf_profile — set by onboarding.html
-{
-  goal: 'build_muscle',       // lose_fat / build_muscle / get_stronger
-  experience: 'never',        // never / under_6mo / over_6mo
-  days: '3',                  // 3 / 4 / 5
-  equipment: 'full_gym',      // full_gym / home_gym / bodyweight
-  unit: 'kg',                 // kg / lbs
-  injuries: '',
-  bodyweight: 75,
-  bodyweightKg: 75,
-  calories: 2600,
-  protein: 165,
-  carbs: 290,
-  fat: 72,
-  createdAt: '2024-01-15T...'
-}
-
-// gf_session_YYYY-MM-DD — set by workout.html, one per day
-{
-  squat: { sets: [{ done: true, weight: 60 }, ...] },
-  bench: { sets: [...] },
-  warmup: { sets: [...] }
-}
-
-// gf_favorites — set by exercise.html
-['squat', 'bench', 'rdl']
-```
-
-## Split Logic
-
-```
-3 days/week → Full Body (A/B alternating)
-4 days/week → Upper / Lower (A/B alternating)
-5 days/week → Push / Pull / Legs (A/B alternating)
-
-Today's session = sessionsCompletedThisWeek % sessions.length
-```
-
----
-
-## Running Locally
-
-No install needed — open any `.html` file directly in a browser, or serve the folder with VS Code's Live Server extension for the best experience.
-
-```bash
+```powershell
 git clone https://github.com/devagarwal2709/liftstreak.git
-cd liftstreak
-# open index.html, or run Live Server
+Set-Location liftstreak
+npm ci
+createdb -U postgres liftstreak
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
 ```
 
----
+Only copy the example for a fresh setup. Open `.env` in VS Code. Set `DATABASE_URL` to your local PostgreSQL connection string with a URL-encoded password. Set `JWT_SECRET` to a fresh random value. This command copies one to the Windows clipboard.
 
-## Roadmap
+```powershell
+node -p "require('node:crypto').randomBytes(32).toString('hex')" | Set-Clipboard
+```
 
-- [x] Phase 1 — Static HTML/CSS pages
-- [x] Phase 2 — JavaScript: onboarding, plan generation, workout logging, nutrition calc
-- [x] Deployed to GitHub Pages
-- [ ] Phase 3 — Rebuild in React: proper routing (`/exercise/squat`), reusable components (Nav, ExerciseCard, SetBox), per-exercise data
-- [ ] Phase 4 — Backend (Node.js + Express + database): accounts, login, cross-device progress
-- [ ] Phase 5 — AI coaching: "Ask the coach" button sending profile + question to an LLM API
+Paste it after `JWT_SECRET=`, save the file and clear the clipboard. Check that a shell-level `DATABASE_URL` is not overriding the local file. Use a dedicated local database. The exercise seed removes rows absent from the source catalogue.
 
----
+```powershell
+npx prisma generate
+npm run db:deploy
+npm run db:seed
+npm run dev
+```
 
-## Why This Project
+Visit [localhost:5173](http://localhost:5173/home) and [API health](http://localhost:4000/api/v1/health). Vite proxies API calls to port 4000. In development without Brevo the API terminal prints a private password reset link. Keep it private.
 
-Built to design a full user journey end-to-end — onboarding → personalized plan → daily execution → nutrition — without relying on a framework or backend to do the heavy lifting. Each phase adds a new layer (React, then a backend, then AI) without rewriting what already works.
+### Food catalogue
+
+The exercise seed and food import are separate. For full food search, use Python 3.11+, psql and an internet connection. From the project root, run this in a second terminal with the same local database. It passes the local configuration to the importer, which checks two USDA downloads and combines them with Indian food records.
+
+```powershell
+node --env-file=.env -e "require('node:child_process').execFileSync('python',['scripts/import-foods.py'],{stdio:'inherit'})"
+```
+
+See [.env.example](.env.example) for optional AI, USDA lookup, email, monitoring and scheduler settings. Basic training needs no provider keys.
+
+## Verify a change
+
+For the browser checks, use installed Chrome on Windows or run `npx playwright install chromium`. Build before testing routes. Use a fresh build after source changes.
+
+```powershell
+npm run lint
+npm test
+npm run typecheck:ui
+npm run build
+node scripts/check-bundle.js
+node scripts/check-contrast.mjs
+npm run check:routes
+npm run check:motion
+npm run audit
+npm run audit:full
+npm run audit:stress
+```
+
+The [browser audit](e2e/audit/README.md) uses fixtures. Its generated reports stay local. For real database tests use the isolated [Coach and reminder check](docs/DEPLOYMENT.md#coach-and-reminder-integration-checks). CI also runs account checks on a disposable PostgreSQL instance.
+
+## Create a clean handoff
+
+From a reviewed commit, run the following in the repository root. Git includes tracked files from that commit only. Verify the archive contents before sharing. Keep generated reports, local settings and credentials outside Git.
+
+```powershell
+git archive --format=zip --prefix=liftstreak/ --output=../LiftStreak-source.zip HEAD
+```
+
+## Deploy and maintain
+
+Read [deployment instructions](docs/DEPLOYMENT.md) and the [launch checklist](docs/LAUNCH.md). Vercel builds the application from Git. Apply pending production migrations separately before deploying dependent code. Never use production credentials for testing.
+
+[Route map](docs/NAVIGATION-MAP.md) · [Exercise coverage](docs/PLAN-COVERAGE.md) · [Engineering notes](docs/PROGRESS.md) · [Anatomy attribution](public/anatomy-LICENSE.txt)

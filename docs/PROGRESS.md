@@ -1,3 +1,11 @@
+## Implementation roadmap G — Release handoff
+
+Updated README, environment examples, developer instructions and Vercel setup. Split Nutrition into a separately budgeted module cached by the service worker. Fixed small privacy and food links, search button overlap and pinned meal controls covering long forms. The audit server now serves the shell to service-worker requests. Layout checks account for sticky offsets and text clipped by scroll containers.
+
+Clean source install, Prisma generation, build, bundle limits, lint, 215 tests, UI types, contrast, routes and motion passed. Browser audits had zero errors. Smoke recorded 13 warnings in 69 measurements, full 195 in 575 (17 distinct findings), stress 16 in 92. Review remaining touch target and spacing warnings. Checked guest workout edit, skip, resume and reload, keyboard food logging and editing, simulated touch map switching and offline sync. Disposable PostgreSQL checks included expired resets and one-time import. No schema change.
+
+Production served an earlier build with a healthy database and 889 exercises. Verify the new commit after deployment, real email delivery and authorized scheduler logs. Physical-device and exhaustive keyboard testing remain open.
+
 ## Implementation roadmap F — Coach, privacy and scheduled reminders
 
 Clarified optional external AI data sharing and rejected malformed provider text. The isolated PostgreSQL API checks cover AI success and fallback, timeout, chat ownership, disconnect cleanup, limits, concurrent reservations, UTC month rollover, reminder authorization, local dates, duplicate calls and Plan recovery. All passed alongside 215 unit tests, build and lint. The live scheduler returned 401 without credentials. Vercel Production secret presence and scheduled 200 logs still need verification. No schema change.
