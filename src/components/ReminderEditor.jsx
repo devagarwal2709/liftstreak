@@ -30,7 +30,7 @@ export default function ReminderEditor({review,act,busy}){
     days.some(day => (overrides[day] || '') !== (review.settings.minutesByDay?.[day] == null ? '' : clock(review.settings.minutesByDay[day])))
   const zones=[...new Set([review.settings.zone,Intl.DateTimeFormat().resolvedOptions().timeZone,'UTC',...(Intl.supportedValuesOf?.('timeZone') ?? [])])]
   return <details className="reminder-editor" open={params.has('reminders') || undefined}>
-    <summary><span>Training reminders <span className="reminder-status" data-enabled={review.enabled && !paused}>{paused ? 'Paused' : review.enabled ? 'On' : 'Off'}</span></span></summary>
+    <summary><span>In-app reminders <span className="reminder-status" data-enabled={review.enabled && !paused}>{paused ? 'Paused' : review.enabled ? 'On' : 'Off'}</span></span></summary>
     <p>Reminders appear while LiftStreak is open. You can also enable browser alerts on this device.</p>
     <p className="muted small">Saved time zone · {review.settings.zone}</p>
     <form onSubmit={e=>{

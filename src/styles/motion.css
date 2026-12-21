@@ -243,3 +243,9 @@ html[data-hidden] *, html[data-hidden] *::before, html[data-hidden] *::after {
 
 .shopping-progress { display:flex; align-items:center; gap:10px; margin-block:12px; }
 .training-setup-page .btn-primary > .ui-spinner { position:static; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="reduced"]) :is(.settings-grid, .diary-meals, .training-review) .notice:not(:empty) {
+    animation: panel-in 160ms var(--ease-out);
+  }
+}

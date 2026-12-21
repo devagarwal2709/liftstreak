@@ -429,7 +429,7 @@ try {
     await snap('69-logout-confirmation','Confirm logout','Yes, log out ends the account session. Cancel keeps you signed in. Browser-only guest activity stays in the browser.','dialog[open]')
     await key('Escape');await key('Escape')
     await snap('70-settings','Settings overview','Edit training or nutrition preferences, change units, mute rest timer alerts, manage reminders or open dated edits. Reset actions ask for confirmation.',null,'/settings','.settings-grid')
-    await open('Training reminders')
+    await open('In-app reminders')
     await snap('71-reminders','Change training reminders','Pick a default time, time zone and weekdays. Set different times by day adds per-day overrides. Save reminder commits your changes. These reminders appear in the app.','.reminder-editor')
     await open('Reset preferences')
     await click('Reset nutrition setup')
@@ -546,7 +546,7 @@ try {
     })
   }
   await detail('107-adaptive','Review an adaptive nutrition target','Open this panel to see whether sufficient intake and bodyweight records are available. When eligible, review the estimate and choose whether to apply it.','/body-progress','Adaptive calorie target')
-  await detail('108-weekly-review','Weekly training review','See the week’s completed and missed workouts and your streak. Training reminders use the days, local times and time zone you choose.','/plan','Weekly review')
+  await detail('108-weekly-review','Weekly training review','See the week’s completed and missed workouts and your streak. In-app reminders use the days, local times and time zone you choose.','/plan','Weekly review')
   await sequence('Personal exercise',async()=>{
     await route('/workout?mode=custom&find=Demo%20unlisted%20movement')
     await open('as a personal exercise')

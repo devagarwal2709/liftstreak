@@ -1884,3 +1884,45 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
 .duration-preview { margin-block: 1rem; padding-block: .75rem; border-block: 1px solid var(--border); }
 .duration-preview ul { padding-inline-start: 1.2rem; margin: .25rem 0 .75rem; }
 .duration-preview h4 { margin-bottom: .6rem; }
+
+/* Shared controls and reading widths */
+.home-missed-notice p { min-width: min(100%, 22rem); }
+.home-missed-notice p + button { margin-block: 8px; }
+.settings-grid > .card { padding: clamp(16px, 2vw, 24px); }
+.settings-grid .amber-link { justify-self: start; min-height: var(--control-height); }
+.settings-grid > .card:has(> .is-destructive) { border-color: color-mix(in srgb, var(--danger) 50%, var(--border)); }
+.settings-grid .stack > p, .modal-copy { max-width: 62ch; }
+:is(.page, .modal) :is(select, .chip, .nutrition-views a, [role="tab"]) {
+  min-height: var(--control-height);
+  max-width: 100%;
+  border-radius: var(--field-radius);
+}
+:is(.chip, [role="tab"]):is([aria-selected="true"], [aria-pressed="true"]) {
+  background: var(--amber-dim);
+  border-color: var(--amber);
+  color: var(--amber);
+}
+:is(.page, .modal) :is(.notice, .error[role="alert"]) {
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+  border-radius: var(--field-radius);
+}
+.modal { overscroll-behavior: contain; overflow-wrap: anywhere; }
+.modal .modal-actions > button { white-space: normal; min-height: var(--control-height); }
+html { scroll-padding-block: calc(var(--site-nav-h, 72px) + 12px) 24px; }
+@media (max-width: 600px) {
+  .modal .modal-actions { display: grid; grid-template-columns: minmax(0,1fr); }
+  .modal .modal-actions > button { width: 100%; }
+  .page input:not([type="checkbox"], [type="radio"]), .modal input, .page select, .modal select, textarea { font-size: max(16px, 1rem); }
+}
+@media (max-height: 480px) {
+  .site-nav, .library-results-bar { position: static; }
+  html { scroll-padding-top: 12px; }
+}
+html[data-keyboard] { scroll-padding-block: 12px; }
+html[data-keyboard] :is(.site-nav, .library-results-bar, .diary-quick-add .meal-destination) { position: static; }
+html[data-keyboard] .modal {
+  top: var(--visible-top);
+  bottom: calc(100% - var(--visible-height) - var(--visible-top));
+  max-height: calc(var(--visible-height) - 16px);
+}

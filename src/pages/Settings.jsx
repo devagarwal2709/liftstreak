@@ -54,7 +54,7 @@ function ReminderPreferences({ today }) {
     finally { setBusy(false) }
   }
   return <section className="card settings-reminders" id="settings-reminders" aria-labelledby="settings-reminders-title">
-    <h2 id="settings-reminders-title" tabIndex={-1}>Time zone and reminders</h2>
+    <h2 id="settings-reminders-title" tabIndex={-1}>Reminder schedule</h2>
     {state && <ReminderEditor review={state.review} act={act} busy={busy} />}
     {!state && !error && <ViewStatus kind="loading" title="Loading reminder preferences…" />}
     {notice && <p role="status">{notice}</p>}
@@ -94,20 +94,25 @@ export default function Settings() {
   }
   return <Layout back="/" backLabel="Today" pageClass="settings-page"><div className="page-header progress-heading"><PageHeader title="Settings" />
     <p className="muted">Manage your training, nutrition, reminders and data.</p></div>
-    {(message || (error && !confirm)) && <div className="settings-feedback">
-      {message && <p className="notice" role="status">{message}</p>}
+    <div className="settings-feedback">
+      <p className={message ? "notice" : "count-accessible"} role="status">{message}</p>
       {error && !confirm && <p className="error" role="alert">{error}</p>}
-    </div>}
+    </div>
     <div className="settings-grid">
     <section className="card"><h2>Training and units</h2>
-      <Link className="btn-ghost" to="/onboarding">Training preferences</Link>
+      <Link className="btn-ghost" to="/onboarding">Edit training answers</Link>
+      {hasTrainingProfile(profile) && <button className="amber-link" disabled={busy} onClick={() => setConfirm({
+        title: 'Redo training answers?',
+        text: 'You’ll open a fresh training form. Your existing plan stays active until you save the new answers. Your workout history stays saved.',
+        label: 'Redo training answers', action: () => navigate('/onboarding?restart=training'), destructive: false,
+      })}>Redo training answers</button>}
       {profile && <FormField id="settings-unit" label="Bodyweight unit"><select id="settings-unit" className="field-control" value={profile.unit} disabled={busy} onChange={event => changeUnits(event.target.value)}>
         <option value="kg">Kilograms (kg)</option><option value="lbs">Pounds (lb)</option>
       </select></FormField>}
     </section>
     <section className="card stack"><h2>Nutrition</h2>
       <p>Change food preferences, allergies and daily targets.</p>
-      <Link className="btn-ghost" to="/onboarding?setup=nutrition">Nutrition preferences</Link>
+      <Link className="btn-ghost" to="/onboarding?setup=nutrition">Edit nutrition answers</Link>
     </section>
     <ReminderPreferences today={today} />
     <section className="card"><h2>Accessibility</h2>
@@ -131,12 +136,7 @@ export default function Settings() {
     <details className="card settings-resets">
       <summary>Reset preferences</summary>
       <div className="stack">
-        <p>Review what will change before confirming. Your workout history and diary stay saved.</p>
-      {hasTrainingProfile(profile) && <button className="btn-ghost" onClick={() => setConfirm({
-        title: 'Redo training answers?',
-        text: 'You’ll open a fresh training form. Your existing plan stays active until you save the new answers.',
-        label: 'Redo training answers', action: () => navigate('/onboarding?restart=training'), destructive: false,
-      })}>Redo training answers</button>}
+        <p>Clear this week’s suggestions or start nutrition setup again. Neither option removes your workouts or food diary.</p>
       <button className="btn-ghost is-destructive" disabled={!ready || busy} onClick={() => setConfirm({
         title: 'Reset this week’s meal plan?',
         text: 'Clear meal suggestions and swaps for the week of ' + displayDate(weekStart(today)) + '. Your food diary entries stay saved.',
@@ -144,8 +144,8 @@ export default function Settings() {
       })}>Reset this week’s meal plan</button>
       <button className="btn-ghost is-destructive" disabled={!profile || busy} onClick={() => setConfirm({
         title: 'Reset nutrition setup?',
-        text: 'Clear nutrition targets, meal preferences and activity answers. Your food diary, measurements, allergies and health restrictions stay saved.',
-        label: 'Clear nutrition setup', action: resetNutrition, success: 'Nutrition setup reset. Choose Nutrition preferences to start again.',
+        text: 'Clear nutrition targets, goal, activity level, body fat estimate, diet, cuisine and meals per day. Your food diary, measurements, allergies and health restrictions stay saved.',
+        label: 'Clear nutrition setup', action: resetNutrition, success: 'Nutrition setup reset. Choose Edit nutrition answers to start again.',
       })}>Reset nutrition setup</button>
       </div>
     </details>

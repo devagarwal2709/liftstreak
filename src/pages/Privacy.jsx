@@ -85,11 +85,12 @@ export function AccountControls() {
   }
   if (!user) return null
   return <>
-    <section className="card stack"><h2>Your account data</h2>
+    <section className="card stack"><h2>Export account data</h2>
       <p>The JSON download includes your account profile, plans, logs, measurements, favourites, reminders and Coach chats.</p>
       <p className="muted small">Sync offline sets first to include them in your download.</p>
       <button className="btn-ghost" disabled={exporting} onClick={download}>{exporting ? 'Preparing download…' : 'Download my data'}</button>
-      <p role="status">{message}</p>
+      <p role="status" className={message ? 'notice' : 'count-accessible'}>{message}</p>
+      {!deleting && error && <p role="alert" className="error">{error}</p>}
     </section>
     <section className="card stack"><h2>Delete account</h2>
       <p>Deletion permanently removes your account and saved records. Download a copy first.</p>
@@ -101,12 +102,12 @@ export function AccountControls() {
       setPassword(''); setDeleting(false); setError('')
     }}>
       <h2 id="account-delete-title">Permanently delete your account?</h2>
-      <p id="account-delete-copy">This removes your online account and saved records. Guest records stay in this browser. Enter your current password to confirm.</p>
+      <p id="account-delete-copy">This permanently deletes your account, plans, workouts, food diary, measurements, favourites, reminders and Coach chats. Guest records stay in this browser. Enter your current password to confirm.</p>
       <form className="stack" onSubmit={remove}>
         <label>Current password<input className="search-input" type="password" autoComplete="current-password"
           required maxLength={128} disabled={busy} value={password} onChange={event => setPassword(event.target.value)} /></label>
         {error && <p role="alert" className="error">{error}</p>}
-        <div className="btn-row">
+        <div className="btn-row modal-actions">
           <button className="btn-primary is-destructive" disabled={busy}>{busy ? 'Deleting…' : 'Delete account permanently'}</button>
           <button className="btn-ghost" type="button" data-initial-focus disabled={busy} onClick={() => {
             setPassword(''); setDeleting(false); setError('')
@@ -114,6 +115,5 @@ export function AccountControls() {
         </div>
       </form>
     </Modal>
-    {!deleting && error && <p role="alert" className="error">{error}</p>}
     </>
 }

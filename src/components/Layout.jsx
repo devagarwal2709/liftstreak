@@ -34,6 +34,29 @@ export default function Layout({ showingLanding = false, back, backLabel, backSt
     watcher.observe(nav)
     return () => watcher.disconnect()
   }, [])
+  // Some phone keyboards resize only the visual viewport.
+  useEffect(() => {
+    const viewport = window.visualViewport
+    if (!viewport) return
+    const root = document.documentElement
+    function updateViewport() {
+      const editing = document.activeElement?.matches('input, textarea, [contenteditable="true"]')
+      const covered = editing && viewport.scale === 1 && window.innerHeight - viewport.height > 100
+      root.toggleAttribute('data-keyboard', Boolean(covered))
+      if (covered) {
+        root.style.setProperty('--visible-height', viewport.height + 'px')
+        root.style.setProperty('--visible-top', viewport.offsetTop + 'px')
+      }
+    }
+    const events = [[viewport, 'resize'], [viewport, 'scroll'], [document, 'focusin'], [document, 'focusout']]
+    events.forEach(([target, event]) => target.addEventListener(event, updateViewport))
+    return () => {
+      events.forEach(([target, event]) => target.removeEventListener(event, updateViewport))
+      root.removeAttribute('data-keyboard')
+      root.style.removeProperty('--visible-height')
+      root.style.removeProperty('--visible-top')
+    }
+  }, [])
   const setupSection = pathname === '/onboarding'
     ? new URLSearchParams(search).get('setup') === 'nutrition' ? '/nutrition' : '/plan'
     : null
@@ -115,7 +138,7 @@ export default function Layout({ showingLanding = false, back, backLabel, backSt
             )}
           </div>
           <div className="site-account">
-            {pathname === '/muscles' && <details ref={bell} className="account-menu"><summary className="account-link atlas-reminders" aria-label="Training reminders">
+            {pathname === '/muscles' && <details ref={bell} className="account-menu"><summary className="account-link atlas-reminders" aria-label="In-app reminders">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
                 <path d="M18 8a6 6 0 0 0-12 0c0 6-2 6-2 8h16c0-2-2-2-2-8M10 20h4" />
               </svg>

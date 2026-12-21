@@ -11,6 +11,11 @@
 .atlas-map-views button { flex:1; border:1px solid var(--border); border-radius:6px; background:transparent; color:var(--text); font:inherit; font-size:0.875rem; font-weight:600; padding:10px; cursor:pointer; }
 .atlas-map-views button[aria-pressed="true"] { color:var(--amber); border-color:#667e2e; background:var(--amber-dim); }
 .atlas-picker { display:none; }
+/* Enlarge the anatomy proportionally on touch layouts. */
+@media (max-width: 860px) {
+  .atlas-stage .anatomy-figure svg { height: min(640px, calc(200vw - 80px)); }
+  .atlas-map-pair { gap: 12px; }
+}
 @media (max-width:650px) {
   .muscle-map-page .atlas-layout { grid-template-areas:"heading" "stage" "details" "side"; }
   .atlas-picker { display:grid; gap:4px; }

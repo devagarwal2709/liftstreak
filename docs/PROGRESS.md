@@ -1,3 +1,9 @@
+## Walkthrough review F — Shared UI and accessibility
+
+Training edits and restart are together. Nutrition resets explain retained records. Account export and permanent deletion have separate sections. In-app reminders explain browser alerts. Shared controls, confirmation layouts, focus spacing and feedback motion respect narrow screens and reduced motion.
+
+Local checks passed with 199 tests, build, syntax, UI types and motion. Chromium checked dialog focus and Escape return, 200% text, reminder status and simulated keyboard height. Smoke audit covered 69 viewport measurements with zero errors, no axe findings and 18 warnings. Small anatomical regions have alternative controls verified at 320, 375, 768 and 1440px. The spacing check also flags side-by-side missed-workout actions. Physical phones and screen readers still need manual verification.
+
 ## Walkthrough review E — Plan changes, progress and Coach
 
 This week and schedule changes precede the plan overview. Missed workouts show move dates, sets and recovery constraints. History puts workouts before goals and export. Charts mark gaps and show dated values. Coach distinguishes sparse logs and previews usual weekly set changes before duration approval.
