@@ -44,7 +44,9 @@ export async function contextualCoachReply(db, userId, context, today) {
   const last = progress?.lastSet
   if (!last) return 'I don’t have a recent recorded set with reps for ' + name + '. Start with the rep range in your workout and record a manageable set.'
   const evidence = 'Source: ' + last.date + ' · set ' + last.setNumber + ' · ' + setText({ reps: last.reps, weightKg: last.weight }) + '.'
-  const recommendation = progress.suggestion ? name + ' · Suggested load ' + progress.suggestion.weightKg + ' kg. ' + progress.suggestion.reason +
+  const recommendation = progress.suggestion?.mode === 'reps'
+    ? name + ' · ' + progress.suggestion.reason + ' Planned session used: ' + progress.suggestionBasis.date + '.'
+    : progress.suggestion ? name + ' · Suggested load ' + progress.suggestion.weightKg + ' kg. ' + progress.suggestion.reason +
     ' Planned session used: ' + progress.suggestionBasis.date + ' at ' + progress.suggestionBasis.weight + ' kg.' :
     'Use your last logged set on ' + name + ' as a reference. Follow the rep range in your workout and choose a manageable load.'
   return name + ' · Last logged set: ' + setText({ reps: last.reps, weightKg: last.weight }) + '.\n' + recommendation + '\n' + evidence

@@ -11,7 +11,7 @@ export async function accountWorkoutProgress(userId, slugs, before) {
         sets: { some: done },
       },
       select: {
-        date: true, prescription: true, sets: {
+        date: true, endedEarlyAt: true, prescription: true, sets: {
           where: done, select: { exerciseSlug: true, setNumber: true, reps: true, rpe: true, weightKg: true, done: true },
         },
       },

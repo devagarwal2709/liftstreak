@@ -20,11 +20,11 @@ const progress = (attempts, start = '2026-11-20') =>
 
 describe('progression from recorded sets', () => {
   it('suggests a small increase only when all sets reach the top of the range', () => {
-    expect(progress([attempt('2026-11-27', [12, 12])])).toMatchObject({ kind: 'increase', weightKg: 41 })
+    expect(progress([attempt('2026-11-27', [12, 12])])).toMatchObject({ mode: 'load', kind: 'increase', weightKg: 41 })
     expect(progress([attempt('2026-11-27', [12])])).toMatchObject({ kind: 'repeat', weightKg: 40 })
     expect(progress([attempt('2026-11-27', [12, 11])])).toMatchObject({ kind: 'repeat', weightKg: 40 })
     expect(progress([attempt('2026-11-27', [12, 12], { rpe: 9 })]).reason).toContain('high effort')
-    expect(progress([attempt('2026-11-27', [12, 12], { weightKg: null })])).toBeNull()
+    expect(progress([attempt('2026-11-27', [12, 12], { weightKg: null })])).toMatchObject({ mode: 'reps', weightKg: null, kind: 'repeat' })
     const shortened = { ...attempt('2026-11-27', [12, 12]), prescription: { ...prescription, shortened: true } }
     expect(progress([shortened])).toMatchObject({ kind: 'repeat', weightKg: 40 })
   })
@@ -58,6 +58,52 @@ describe('progression from recorded sets', () => {
     expect(personalRecords([{ ...sets[0], reps: 10 }, { ...sets[1], done: false }], previous)).toEqual(['', ''])
     const uncounted = workoutProgress([slug], [], [{ exerciseSlug: slug, weightKg: 45, reps: null }], before)[slug]
     expect(personalRecords([{ done: true, weight: 46, reps: 8 }], uncounted.previous)).toEqual(['Weight PR'])
+  })
+})
+
+describe('rep guidance', () => {
+  const body = (day, reps, rpe = null) => attempt('2026-11-' + day, reps, { weightKg: null, rpe })
+  it('builds reps and only advances after two comparable manageable efforts', () => {
+    const first = body(25, [12, 12])
+    const second = body(27, [12, 12])
+    expect(progress([body(25, [10, 9])]).reason).toContain('toward 12')
+    expect(progress([first, second])).toMatchObject({ mode: 'reps', kind: 'increase', weightKg: null })
+    second.sets[0].reps = 7
+    expect(progress([first, second]).reason).toContain('aim for 8')
+    expect(progress([first, body(27, [12, 12], 9)]).kind).toBe('repeat')
+    expect(progress([attempt('2026-11-25', [12, 12]), second]).kind).toBe('repeat')
+  })
+
+  it('offers easier options after two misses and never calculates an unweighted deload', () => {
+    const missed = [body(25, [7, 7]), body(27, [8, 6])]
+    expect(progress(missed)).toMatchObject({ mode: 'reps', kind: 'deload', weightKg: null })
+    expect(progress(missed).reason).toContain('easier')
+    expect(progress([body(25, [12, 12])], '2026-10-25').weightKg).toBeNull()
+  })
+
+  it('does not advance after incomplete, shortened, early or skipped workouts', () => {
+    const first = body(25, [12, 12])
+    const full = body(27, [12, 12])
+    for (const next of [body(27, [12]), { ...full, endedEarly: true }, { ...full, endedEarlyAt: new Date() },
+      { ...full, skipped: true }, { ...full, prescription: { ...prescription, shortened: true } }]) {
+      expect(progress([first, next]).kind).toBe('repeat')
+    }
+  })
+
+  it('keeps custom rep records separate from planned progression', () => {
+    const custom = body(27, [15, 15])
+    const result = workoutProgress([slug], [body(25, [12, 12])], custom.sets, before, null, [custom])[slug]
+    expect(result.suggestion.kind).toBe('repeat')
+    expect(result.lastSet.reps).toBe(15)
+    expect(personalRecords([{ done: true, weight: null, reps: 16 }], result.previous)).toEqual(['Rep PR'])
+  })
+
+  it('excludes time and distance from rep and load advice', () => {
+    for (const metric of [{ seconds: 60 }, { distanceKm: 2 }]) {
+      const session = attempt('2026-11-25', [12, 12])
+      Object.assign(session.sets[0], metric)
+      expect(progress([session])).toBeNull()
+    }
   })
 })
 

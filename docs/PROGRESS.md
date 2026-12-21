@@ -1,3 +1,9 @@
+## Implementation roadmap C — Workout progression
+
+Scheduled sessions now support rep guidance for null loads and load guidance for weighted sets. Two comparable upper-target sessions at manageable effort prompt a voluntary variation review. Coach and workout cards distinguish the modes. Custom logs contribute records only.
+
+211 tests passed. Production build and syntax checks passed. Local browser fixtures verified rep guidance at 375px and weighted guidance at 1440px. No migration.
+
 ## Implementation roadmap B — Workout plan coverage
 
 Expanded eligible movements from 12 to 37 of 67. Version 4 balances patterns and weekly variety, checks swaps before saving future preferences and flags limited coverage. See PLAN-COVERAGE.md for sources. Independent instructor review remains pending.

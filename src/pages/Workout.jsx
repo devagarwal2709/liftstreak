@@ -50,6 +50,12 @@ function Card({ navigation, restTimer, ex, data, active, onTap, onEdit, onSwap, 
       </div>
 
       {restTimer}
+      {target && !ex.timed && <div className="workout-suggestion">
+        <strong>{Number.isFinite(target.weightKg)
+          ? (target.kind === 'deload' ? 'Lighter session' : 'Suggested weight') + ' · ' + loadFormat.format(target.weightKg) + ' kg'
+          : 'Rep guidance'}</strong>
+        <p className="muted small">{target.reason}</p>
+      </div>}
       {last && <p className="muted small workout-last"><strong>Last session</strong> · {last.reps} reps{last.weight != null ? ' at ' + loadFormat.format(last.weight) + ' kg' : ''}</p>}
       {onQuickLog && nextIndex >= 0 && <form className="quick-set" key={nextIndex + ':' + detailedOpen} aria-label={ex.name + ', log set ' + (nextIndex + 1)}
         onChange={event => writeSetFields(draftKey(nextIndex), { ...readSetFields(draftKey(nextIndex)), ...Object.fromEntries(new FormData(event.currentTarget)) })} onSubmit={event => {
@@ -95,11 +101,7 @@ function Card({ navigation, restTimer, ex, data, active, onTap, onEdit, onSwap, 
 
       {onRepeat && nextIndex >= 0 && repeatable && <button type="button" className="btn-ghost sm workout-swap" disabled={saving}
         onClick={() => onRepeat(ex.id, nextIndex, repeatable)}>Log same set · {repeatable.reps} reps{repeatable.weight != null ? ' · ' + loadFormat.format(repeatable.weight) + ' kg' : ''}</button>}
-      {(ex.cue || date || onSwap || target) && <details className="form-cue"><summary>Exercise details</summary>
-        {target && <div className="workout-suggestion">
-          <strong>{target.kind === 'deload' ? 'Lighter session' : 'Suggested weight'} · {loadFormat.format(target.weightKg)} kg</strong>
-          <p className="muted small">{target.reason}</p>
-        </div>}
+      {(ex.cue || date || onSwap) && <details className="form-cue"><summary>Exercise details</summary>
         {ex.reason && <p>{ex.reason}</p>}{ex.cue && <p>{ex.cue}</p>}{ex.mistake && <p>{ex.mistake}</p>}
         {date && <div className="coach-context-links">
           <CoachLink kind="why" date={date} slug={ex.id}>Why this exercise?</CoachLink>
