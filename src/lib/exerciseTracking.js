@@ -43,3 +43,17 @@ export function setText(set) {
   if (set.distanceKm != null) parts.push(set.distanceKm + ' km')
   return parts.join(' · ')
 }
+
+export const metricOptions = [
+  { key: 'reps', label: 'Reps' },
+  { key: 'weightKg', label: 'Weight' },
+  { key: 'seconds', label: 'Timer (sec)' },
+  { key: 'distanceKm', label: 'Distance (km)' },
+]
+
+export function deriveMode(metrics) {
+  if (metrics.includes('distanceKm')) return 'distance'
+  if (metrics.includes('seconds')) return 'time'
+  if (metrics.includes('weightKg')) return 'weight'
+  return 'reps'
+}

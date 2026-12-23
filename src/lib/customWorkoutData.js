@@ -19,10 +19,19 @@ const object = value => value !== null && typeof value === 'object' && !Array.is
 const text = (value, max) => typeof value === 'string' && value.trim().length > 0 && value.length <= max
 const uuid = value => typeof value === 'string' && /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(value)
 const modes = { reps: ['reps'], weight: ['reps', 'weightKg'], time: ['seconds'], distance: ['seconds', 'distanceKm'] }
+const metricKeys = ['reps', 'weightKg', 'seconds', 'distanceKm']
+
+export function movementMetrics(value) {
+  return Array.isArray(value?.metrics) && value.metrics.length
+    ? value.metrics
+    : modes[value?.mode] ?? ['reps']
+}
 
 function movement(value) {
   return object(value) && text(value.slug, 200) && text(value.name, 100) &&
     typeof value.mode === 'string' && Object.hasOwn(modes, value.mode) &&
+    (value.metrics === undefined || (Array.isArray(value.metrics) && value.metrics.length >= 1 && value.metrics.length <= 4 &&
+      value.metrics.every(key => metricKeys.includes(key)))) &&
     (value.primary === undefined || (Array.isArray(value.primary) && value.primary.length <= 12 &&
       value.primary.every(label => text(label, 60))))
 }
@@ -45,7 +54,8 @@ function validEntry(row, key) {
         seconds: Number.isInteger(p.seconds) && p.seconds >= 1 && p.seconds <= 86400,
         distanceKm: Number.isFinite(p.distanceKm) && p.distanceKm > 0 && p.distanceKm <= 1000,
       }
-      return Object.keys(checks).every(field => modes[p.exercise.mode].includes(field) ? checks[field] : !(field in p))
+      const expected = movementMetrics(p.exercise)
+      return Object.keys(checks).every(field => expected.includes(field) ? checks[field] : !(field in p))
     }
     default: return false
   }

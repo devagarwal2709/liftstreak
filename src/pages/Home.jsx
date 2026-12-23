@@ -227,44 +227,19 @@ export default function Home() {
   const action = current && (todayAction({ ...current, today, customDraft, credited }) || ((user || visitorMode(null) === 'returning') && !trained
       ? { title: 'Make a start', label: 'Set up your training', to: '/onboarding', detail: 'Build a routine, log a workout you already do, or set up nutrition on its own.' }
       : null))
-  const retryToday = () => setAttempt(value => value + 1)
-  let showingLanding = false
-  let content
-  if (authError) {
-    content = <ViewStatus kind="error" title={authError} retry={() => window.location.reload()}>
-      You can still open the <Link to="/home" className="amber-link">public homepage</Link>.
-    </ViewStatus>
-  } else if (error && !ready) {
-    content = <Link to="/home" className="amber-link">Open the public homepage</Link>
-  } else if (authLoading || !ready || !current) {
-    content = <StartupStatus />
-  } else if (current.failed && !customDraft?.sessionId) {
-    content = <ViewStatus kind="error" title="Today couldn’t load" retry={retryToday}>
-      Try again to check your saved activity, or open the <Link to="/home" className="amber-link">public homepage</Link>.
-    </ViewStatus>
-  } else if (action) {
-    content = <Today key={user?.id ?? 'guest'} action={action}
-      plan={current.plan} today={today} history={week?.records} historyPending={trained && !week} start={profile?.planStartDate}
-      retryHistory={week?.error ? () => setWeekAttempt(value => value + 1) : undefined}
-      />
-  } else {
-    showingLanding = true
-    content = <><Landing /><TrainingNotice /></>
-  }
   return (
-    <Layout showingLanding={showingLanding} pageClass="home-page">
-      {(authError || !ready || !current || (current.failed && !customDraft?.sessionId)) &&
-        <h1 className="count-accessible">Today</h1>}
-      {content}
+    <Layout showingLanding pageClass="home-page">
+      <Landing hasPlan={trained} continueAction={trained ? action : null} />
+      <TrainingNotice />
     </Layout>
   )
 }
 
 export function PublicHome() {
-  return <Layout pageClass="home-page"><Landing /></Layout>
+  return <Home />
 }
 
-function Landing() {
+function Landing({ hasPlan = false, continueAction = null }) {
   const { user, loading } = useAuth()
   usePageTitle('Home')
   const scene = useSceneMotion()
@@ -280,16 +255,24 @@ function Landing() {
           <PageHeader title={<><span>Build a plan.</span><br /><em>Or just lift.</em></>} />
           <p className="hero-description">Choose your training days or record the workout you already do.</p>
           <div className="home-starts">
-            <Link className="btn-primary" to="/onboarding">Build my plan <Icon name="arrow" size={16} /></Link>
+            {hasPlan && (
+              <Link className="btn-primary" to={continueAction?.to || '/plan'}>
+                Continue your plan <Icon name="arrow" size={16} />
+              </Link>
+            )}
+            <Link className={hasPlan ? 'btn-ghost' : 'btn-primary'} to="/onboarding">
+              Build my plan {!hasPlan && <Icon name="arrow" size={16} />}
+            </Link>
             <Link className="btn-ghost" to={customWorkout}>Log a workout</Link>
           </div>
           {!loading && !user && <p className="small muted guest-save-note">Try it as a guest. Workouts and meals stay in this browser. <Link className="amber-link" to="/register">Create an account</Link> to sync across devices.</p>}
         </div>
         <div className="plate-scene"><PlateStack /></div>
       </section>
-      <nav className="home-quick-links" aria-label="Nutrition and exercise tools">
+      <nav className="home-quick-links" aria-label="Nutrition, progress and exercise tools">
         <Link to="/onboarding?setup=nutrition">Build a meal plan <span aria-hidden="true"><Icon name="arrow" size={16} /></span></Link>
         <Link to="/nutrition?view=diary">Log food <span aria-hidden="true"><Icon name="arrow" size={16} /></span></Link>
+        <Link to="/body-progress">Body progress <span aria-hidden="true"><Icon name="arrow" size={16} /></span></Link>
         <Link to="/muscles">Explore muscles <span aria-hidden="true"><Icon name="arrow" size={16} /></span></Link>
         <Link to="/exercises">Browse exercises <span aria-hidden="true"><Icon name="arrow" size={16} /></span></Link>
       </nav>

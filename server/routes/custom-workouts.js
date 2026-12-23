@@ -12,7 +12,12 @@ router.use(requireAuth)
 const wrap = fn => (req,res,next) => fn(req,res).catch(next)
 const name = z.string().trim().min(1).max(100)
 const mode = z.enum(['reps','weight','time','distance'])
-const movement = z.object({ slug: z.string().min(1).max(200), name, mode, primary:z.array(z.string().min(1).max(60)).max(12).optional() }).strict()
+const metric = z.enum(['reps','weightKg','seconds','distanceKm'])
+const movement = z.object({
+  slug: z.string().min(1).max(200), name, mode,
+  metrics: z.array(metric).min(1).max(4).optional(),
+  primary: z.array(z.string().min(1).max(60)).max(12).optional(),
+}).strict()
 const measuredSet = z.object({
   loggedAt:z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER), sessionId: z.string().uuid(), sessionName: name, exercise: movement,
   reps: z.number().int().min(1).max(10000).optional(),
@@ -20,7 +25,9 @@ const measuredSet = z.object({
   seconds: z.number().int().min(1).max(86400).optional(),
   distanceKm: z.number().positive().max(1000).optional(),
 }).strict().superRefine((set,ctx) => {
-  const fields = { reps:['reps'], weight:['reps','weightKg'], time:['seconds'], distance:['seconds','distanceKm'] }[set.exercise.mode]
+  const fields = set.exercise.metrics?.length
+    ? set.exercise.metrics
+    : { reps:['reps'], weight:['reps','weightKg'], time:['seconds'], distance:['seconds','distanceKm'] }[set.exercise.mode]
   for (const key of ['reps','weightKg','seconds','distanceKm']) {
     if ((set[key] !== undefined) !== fields.includes(key)) ctx.addIssue({code:'custom',path:[key],message:'Enter the measurements for this exercise.'})
   }

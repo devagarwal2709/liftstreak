@@ -50,3 +50,39 @@ export function previousExerciseResults(scheduled, custom) {
   for (const { date, payload } of custom) remember(payload.exercise.slug, date, payload, payload.exercise.mode, payload.loggedAt)
   return result
 }
+
+export function routineLastUsed(routines, customEntries) {
+  const byName = new Map()
+  for (const row of customEntries) {
+    if (row.kind !== 'set') continue
+    const key = (row.payload?.sessionName || '').trim().toLowerCase()
+    if (!key) continue
+    const prev = byName.get(key)
+    if (!prev || row.date > prev) byName.set(key, row.date)
+  }
+  return new Map(routines.map(r => [r.id, byName.get((r.payload?.name || '').trim().toLowerCase()) ?? null]))
+}
+
+export function exerciseHistorySnapshot(slug, scheduled, custom) {
+  const entries = []
+  for (const session of scheduled) {
+    for (const set of session.sets ?? []) {
+      if (!set.done || set.exerciseSlug !== slug) continue
+      entries.push({ date: session.date, order: set.setNumber ?? 0, reps: set.reps, weightKg: set.weightKg, seconds: set.seconds, distanceKm: set.distanceKm })
+    }
+  }
+  for (const row of custom) {
+    if (row.kind !== 'set' || row.payload?.exercise?.slug !== slug) continue
+    const p = row.payload
+    entries.push({ date: row.date, order: p.loggedAt ?? 0, reps: p.reps, weightKg: p.weightKg, seconds: p.seconds, distanceKm: p.distanceKm })
+  }
+  entries.sort((a, b) => b.date.localeCompare(a.date) || b.order - a.order)
+  const pr = { weightKg: null, reps: null, seconds: null, distanceKm: null }
+  for (const e of entries) {
+    if (Number.isFinite(e.weightKg) && (pr.weightKg === null || e.weightKg > pr.weightKg)) pr.weightKg = e.weightKg
+    if (Number.isFinite(e.reps) && (pr.reps === null || e.reps > pr.reps)) pr.reps = e.reps
+    if (Number.isFinite(e.seconds) && (pr.seconds === null || e.seconds > pr.seconds)) pr.seconds = e.seconds
+    if (Number.isFinite(e.distanceKm) && (pr.distanceKm === null || e.distanceKm > pr.distanceKm)) pr.distanceKm = e.distanceKm
+  }
+  return { recent: entries.slice(0, 5), pr }
+}

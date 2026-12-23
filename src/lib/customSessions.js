@@ -13,8 +13,8 @@ export function customSessions(rows) {
     }
     let exercise = session.prescription.exercises.find(item => item.id === payload.exercise.slug)
     if (!exercise) {
-      const { slug, name, mode, primary } = payload.exercise
-      exercise = { id: slug, name, mode, primary, sets: 0 }
+      const { slug, name, mode, metrics, primary } = payload.exercise
+      exercise = { id: slug, name, mode, ...(metrics ? { metrics } : {}), primary, sets: 0 }
       session.prescription.exercises.push(exercise)
     }
     exercise.sets++
